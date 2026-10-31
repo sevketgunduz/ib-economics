@@ -1,0 +1,653 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Externalities Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Externalities Lab <span>IB Economics 2.8 · Hoang Ch 11</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 2 · Microeconomics · Chapter 11</p><h1>Why does the market make too much plastic and too few vaccinations?</h1>
+  <p class="lead">Build the social optimum, then watch all four externality diagrams come from one idea: whenever private and social curves separate, the market misses Qopt and welfare is lost. Play a fishing game that collapses, test the whole PIGLETS CC policy toolkit, and run a permit market.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 140–164. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+
+<section class="step" id="optimum"><div class="shead"><span class="num">02</span><h2>Build the social optimum</h2><p>Start with a market where nothing goes wrong. Private and social curves sit exactly on top of each other, the market finds MSB = MSC on its own, and social surplus is as big as it can be. Everything later in this chapter is a departure from this picture (Hoang Fig 11.2, p. 142).</p></div>
+  <div class="lab lab2"><div id="sofig"></div><div><h3 id="sot"></h3><p id="sox" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="soprev">← Back</button><button class="btn pri" id="sonext">Next step →</button><div class="dots" id="sodots"></div></div>
+  <dl class="read" id="soread" style="margin-top:14px"></dl>
+  <div class="explain" style="margin-top:14px"><b>Label checklist:</b> axes “Costs and benefits ($)” and “Quantity” · <b>D = MPB = MSB</b> and <b>S = MPC = MSC</b> — write all four labels, not just D and S · P<sub>opt</sub> and Q<sub>opt</sub> marked with dotted lines · consumer and producer surplus shaded separately and named.</div></div></div>
+</section>
+
+<section class="step" id="four"><div class="shead"><span class="num">03</span><h2>The four externality diagrams, one engine</h2><p>Students memorise these as four unrelated pictures. They are the same idea four times: <b>one curve separates from its partner</b>, the market settles where the two <i>private</i> curves cross, and the triangle between MSB and MSC measures what society loses. Switch between them and watch what stays the same.</p></div>
+  <div class="row" id="exmode" style="margin-bottom:14px"></div>
+  <div class="lab lab2"><div id="exfig"></div><div>
+   <label class="ctl" for="exext"><span>Size of the external cost or benefit ($ per unit)</span><input type="range" id="exext" min="0" max="40" step="2" value="20"><output id="exexto"></output></label>
+   <dl class="read" id="exread"></dl><p class="explain" id="exx"></p>
+   <p class="muted" style="font-size:12.5px">Illustrative linear model: MPB is P = 100 − Q and MPC is P = 20 + Q, with Q in thousands. The external effect shifts whichever curve the externality lands on.</p></div></div>
+</section>
+
+<section class="step" id="goods"><div class="shead"><span class="num">04</span><h2>Rivalrous? Excludable? And is it “merit”?</h2><p>Two separate questions that students constantly merge. <b>Rivalry and excludability</b> decide whether a good is private, public, club or common pool. <b>Merit and demerit</b> is about externalities and value judgements — and a merit good is usually rivalrous and excludable, so it is <i>not</i> a public good (Hoang’s common mistake, p. 145).</p></div>
+  <div class="lab lab2"><div id="gdfig"></div><div><div class="row" id="gdpick" style="margin-bottom:12px"></div>
+   <dl class="read" id="gdread"></dl><p class="explain" id="gdx"></p></div></div>
+</section>
+
+<section class="step" id="commons"><div class="shead"><span class="num">05</span><h2>The fishing game: watch the commons collapse</h2><p>You share a lake with three other boats. Each round everyone chooses a catch, then whatever is left <b>doubles</b>, up to the lake’s limit of 16. The other boats take 3 each. Try to end with the biggest total catch after six rounds (Hardin 1968, Hoang p. 148).</p></div>
+  <div class="lab lab2"><div id="cmfig"></div><div>
+   <label class="ctl" for="cmtake"><span>Your catch this round</span><input type="range" id="cmtake" min="0" max="8" step="1" value="3"><output id="cmtakeo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn pri" id="cmgo">Fish this round</button><button class="btn" id="cmrule">Agree rules: everyone takes 2</button><button class="btn" id="cmreset">Reset</button></div>
+   <dl class="read" id="cmread"></dl><p class="explain" id="cmx"></p>
+   <p class="muted" style="font-size:12.5px">Illustrative model: the stock doubles each round up to 16. Rival boats take 3 each, or 2 each once rules are agreed. The sustainable total catch is 8 a round.</p></div></div>
+</section>
+
+<section class="step" id="policy"><div class="shead"><span class="num">06</span><h2>PIGLETS CC: the policy toolkit</h2><p>Hoang’s mnemonic for the responses: <b>P</b>ermits · <b>I</b>nternational agreements · <b>G</b>overnment provision · <b>L</b>egislation · <b>E</b>ducation · <b>T</b>axes · <b>S</b>ubsidies · <b>C</b>ollective self-governance · <b>C</b>arbon taxes. Choose the market failure, then try a policy and see which curve moves and how much of the welfare loss disappears.</p></div>
+  <div class="lab lab2"><div id="pofig"></div><div><div class="row" id="poprob" style="margin-bottom:10px"></div>
+   <div id="popol"></div>
+   <label class="ctl" for="postr"><span>Strength of the policy</span><input type="range" id="postr" min="0" max="150" step="10" value="100"><output id="postro"></output></label>
+   <dl class="read" id="poread"></dl><p class="explain" id="pox"></p>
+   <p class="muted" style="font-size:12.5px">Illustrative model: 100% strength means the policy is set exactly equal to the external cost or benefit, which removes the whole welfare loss. Real policies rarely land there, which is the evaluation point.</p></div></div>
+</section>
+
+<section class="step" id="permits"><div class="shead"><span class="num">07</span><h2>Cap and trade: the permit market</h2><p>Instead of fixing the <i>price</i> of pollution, the government fixes the <i>quantity</i>. Supply of permits is a vertical line at the cap, so the price is whatever the market pays. The EU ETS covers more than 11,000 installations (Hoang p. 155).</p></div>
+  <div class="lab lab2"><div id="pmfig"></div><div>
+   <label class="ctl" for="pmcap"><span>The cap: permits issued (millions of tonnes)</span><input type="range" id="pmcap" min="20" max="140" step="5" value="100"><output id="pmcapo"></output></label>
+   <label class="ctl" for="pmdem"><span>Demand for permits (economic activity)</span><input type="range" id="pmdem" min="60" max="180" step="5" value="120"><output id="pmdemo"></output></label>
+   <label class="ctl" style="display:flex;gap:8px;align-items:center" for="pmfree"><input type="checkbox" id="pmfree" style="width:18px;height:18px"><span style="color:var(--ink);font-weight:500">Permits given away free to firms instead of auctioned</span></label>
+   <dl class="read" id="pmread"></dl><p class="explain" id="pmx"></p>
+   <p class="muted" style="font-size:12.5px">Illustrative model: permit demand is linear and falls as the price rises. Real permit prices also move with fuel prices, the weather and expectations.</p></div></div>
+</section>
+
+<section class="step" id="sort"><div class="shead"><span class="num">08</span><h2>Which externality is it?</h2><p>The hardest decision in the exam is not drawing the diagram — it is choosing which of the four to draw. Decide whether the external effect falls on the <b>cost</b> side (production) or the <b>benefit</b> side (consumption), and whether it is good or bad for third parties.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="exn"></span><span class="score" id="exsc"></span></div><p id="exq"></p>
+   <div class="row"><button class="btn" data-ex="np">Negative production</button><button class="btn" data-ex="nc">Negative consumption</button><button class="btn" data-ex="pp">Positive production</button><button class="btn" data-ex="pc">Positive consumption</button></div><p class="fb" id="exfb"></p><div class="row"><button class="btn pri" id="exnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step hlonly" id="calc"><div class="shead"><span class="num">09</span><h2>Welfare loss and surplus calculations <span class="badge b-hl">HL</span></h2><p>Paper 3 gives you linear equations or a labelled diagram and expects exact figures. The method never changes: find Q<sub>m</sub>, find Q<sub>opt</sub>, find the vertical gap at Q<sub>m</sub>, then take half the base times the height.</p></div>
+  <div class="row" id="cvpre" style="margin-bottom:14px"></div>
+  <div class="lab lab2"><div id="cvfig"></div><div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <label class="ctl" for="cvda" style="grid-template-columns:1fr"><span>MPB intercept (P = a − Q)</span><input id="cvda" type="number" step="any"></label>
+    <label class="ctl" for="cvsa" style="grid-template-columns:1fr"><span>MPC intercept (P = c + Q)</span><input id="cvsa" type="number" step="any"></label>
+    <label class="ctl" for="cvext" style="grid-template-columns:1fr"><span>External effect ($/unit)</span><input id="cvext" type="number" step="any"></label>
+    <label class="ctl" for="cvtype" style="grid-template-columns:1fr"><span>Type</span><select id="cvtype" style="padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"><option value="np">Negative production</option><option value="pc">Positive consumption</option><option value="none">No externality</option></select></label></div>
+   <p class="muted" style="font-size:12.5px">Quantities are in thousands of units, so a welfare loss of ½ × 10 × $20 reads as $100,000.</p>
+   <dl class="read" id="cvread"></dl><p class="explain" id="cvwork"></p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Externalities Lab · based on the IB Economics guide (2.8 Market failure – externalities and common pool or common access resources) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 11. Figs 11.2 (allocative efficiency), 11.5–11.6 and 11.9–11.10 (the four externality diagrams), 11.14 and 11.17–11.19 (tax, carbon tax, regulation, education), 11.20–11.21 (permits), 11.23–11.24 (subsidies). The fishing game, the policy model and the permit market are illustrative. Figures for Ireland, the EU ETS, Bogotá and China are approximate and from the dates given; check a current source before teaching.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='externalitieslab';
+const GOALS=[['Explain why MSB = MSC is the socially optimum output, and shade social surplus',0],['Draw all four externality diagrams and locate the welfare loss correctly',0],['Distinguish private, public, club and common pool goods, and merit from demerit goods',0],['Explain the tragedy of the commons and why shared resources are overused',0],['Evaluate the PIGLETS CC responses, including taxes, permits and subsidies',0],['Calculate welfare loss, surplus, tax revenue and subsidy cost from a diagram',1]];
+const TERMS=[['Market failure','When the price mechanism allocates resources inefficiently, so output is above or below the social optimum.',0],['External cost','A cost falling on a third party who is not part of the transaction, and not in the price.',0],['External benefit','A benefit enjoyed by a third party who is not part of the transaction.',0],['Social cost','Private cost plus external cost: the full cost to society.',0],['Social benefit','Private benefit plus external benefit: the full benefit to society.',0],['MSB','Marginal social benefit: the extra benefit to society, including third parties, from one more unit.',0],['MSC','Marginal social cost: the extra cost to society, including third parties, of one more unit.',0],['Socially optimum output','The output where MSB = MSC, at which social surplus is at its maximum.',0],['Allocative efficiency','Producing the combination society values most, where MSB = MSC (or P = MC).',0],['Social (community) surplus','Consumer surplus plus producer surplus; maximised at the allocatively efficient output.',0],['Welfare loss','The lost social surplus when output is not at Qopt: the triangle between MSB and MSC from Qopt to Qm.',0],['Merit good','A good creating positive externalities, so MSB > MPB; under-consumed in a free market.',0],['Demerit good','A good creating negative externalities, so MSB < MPB; over-consumed in a free market.',0],['Common pool resource','Rivalrous but non-excludable: fish stocks, groundwater, the atmosphere.',0],['Tragedy of the commons','Individually rational use of a shared resource destroys it, against everyone’s long-run interest.',0],['Pigouvian tax','An indirect tax set equal to the marginal external cost, shifting MPC up to MSC.',0],['Tradable permits','A cap on total emissions, with permits that firms can buy and sell so cuts happen where they cost least.',0],['Collective self-governance','Users manage a shared resource through their own rules, monitoring and sanctions (Ostrom).',0]];
+const CASES=[['Ireland’s plastic bag levy','In 2002 Ireland introduced a €0.15 charge on each plastic shopping bag at the till. Before it, around 1.2 billion bags were used a year, roughly 328 per person. Within months bag use fell by about 90%, and the revenue went into an environment fund (approximate figures, Hoang p. 151).',['What type of externality do plastic bags create?','Why did such a small charge have such a large effect?','How should the revenue be used?'],['A negative externality of <b>consumption</b>: litter, drains blocked, marine animals harmed. The external cost falls on the benefit side, so MSB lies below MPB and bags are over-consumed.','Demand was extremely price elastic because a close substitute existed and was already in most people’s homes — a reusable bag. Compare tobacco taxes, where demand is inelastic because the product is addictive with no close substitute: those raise a lot of revenue but cut consumption slowly.','Hypothecating it to an environment fund makes the policy politically acceptable and funds clean-ups. Note the correction to Hoang: Scotland’s 5p charge began on 20 October 2014, not 2013, and it is a levy retained by retailers rather than a government tax — so it is not strictly Pigouvian.']],
+['Overfishing in the North Atlantic','Cod stocks off Newfoundland collapsed in 1992 after decades of heavy fishing, and about 30,000 people lost their jobs. The FAO estimates that over a third of world fish stocks are now fished at unsustainable levels. Each crew earns more by catching more today, even as the stock shrinks.',['Why is a fishery a common pool resource?','Why does the free market overfish?','Which responses could work, and what limits them?'],['Fish in open seas are <b>rivalrous</b> — a fish caught by one boat is gone for every other boat — but <b>non-excludable</b>, because policing a whole ocean is impractical. That combination is what defines a common pool resource.','Each boat weighs its own private benefit against its own private cost and ignores the cost it imposes on everyone else by shrinking the stock. That external cost makes MSC lie above MPC: a negative production externality, and output settles above Qopt.','Catch quotas (regulation), tradable quotas (permits), international agreements for shared waters, and Ostrom-style community management. The limits: stocks are hard to measure, boats are hard to monitor at sea, and some countries refuse protocols, so enforcement is the binding constraint rather than the economics.']],
+['Subsidising electric vehicles in China','China paid purchase subsidies of up to 60,000 yuan, roughly $9,800, per new-energy vehicle (Hoang p. 159). Sales grew from under 100,000 in 2014 to over a million in 2018. Critics noted that some firms claimed subsidies for vehicles never sold, and the scheme cost billions of yuan a year (approximate figures).',['Why might EVs be under-consumed in a free market?','Show the effect of the subsidy.','What are the risks?'],['Compared with petrol cars, EVs cut local air pollution and carbon emissions, benefiting people who never buy one. That is a positive consumption externality: MSB > MPB, and the market settles at Qm below Qopt.','The subsidy lowers producers’ costs, shifting supply down and right. Price to consumers falls, quantity rises towards Qopt, and government spending is the subsidy per unit times the new quantity.','Opportunity cost — the money could have funded public transport. Government failure: fraudulent claims. And the risk of propping up firms that never become competitive. The scheme was phased out as EVs reached cost parity, which is the defensible design: temporary support to reach economies of scale.']],
+['The EU Emissions Trading System','The EU ETS, launched in 2005, covers more than 11,000 power stations and factories. Permit prices stayed below €10 a tonne for much of 2012–2017 because too many permits had been issued. After reforms removed the surplus, the price rose above €80 a tonne in 2022 (approximate).',['How does cap and trade reduce emissions?','Why was the price so low at first?','What happened when the cap was tightened?'],['The cap fixes total permits, so supply is a vertical line. Firms that can cut cheaply sell their permits to firms facing high abatement costs, so the target is met at the lowest total cost to society — something a uniform legal limit cannot achieve.','Too many permits were issued, and the 2008–09 recession cut industrial output and therefore demand. With supply fixed and demand low, the price collapsed and firms had little incentive to invest in cleaner technology.','Removing permits shifted the vertical supply left and the price rose sharply. Evaluate: the scheme delivers certainty about the <i>quantity</i> of emissions but not the price, firms lobby hard for free permits, and production can relocate to countries without a cap — carbon leakage.']]];
+const MCQ=[['The socially optimum output occurs where…',['MPB = MPC','MSB = MSC','MSB = MPB','Price is lowest'],1,'Social surplus is maximised where marginal social benefit equals marginal social cost.',0],
+['Social cost equals…',['Private cost only','Private cost plus external cost','External cost minus private cost','Private cost plus profit'],1,'The full cost to society.',0],
+['For a merit good…',['MSB is below MPB','MSB is above MPB','MSC is above MPC','MSC is below MPC'],1,'Third parties gain, so social benefit exceeds private benefit.',0],
+['A factory polluting a river is…',['A negative consumption externality','A negative production externality','A positive production externality','Not an externality'],1,'The external cost arises from the act of producing, so MSC lies above MPC.',0],
+['The welfare loss from a negative production externality is…',['The whole area between MSC and MPC','The triangle between MSC and MSB from Qopt to Qm','The area under MSB','The tax revenue'],1,'Only the triangle, and it always points towards Qopt.',0],
+['A common pool resource is…',['Non-rivalrous and non-excludable','Rivalrous and non-excludable','Rivalrous and excludable','Non-rivalrous and excludable'],1,'This is what separates it from a public good, which is non-rivalrous.',0],
+['A Pigouvian tax should be set equal to…',['Total external cost','The marginal external cost','The firm’s profit','Zero'],1,'That shifts MPC up to MSC so output falls to Qopt.',0],
+['An education campaign on healthy eating shifts…',['Supply left','MPB right towards MSB','MSC up','MSB down'],1,'It changes consumers’ perception of the benefit.',0],
+['Under cap and trade, the government fixes…',['The price of permits','The quantity of permits','Firms’ profits','The level of output'],1,'Supply is vertical at the cap; the market sets the price.',0],
+['HL: Qm = 50,000, Qopt = 40,000 and the marginal external cost is $10. The welfare loss is…',['$500,000','$50,000','$100,000','$400,000'],1,'½ × 10,000 × $10 = $50,000.',1]];
+const QF=[['State the condition for the socially optimum output.','MSB = MSC.',0],['Social cost equals what?','Private cost plus external cost.',0],['For a merit good, which is larger, MSB or MPB?','MSB, because consumption creates external benefits.',0],['Where is the welfare loss for a negative production externality?','The triangle between MSC and MSB, from Qopt to Qm.',0],['Why is a fishery a common pool resource?','It is rivalrous — a fish caught is gone for others — and non-excludable, because it is hard to stop boats fishing.',0],['How does a common pool resource differ from a public good?','A public good is non-rivalrous; a common pool resource is rivalrous. Both are non-excludable.',0],['What should the size of a Pigouvian tax be?','Equal to the marginal external cost, so MPC shifts up to MSC.',0],['Which curve does an education campaign shift?','MPB (demand), to the right, towards MSB.',0],['Give one strength and one limitation of tradable permits.','Strength: emissions are cut by whoever can do it most cheaply. Limitation: setting the right cap is hard, and firms lobby for free permits.',0],['What did Ostrom show about common pool resources?','Communities can manage them sustainably with their own rules, monitoring and sanctions — neither privatisation nor the state is always needed.',0],['Give two reasons international cooperation on climate change is hard.','Free-riding by non-participants; the difficulty of monitoring and enforcing; and the different priorities of rich and poor countries.',0],['Why are externalities hard to measure?','Third-party effects have no market price, are spread over many people and many years, and valuing them involves value judgements.',0],['HL: Qm = 50,000, Qopt = 40,000, marginal external cost $10. Welfare loss?','½ × 10,000 × $10 = $50,000.',1],['HL: a $5 subsidy raises output to 60,000 units. Government cost?','$5 × 60,000 = $300,000.',1]];
+const MI=[['“Externalities are always negative”','Education, vaccination and beekeeping all create external benefits. Positive externalities cause under-provision, which matters just as much (Hoang p. 143).'],['“Merit goods are public goods”','Merit goods are usually rivalrous and excludable — a place in a school, a seat in a clinic. The two ideas answer different questions.'],['“For a negative production externality, MSB shifts”','It is MSC that lies above MPC. Production externalities move the cost side; consumption externalities move the benefit side. Decide which side before you draw.'],['“The welfare loss is the whole area between MSC and MPC”','It is only the triangle between MSC and MSB, between Qopt and Qm. The rest of that area is external cost on units society does want produced.'],['“A Pigouvian tax bans pollution”','It targets the <i>socially optimum</i> level of pollution, which is almost never zero. Eliminating pollution entirely would cost more than it is worth.'],['“Tradable permits fix the price of pollution”','They fix the quantity — the cap. The price is whatever the permit market produces, which is why EU ETS prices swung from under €10 to over €80.']];
+const EX=[['Paper 1 (a) · 10 marks','Using an appropriate diagram, explain why the free market leads to overconsumption of a demerit good.',['Define demerit good and negative consumption externality.','Draw MPB above MSB with S = MPC = MSC; mark Qm where MPB = MSC and Qopt where MSB = MSC.','Shade the welfare-loss triangle between MSC and MSB from Qopt to Qm.','Explain the mechanism: consumers weigh only their private benefit, so they over-consume. Use a real example such as tobacco or sugary drinks.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that carbon taxes are the most effective way to reduce greenhouse gas emissions.',['Carbon tax diagram: MPC shifts up towards MSC, output falls towards Qopt, revenue shaded.','For: it internalises the cost, raises revenue, and leaves firms free to find the cheapest cuts.','Against: the right rate is unknowable (OECD average around $8 a tonne against UN estimates near $135), demand for energy is inelastic in the short run, and the burden is regressive.','Compare with permits, regulation and subsidies; note carbon leakage and the need for international agreement. Reach a judgement.']],
+['Paper 2 · 4 marks','Using a diagram, explain how a subsidy on public transport may increase welfare.',['Positive consumption externality: MSB above MPB, Qm below Qopt.','Subsidy shifts supply down and right; price falls, quantity rises towards Qopt.','State that the welfare loss shrinks, and shade government spending.']],
+['Paper 2 · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the use of fishing quotas and community management to protect fish stocks.',['Explain the common pool resource problem and the tragedy of the commons.','Quotas: effective if set right and enforced, but stocks are hard to measure and boats hard to monitor.','Ostrom-style community management: strong where users are few, local and repeat players; weak on the open ocean.','Judgement by context: which works depends on the size of the resource and who uses it.']],
+['Paper 3 · 2 marks (HL)','Using the diagram, calculate the welfare loss resulting from the overproduction of the good.',['Identify Qm where the two private curves cross, and Qopt where MSB = MSC.','Find the vertical gap between MSC and MSB at Qm.','Welfare loss = ½ × (Qm − Qopt) × gap. Give the units.']],
+['Paper 3 · 10 marks (HL)','Using the data provided and your knowledge of economics, recommend a policy the government should use to reduce traffic congestion in the capital city.',['Identify the externality and quantify it from the data.','Compare at least two policies, e.g. a congestion charge against a public-transport subsidy.','Use calculations: revenue or cost, and the change in welfare.','Recommend one, with the stakeholders affected and the reason the other was rejected.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+
+/* shared linear market: MPB P=100-Q, MPC P=20+Q (Q in thousands) */
+const A=100,C0=20;
+const K=v=>'$'+f0(v*1000);
+function yts(g,ymax,skips,fmt){const raw=ymax/5,pow=Math.pow(10,Math.floor(Math.log10(raw)));
+ const step=[1,2,2.5,5,10].map(m=>m*pow).find(x=>x>=raw)||10*pow;
+ for(let v=step;v<ymax*0.9;v+=step)if(!skips.some(k=>Math.abs(k-v)<ymax*0.06))g.yt(v,fmt(v))}
+const mkt=()=>({q:(A-C0)/2,p:(A+C0)/2});   /* 40, 60 */
+
+/* 02 social optimum builder */
+const SOS=[['Label the axes','The vertical axis is <b>Costs and benefits ($)</b> — not just “price”, because this chapter compares benefits with costs. The horizontal axis is <b>Quantity</b>. Getting these labels right is the cheapest mark in the question.'],
+['Draw demand and name it fully','Demand is what consumers are willing to pay, which is their <b>marginal private benefit</b>. With no externality it is also society’s benefit, so write <b>D = MPB = MSB</b>. All three labels, every time.'],
+['Draw supply and name it fully','Supply reflects the cost of producing one more unit: <b>marginal private cost</b>. With no externality that is society’s cost too, so write <b>S = MPC = MSC</b>.'],
+['Mark the optimum','Where the curves cross, MSB = MSC. This is the <b>socially optimum output</b> Q<sub>opt</sub> at price P<sub>opt</sub>. Here the free market finds it by itself — which is exactly what stops happening in section 03.'],
+['Shade consumer surplus','Everything between the demand curve and the price, up to Q<sub>opt</sub>. It is what consumers gained but did not have to pay for.'],
+['Shade producer surplus and total it','Between the price and the supply curve. The two together are <b>social surplus</b>, and at MSB = MSC it is as large as it can possibly be. Any other output makes it smaller — that shortfall is the welfare loss.']];
+function drawSo(k){const e=mkt(),g=Plot({xmax:100,ymax:110,xl:k>=1?'Quantity (thousands)':'Quantity',yl:'Costs and benefits ($)'});
+ yts(g,110,k>=3?[e.p]:[],v=>'$'+f0(v));
+ if(k>=4)g.poly([[0,A],[0,e.p],[e.q,e.p]],'spend');
+ if(k>=5)g.poly([[0,C0],[0,e.p],[e.q,e.p]],'area');
+ if(k>=1)g.fn(q=>A-q,'d','D = MPB = MSB',72);
+ if(k>=2)g.fn(q=>C0+q,'s','S = MPC = MSC',66);
+ if(k>=3){g.guide(e.q,e.p,'Qopt','Popt');g.dot(e.q,e.p)}
+ if(k>=4)g.text(6,(A+e.p)/2-3,'consumer surplus','lm');
+ if(k>=5)g.text(6,(C0+e.p)/2-3,'producer surplus','lm');
+ $('#sofig').innerHTML=g.svg('Allocative efficiency and social surplus');
+ const cs=0.5*e.q*(A-e.p),ps=0.5*e.q*(e.p-C0);
+ $('#soread').innerHTML=k<3?'<dt>Keep going</dt><dd>—</dd>':`<dt>Optimum quantity</dt><dd>${f0(e.q)},000 units</dd><dt>Optimum price</dt><dd>$${f0(e.p)}</dd>`+(k>=4?`<dt>Consumer surplus</dt><dd>${K(cs)}</dd>`:'')+(k>=5?`<dt>Producer surplus</dt><dd>${K(ps)}</dd><dt><b>Social surplus</b></dt><dd><b>${K(cs+ps)}</b></dd>`:'')}
+
+/* 03 the four externality diagrams */
+const EXM=[['np','Negative production','cost','Pollution from a factory: producing imposes a cost on third parties, so <b>MSC lies above MPC</b>. The market over-produces.'],
+['nc','Negative consumption','benefit','Smoking or sugary drinks: consuming harms third parties, so <b>MSB lies below MPB</b>. The market over-consumes.'],
+['pp','Positive production','cost','A firm training workers, or beekeepers pollinating nearby orchards: producing benefits third parties, so <b>MSC lies below MPC</b>. The market under-produces.'],
+['pc','Positive consumption','benefit','Vaccination or education: consuming benefits third parties, so <b>MSB lies above MPB</b>. The market under-consumes.']];
+let exM='np';
+$('#exmode').innerHTML=EXM.map(m=>`<button class="btn" data-exm="${m[0]}">${m[1]}</button>`).join('');
+function exCurves(mode,x){const neg=mode[0]==='n',cost=mode[1]==='p';
+ /* private curves always cross at Qm */
+ const MPB=q=>A-q,MPC=q=>C0+q;
+ const MSB=cost?MPB:(neg?(q=>A-q-x):(q=>A-q+x));
+ const MSC=cost?(neg?(q=>C0+q+x):(q=>C0+q-x)):MPC;
+ return{MPB,MPC,MSB,MSC}}
+function drawEx(){const x=+$('#exext').value;$('#exexto').textContent='$'+x;
+ $$('[data-exm]').forEach(b=>b.classList.toggle('pri',b.dataset.exm===exM));
+ const m=EXM.find(z=>z[0]===exM),c=exCurves(exM,x);
+ const qm=(A-C0)/2,pm=A-qm;                                  /* private curves cross */
+ /* social optimum: MSB = MSC */
+ const neg=exM[0]==='n',cost=exM[1]==='p';
+ const shift=(neg?-1:1)*x;const qo=(A-C0+shift)/2;const po=c.MSC(qo);
+ const g=Plot({xmax:100,ymax:120,xl:'Quantity (thousands)',yl:'Costs and benefits ($)'});
+ yts(g,120,[],v=>'$'+f0(v));
+ /* welfare loss triangle between MSB and MSC, from min(qm,qo) to max */
+ if(x>0&&Math.abs(qm-qo)>0.3){const lo=Math.min(qm,qo),hi=Math.max(qm,qo);
+  g.poly([[lo,c.MSB(lo)],[hi,c.MSB(hi)],[hi,c.MSC(hi)]],'dwl')}
+ if(cost){g.fn(c.MPB,'d','D = MPB = MSB',74);
+  g.fn(c.MPC,x>0?'ghost':'s',x>0?'S = MPC':'S = MPC = MSC',x>0?80:62);
+  if(x>0)g.fn(c.MSC,'s','MSC',38)}
+ else{g.fn(c.MPC,'s','S = MPC = MSC',56);
+  g.fn(c.MPB,x>0?'ghost':'d',x>0?'D = MPB':'D = MPB = MSB',x>0?62:74);
+  if(x>0)g.fn(c.MSB,'d','MSB',88)}
+ g.guide(qm,pm,'Qm','');g.dot(qm,pm);
+ if(x>0&&Math.abs(qm-qo)>5){g.guide(qo,po,'Qopt','');g.dot(qo,po,'dot2')}else if(x>0){g.guide(qo,po,'','');g.dot(qo,po,'dot2')}
+ $('#exfig').innerHTML=g.svg(m[1]+' externality');
+ const gap=Math.abs(c.MSC(qm)-c.MSB(qm)),wl=0.5*Math.abs(qm-qo)*gap;
+ $('#exread').innerHTML=`<dt>Externality falls on the…</dt><dd>${m[2]} side</dd><dt>Market output Qm</dt><dd>${f0(qm)},000</dd><dt>Social optimum Qopt</dt><dd>${f0(qo)},000</dd><dt>Market is…</dt><dd>${qm>qo+0.3?'over-producing':qm<qo-0.3?'under-producing':'at the optimum'}</dd><dt>Gap between MSC and MSB at Qm</dt><dd>$${f0(gap)}</dd><dt><b>Welfare loss</b></dt><dd><b>${K(wl)}</b></dd>`;
+ $('#exx').innerHTML=x===0?'With no external effect, the private and social curves sit on top of each other, the market lands on Qopt and there is <b>no welfare loss</b>. Raise the slider to separate them.'
+  :m[3]+` The market still settles at Qm = ${f0(qm)},000 because buyers and sellers only see the <i>private</i> curves. Society wants ${f0(qo)},000. The gold triangle is the welfare loss of <b>${K(wl)}</b> — and notice it always points towards Qopt, whichever of the four you are drawing.`}
+$$('[data-exm]').forEach(b=>b.addEventListener('click',()=>{exM=b.dataset.exm;drawEx()}));
+$('#exext').addEventListener('input',drawEx);
+
+/* 04 rivalry x excludability */
+const GD=[['Street lighting','pub','no','no','Nobody can be stopped from benefiting, and one person using it leaves no less for anyone else. A classic <b>public good</b>: the free market provides none, because nobody will pay for what they can get free.'],
+['A fish stock in open sea','cpr','yes','no','Rivalrous — a fish caught is gone — but almost impossible to exclude boats from. A <b>common pool resource</b>, and the reason stocks collapse.'],
+['A bottle of water','priv','yes','yes','Rivalrous and excludable: an ordinary <b>private good</b>. Markets handle these well.'],
+['A subscription streaming service','club','no','yes','Excludable by password, but one more viewer does not use up the film. A <b>club good</b>.'],
+['A seat in a state school','priv','yes','yes','Rivalrous and excludable, so it is a <b>private good</b> in structure — yet it is also a <b>merit good</b>, because education benefits third parties. This is exactly the pair students merge.'],
+['The atmosphere’s capacity to absorb CO₂','cpr','yes','no','Every tonne emitted uses up capacity others could have used, and no one can be excluded. A <b>common pool resource</b> — climate change is a commons problem.'],
+['A vaccination','priv','yes','yes','One dose, one person, and you can be refused it: private in structure. But it protects others through herd immunity, so it is a <b>merit good</b> and under-consumed.'],
+['National defence','pub','no','no','Non-rivalrous and non-excludable: a <b>public good</b>, funded through taxation because markets cannot.']];
+let gdSel=-1;
+$('#gdpick').innerHTML=GD.map((g,i)=>`<button class="btn" data-gd="${i}">${g[0]}</button>`).join('');
+function drawGd(){$$('[data-gd]').forEach(b=>b.classList.toggle('pri',+b.dataset.gd===gdSel));
+ const W=520,H=340,x0=140,y0=60,cw=180,ch=120;
+ const cells=[['priv','Private good','water, food',x0,y0+ch],['club','Club good','streaming, toll road',x0+cw,y0+ch],['cpr','Common pool','fish, atmosphere',x0,y0],['pub','Public good','street lighting',x0+cw,y0]];
+ let s=`<text class="tick" x="${x0+cw/2}" y="${y0-28}" text-anchor="middle">Non-excludable</text><text class="tick" x="${x0+cw+cw/2}" y="${y0-28}" text-anchor="middle">Excludable</text>`;
+ s+=`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text><text class="tick" x="${x0-12}" y="${y0+ch+ch/2}" text-anchor="end">Rivalrous</text>`;
+ const sel=gdSel>=0?GD[gdSel]:null;
+ cells.forEach(([k,name,eg,cx,cy])=>{const on=sel&&sel[1]===k;
+  s+=`<rect x="${cx}" y="${cy}" width="${cw-8}" height="${ch-8}" rx="10" fill="${on?'var(--shadeb)':'var(--panel2)'}" stroke="${on?'var(--demand)':'var(--rule)'}" stroke-width="${on?2:0.8}"/>`
+   +`<text x="${cx+(cw-8)/2}" y="${cy+46}" text-anchor="middle" style="font:600 14px var(--sans);fill:var(--ink)">${name}</text>`
+   +`<text x="${cx+(cw-8)/2}" y="${cy+68}" text-anchor="middle" style="font:500 12px var(--sans);fill:var(--muted)">${eg}</text>`});
+ s=s.replace(`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text>`,`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text>`);
+ s+=`<text class="tick" x="${x0-12}" y="${y0+ch+ch/2}" text-anchor="end"></text>`;
+ $('#gdfig').innerHTML=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rivalry and excludability grid">${s}</svg>`;
+ $('#gdread').innerHTML=sel?`<dt>Rivalrous?</dt><dd>${sel[2]}</dd><dt>Excludable?</dt><dd>${sel[3]}</dd><dt>Category</dt><dd>${{priv:'Private good',club:'Club good',cpr:'Common pool resource',pub:'Public good'}[sel[1]]}</dd>`:`<dt>Pick an example</dt><dd>—</dd>`;
+ $('#gdx').innerHTML=sel?sel[4]:'Click an example to place it on the grid. The two questions are independent: ask “does my use reduce what is left for you?” and “can anyone be stopped from having it?”'}
+$$('[data-gd]').forEach(b=>b.addEventListener('click',()=>{gdSel=+b.dataset.gd;drawGd()}));
+
+/* 05 fishing game */
+let cmStock=16,cmHist=[],cmMine=0,cmRules=false,cmRound=0,cmDead=false;
+function cmGo(){if(cmDead||cmRound>=6)return;
+ const want=+$('#cmtake').value,rivalEach=cmRules?2:3,rivals=3*rivalEach;
+ const total=Math.min(cmStock,want+rivals),mine=cmStock>=want+rivals?want:Math.round(cmStock*want/Math.max(1,want+rivals));
+ cmMine+=mine;cmStock=Math.max(0,cmStock-total);cmRound++;
+ cmHist.push({r:cmRound,before:cmStock+total,take:total,mine,after:cmStock});
+ if(cmStock<=0){cmDead=true}else{cmStock=Math.min(16,cmStock*2)}
+ drawCm()}
+function drawCm(){const take=+$('#cmtake').value;$('#cmtakeo').textContent=take+' fish';
+ const g=Plot({xmax:7,ymax:18,xl:'Round',yl:'Fish in the lake',h:300});
+ [4,8,12,16].forEach(v=>g.yt(v,v));for(let i=1;i<=6;i++)g.xt(i,i);
+ g.seg(0,16,7,16,'guide');g.text(.15,16.6,'lake capacity 16','note');
+ const pts=[[0,16],...cmHist.map(h=>[h.r,h.after])];
+ if(cmHist.length)g.pts(pts,'d');
+ cmHist.forEach(h=>g.dot(h.r,h.after));
+ if(cmDead)g.text(3.5,9,'the lake is empty','lm','middle');
+ $('#cmfig').innerHTML=g.svg('Fish stock over the rounds');
+ const sust=cmRules?8:12;
+ $('#cmread').innerHTML=`<dt>Round</dt><dd>${Math.min(cmRound+1,6)} of 6</dd><dt>Fish in the lake now</dt><dd>${f0(cmStock)}</dd><dt>Each rival takes</dt><dd>${cmRules?2:3}</dd><dt>Total taken each round</dt><dd>${take+(cmRules?6:9)} wanted</dd><dt><b>Your total catch</b></dt><dd><b>${f0(cmMine)}</b></dd>`;
+ $('#cmx').innerHTML=cmDead?`<b>The lake collapsed after ${cmRound} rounds.</b> You caught ${cmMine} fish in total. Nobody did anything irrational: each boat took what was worth taking, given that the others were fishing too. That is the <b>tragedy of the commons</b> — individually sensible choices producing a collectively ruinous outcome, because the stock is rivalrous but nobody can be excluded from it.`
+  :cmRound>=6?`<b>Six rounds survived.</b> Your total catch was ${cmMine}, with ${f0(cmStock)} fish left. Compare that with a collapsed lake: restraint pays, but only if everyone restrains. ${cmRules?'Agreeing rules is Ostrom’s <b>collective self-governance</b> — and it worked here.':'Try again with agreed rules and see how much more you catch over six rounds.'}`
+  :!cmRound?`The stock doubles each round up to 16, so the lake can sustain a total catch of <b>8 a round</b> for ever. With three rivals taking 3 each, the total is already ${9+take} — do the arithmetic before you choose.`
+  :cmStock<6?`<b>Warning:</b> only ${f0(cmStock)} fish left. Below half capacity the stock cannot regrow fast enough to replace what four boats take.`
+  :`Round ${cmRound} done. The lake regrew to ${f0(cmStock)}. Keep the total catch at or below 8 and it holds; go above and it shrinks every round.`}
+$('#cmtake').addEventListener('input',drawCm);$('#cmgo').addEventListener('click',cmGo);
+$('#cmrule').addEventListener('click',()=>{cmRules=true;$('#cmrule').classList.add('pri');$('#cmrule').textContent='Rules agreed: rivals take 2';drawCm()});
+$('#cmreset').addEventListener('click',()=>{cmStock=16;cmHist=[];cmMine=0;cmRound=0;cmDead=false;cmRules=false;$('#cmrule').classList.remove('pri');$('#cmrule').textContent='Agree rules: everyone takes 2';drawCm()});
+
+/* 06 PIGLETS CC policy toolkit */
+const PROB=[['np','Factory pollution (negative production)'],['pc','Vaccination (positive consumption)'],['nc','Sugary drinks (negative consumption)']];
+const POLS={np:[['none','No intervention','—'],['tax','Pigouvian / carbon tax','supply'],['reg','Legislation and regulation','supply'],['perm','Tradable permits','supply']],
+ pc:[['none','No intervention','—'],['sub','Subsidy','supply'],['edu','Education campaign','demand'],['prov','Government provision','supply']],
+ nc:[['none','No intervention','—'],['tax','Indirect tax','supply'],['reg','Advertising ban / regulation','demand'],['edu','Health education','demand']]};
+let poProb='np',poPol='none';
+$('#poprob').innerHTML=PROB.map(p=>`<button class="btn" data-pp="${p[0]}">${p[1]}</button>`).join('');
+function poRender(){$('#popol').innerHTML=POLS[poProb].map(p=>`<label class="ctl" style="display:flex;gap:8px;align-items:flex-start" for="po_${p[0]}"><input type="radio" name="popol" id="po_${p[0]}" value="${p[0]}" style="width:18px;height:18px;margin-top:3px"><span style="color:var(--ink);font-weight:500">${p[1]}</span></label>`).join('');
+ $$('input[name=popol]').forEach(r=>r.addEventListener('change',()=>{poPol=r.value;drawPo()}));
+ if(!POLS[poProb].some(p=>p[0]===poPol))poPol='none';
+ const el=$('#po_'+poPol);if(el)el.checked=true}
+function drawPo(){const str=+$('#postr').value/100;$('#postro').textContent=Math.round(str*100)+'%';
+ $$('[data-pp]').forEach(b=>b.classList.toggle('pri',b.dataset.pp===poProb));
+ const el=$('#po_'+poPol);if(el)el.checked=true;
+ const X=20,cost=poProb==='np',neg=poProb[0]==='n';
+ const c=exCurves(poProb,X);
+ const qm0=(A-C0)/2,shift=(neg?-1:1)*X,qo=(A-C0+shift)/2;
+ /* the policy moves the private curve the market actually uses */
+ const pol=POLS[poProb].find(p=>p[0]===poPol),moves=pol?pol[2]:'—';
+ const eff=poPol==='none'?0:str*X;
+ let qNew,MPBn=c.MPB,MPCn=c.MPC;
+ if(moves==='supply'){const d=(neg?1:-1)*eff;MPCn=q=>C0+q+d;qNew=(A-C0-d)/2}
+ else if(moves==='demand'){const d=(neg?-1:1)*eff;MPBn=q=>A-q+d;qNew=(A-C0+d)/2}
+ else qNew=qm0;
+ const g=Plot({xmax:100,ymax:120,xl:'Quantity (thousands)',yl:'Costs and benefits ($)'});
+ yts(g,120,[],v=>'$'+f0(v));
+ const exact=poPol!=='none'&&Math.abs(eff-X)<1.5;
+ if(Math.abs(qNew-qo)>0.3){const lo=Math.min(qNew,qo),hi=Math.max(qNew,qo);g.poly([[lo,c.MSB(lo)],[hi,c.MSB(hi)],[hi,c.MSC(hi)]],'dwl')}
+ const movedS=poPol!=='none'&&moves==='supply',movedD=poPol!=='none'&&moves==='demand';
+ if(cost){g.fn(c.MPB,'d','D = MPB = MSB',74);
+  g.fn(c.MSC,'s',exact&&movedS?'MSC = S after policy':'MSC',44);
+  g.fn(c.MPC,movedS?'ghost':'s2',movedS?'':'S = MPC',72);
+  if(movedS&&!exact)g.fn(MPCn,'s2','S after policy',58)}
+ else{g.fn(c.MSB,'d',exact&&movedD?'MSB = D after policy':'MSB',exact&&movedD?34:80);
+  g.fn(c.MPC,movedS?'ghost':'s',movedS?'':'S = MPC = MSC',58);
+  if(movedS)g.fn(MPCn,'s2','S after policy',44);
+  g.fn(c.MPB,movedD?'ghost':'d2',movedD?'':'D = MPB',72);
+  if(movedD&&!exact)g.fn(MPBn,'d','D after policy',60)}
+ const pNew=MPCn(qNew);g.guide(qNew,pNew,'Q','');g.dot(qNew,pNew);
+ if(Math.abs(qNew-qo)>5){g.guide(qo,c.MSC(qo),'Qopt','');g.dot(qo,c.MSC(qo),'dot2')}else if(Math.abs(qNew-qo)>0.3){g.guide(qo,c.MSC(qo),'','');g.dot(qo,c.MSC(qo),'dot2')}
+ $('#pofig').innerHTML=g.svg('Policy response');
+ const gap0=X,wl0=0.5*Math.abs(qm0-qo)*gap0;
+ const gapN=Math.abs(c.MSC(qNew)-c.MSB(qNew)),wlN=0.5*Math.abs(qNew-qo)*gapN;
+ const cut=wl0>0?(1-wlN/wl0)*100:0;
+ $('#poread').innerHTML=`<dt>Curve the policy shifts</dt><dd>${moves==='—'?'none':moves}</dd><dt>Output without policy</dt><dd>${f0(qm0)},000</dd><dt>Output now</dt><dd>${f0(qNew)},000</dd><dt>Social optimum</dt><dd>${f0(qo)},000</dd><dt>Welfare loss before</dt><dd>${K(wl0)}</dd><dt><b>Welfare loss now</b></dt><dd><b>${K(wlN)}</b></dd><dt>Reduction</dt><dd>${f0(cut)}%</dd>`;
+ const notes={none:'Without intervention the market stays at Qm and the whole welfare loss remains. This is the baseline every policy is judged against.',
+  tax:'A tax equal to the marginal external cost shifts supply up to MSC, so output falls to Qopt and the loss disappears. It also raises revenue, which can fund clean-ups. The catch: the right rate is unknowable, demand may be inelastic, and the burden is often regressive.',
+  reg:poProb==='np'?'Regulation forces firms to cut output or clean up, which moves supply. It is certain and easy to explain, but it is a blunt instrument — every firm faces the same rule regardless of how cheaply it could cut — and it needs monitoring and enforcement.':'Bans on advertising or sales to minors reduce the private benefit consumers perceive, shifting demand left. Effective against new users, weaker against addiction, and it can push activity into illegal markets.',
+  perm:'A cap fixes the quantity and lets firms trade, so cuts happen wherever they are cheapest. Section 07 shows the permit market itself. Setting the cap too loosely is the usual failure.',
+  sub:'A subsidy lowers producers’ costs, shifting supply down so the price falls and consumption rises towards Qopt. It has an opportunity cost for the government, and firms may capture part of it as profit rather than passing it on.',
+  edu:'A campaign changes what consumers believe the good is worth, shifting demand towards MSB. It respects consumer choice and lasts, but the shift is usually small and slow — which is why it is rarely used alone.',
+  prov:'Direct provision guarantees availability regardless of ability to pay, which matters for equity. It is expensive, and public providers face less competitive pressure to stay efficient.'}[poPol];
+ $('#pox').innerHTML=(poPol==='none'?'':`At ${Math.round(str*100)}% strength the policy ${cut>=99?'removes the welfare loss entirely':cut>50?'removes most of the welfare loss':cut>0?'removes part of the welfare loss':'has not moved output towards Qopt'}. ${str>1?'Note that overshooting is also a failure: pushing past Qopt creates a <b>new</b> welfare loss on the other side. ':''}`)+notes}
+$$('[data-pp]').forEach(b=>b.addEventListener('click',()=>{poProb=b.dataset.pp;poPol='none';poRender();drawPo()}));
+$('#postr').addEventListener('input',drawPo);
+
+/* 07 permit market */
+function drawPm(){const cap=+$('#pmcap').value,dem=+$('#pmdem').value,free=$('#pmfree').checked;
+ $('#pmcapo').textContent=cap+'m';$('#pmdemo').textContent=dem+'m';
+ const price=Math.max(0,(dem-cap)*1.2);
+ const ym=Math.max(120,Math.ceil(price*1.3/20)*20);
+ const g=Plot({xmax:180,ymax:ym,xl:'Permits (million tonnes)',yl:'Price per permit (€)'});
+ yts(g,ym,price>0?[price]:[],v=>'€'+f0(v));
+ g.fn(q=>(dem-q)*1.2,'d','Demand for permits',Math.min(130,Math.max(8,dem-ym*0.62)));
+ g.pts([[cap,0],[cap,ym]],'s');g.text(cap+3,ym*0.93,'cap','ls');
+ if(price>0){g.guide(cap,price,'','€'+f0(price));g.dot(cap,price)}
+ if(!free&&price>0)g.poly([[0,0],[0,price],[cap,price],[cap,0]],'spend');
+ $('#pmfig').innerHTML=g.svg('Market for tradable permits');
+ const rev=free?0:price*cap;
+ $('#pmread').innerHTML=`<dt>Cap (permits issued)</dt><dd>${cap}m tonnes</dd><dt>Emissions if unrestricted</dt><dd>${dem}m tonnes</dd><dt>Tonnes that must be cut</dt><dd>${f0(Math.max(0,dem-cap))}m</dd><dt><b>Permit price</b></dt><dd><b>€${f0(price)}</b></dd><dt>Government revenue</dt><dd>${free?'€0 (given away free)':'€'+f0(rev)+'m'}</dd>`;
+ $('#pmx').innerHTML=(price<=0?`The cap of ${cap}m is <b>above</b> what firms would emit anyway, so permits are worthless and the scheme does nothing. This is what happened to the EU ETS when too many permits were issued and the 2008–09 recession cut demand: the price sat below €10 for years.`
+  :`Firms need to cut <b>${f0(dem-cap)}m tonnes</b>. Those that can cut cheaply do so and sell their spare permits; those facing high costs buy instead. The target is met at the lowest total cost to society — something a uniform legal limit cannot achieve, because it forces expensive cuts and cheap ones alike. The price of <b>€${f0(price)}</b> is set by the market, not the government.`)
+  +(free?' <br><br>Giving permits away free raises <b>no revenue</b> and hands existing polluters a valuable asset. It eases the political path and limits carbon leakage, but it rewards the firms that pollute most and forfeits money that could fund clean technology.'
+   :price>0?` Auctioning raises <b>€${f0(rev)}m</b>. Tick the box to see what free allocation costs the taxpayer.`:'')
+  +' Note what cap and trade fixes: the <b>quantity</b> of emissions is certain, the price is not — the opposite of a carbon tax.'}
+['pmcap','pmdem'].forEach(id=>$('#'+id).addEventListener('input',drawPm));$('#pmfree').addEventListener('change',drawPm);
+
+/* 08 sorter */
+sorter('ex',[['A coal power station emits sulphur dioxide that damages nearby forests.','np','Producing creates the cost, so MSC lies above MPC.'],
+['A neighbour plays loud music late at night.','nc','Consuming the music harms third parties: MSB below MPB.'],
+['A firm trains apprentices who later take their skills to other employers.','pp','Producing creates a benefit for others, so MSC lies below MPC.'],
+['A student completes a university degree and the whole economy becomes more productive.','pc','Consuming education benefits third parties: MSB above MPB.'],
+['A beekeeper’s bees pollinate the neighbouring apple orchard.','pp','The benefit arises from the act of producing honey: MSC below MPC.'],
+['Someone smokes in a crowded street.','nc','The harm comes from consuming, so the gap is on the benefit side.'],
+['A chemical plant discharges waste into a river.','np','A production externality: MSC above MPC.'],
+['A homeowner plants a beautiful front garden the whole street enjoys.','pc','Consuming the garden (enjoying it) benefits others: MSB above MPB.'],
+['A new factory causes lorry congestion on local roads.','np','The congestion is a by-product of production, so MSC lies above MPC.'],
+['A household gets a flu vaccination and reduces infection for everyone.','pc','Herd immunity is the external benefit of consumption.']],
+{np:'Negative production',nc:'Negative consumption',pp:'Positive production',pc:'Positive consumption'},'data-ex');
+
+/* 09 HL calculations */
+const CVP=[['Negative production (Hoang-style)',100,20,20,'np'],['Merit good / positive consumption',80,20,20,'pc'],['No externality: surplus only',100,20,0,'none']];
+$('#cvpre').innerHTML=CVP.map((p,i)=>`<button class="btn" data-cv="${i}">${p[0]}</button>`).join('');
+$$('[data-cv]').forEach(b=>b.addEventListener('click',()=>{const p=CVP[+b.dataset.cv];$('#cvda').value=p[1];$('#cvsa').value=p[2];$('#cvext').value=p[3];$('#cvtype').value=p[4];drawCv()}));
+function drawCv(){const a=parseFloat($('#cvda').value),c=parseFloat($('#cvsa').value),x=parseFloat($('#cvext').value),t=$('#cvtype').value;
+ if(![a,c,x].every(isFinite)||a<=c){$('#cvread').innerHTML='<dt>Result</dt><dd>—</dd>';$('#cvwork').textContent='Enter a demand intercept above the supply intercept.';$('#cvfig').innerHTML='';return}
+ const xx=t==='none'?0:Math.abs(x);
+ const MPB=q=>a-q,MPC=q=>c+q;
+ const MSB=t==='pc'?(q=>a-q+xx):MPB, MSC=t==='np'?(q=>c+q+xx):MPC;
+ const qm=(a-c)/2,pm=MPB(qm);
+ const qo=t==='np'?(a-c-xx)/2:t==='pc'?(a-c+xx)/2:qm;
+ const gap=Math.abs(MSC(qm)-MSB(qm)),wl=0.5*Math.abs(qm-qo)*gap;
+ const cs=0.5*qm*(a-pm),ps=0.5*qm*(pm-c);
+ const ym=Math.max(a,MSC(qo),MSB(qo))*1.15;
+ const g=Plot({xmax:Math.max(qm,qo)*2.2,ymax:ym,xl:'Quantity (thousands)',yl:'$'});
+ yts(g,ym,[pm],v=>'$'+f0(v));
+ if(t==='none'){g.poly([[0,a],[0,pm],[qm,pm]],'spend');g.poly([[0,c],[0,pm],[qm,pm]],'area')}
+ if(wl>0){const lo=Math.min(qm,qo),hi=Math.max(qm,qo);g.poly([[lo,MSB(lo)],[hi,MSB(hi)],[hi,MSC(hi)]],'dwl')}
+ g.fn(MPB,t==='pc'&&xx>0?'ghost':'d',t==='pc'&&xx>0?'':'D = MPB',qm*1.6);
+ if(t==='pc'&&xx>0)g.fn(MSB,'d','MSB',qm*1.75);
+ g.fn(MPC,t==='np'&&xx>0?'ghost':'s',t==='np'&&xx>0?'':'S = MPC',qm*1.35);
+ if(t==='np'&&xx>0)g.fn(MSC,'s','MSC',qm*1.2);
+ g.guide(qm,pm,'Qm','');g.dot(qm,pm);
+ if(Math.abs(qm-qo)>Math.max(qm,qo)*0.12){g.guide(qo,MSC(qo),'Qopt','');g.dot(qo,MSC(qo),'dot2')}else if(Math.abs(qm-qo)>0.3){g.guide(qo,MSC(qo),'','');g.dot(qo,MSC(qo),'dot2')}
+ $('#cvfig').innerHTML=g.svg('Welfare loss calculation');
+ $('#cvread').innerHTML=`<dt>Market output Qm</dt><dd>${f1(qm)},000</dd><dt>Market price</dt><dd>$${f1(pm)}</dd>`+
+  (t==='none'?`<dt>Consumer surplus</dt><dd>${K(cs)}</dd><dt>Producer surplus</dt><dd>${K(ps)}</dd><dt><b>Social surplus</b></dt><dd><b>${K(cs+ps)}</b></dd>`
+   :`<dt>Social optimum Qopt</dt><dd>${f1(qo)},000</dd><dt>Gap at Qm</dt><dd>$${f1(gap)}</dd><dt><b>Welfare loss</b></dt><dd><b>${K(wl)}</b></dd>`);
+ $('#cvwork').innerHTML=t==='none'
+  ?`<b>Step 1</b> Equilibrium: ${f0(a)} − Q = ${f0(c)} + Q, so Q = ${f1(qm)} and P = $${f1(pm)}.<br><b>Step 2</b> CS = ½ × ${f1(qm)} × (${f0(a)} − ${f1(pm)}) = ${K(cs)}.<br><b>Step 3</b> PS = ½ × ${f1(qm)} × (${f1(pm)} − ${f0(c)}) = ${K(ps)}.<br><b>Step 4</b> Social surplus = ${K(cs+ps)}, and with no externality this is the maximum possible.`
+  :`<b>Step 1</b> Market: the two <i>private</i> curves cross. ${f0(a)} − Q = ${f0(c)} + Q, so Qm = ${f1(qm)} (thousand).<br><b>Step 2</b> Optimum: MSB = MSC, which gives Qopt = ${f1(qo)}.<br><b>Step 3</b> At Qm the vertical gap between MSC and MSB is $${f1(gap)}.<br><b>Step 4</b> Welfare loss = ½ × |${f1(qm)} − ${f1(qo)}| × ${f1(gap)} = <b>${K(wl)}</b>.<br><span class="muted">Always take the gap at <b>Qm</b>, not at Qopt — at Qopt the gap is zero by definition.</span>`}
+['cvda','cvsa','cvext'].forEach(id=>$('#'+id).addEventListener('input',drawCv));$('#cvtype').addEventListener('change',drawCv);
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+stepper('so',SOS,drawSo);drawEx();drawGd();drawCm();poRender();drawPo();drawPm();
+['cvda','cvsa','cvext'].forEach((id,k)=>$('#'+id).value=CVP[0][k+1]);$('#cvtype').value=CVP[0][4];drawCv();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 11 · Market failure: externalities and common pool resources", "intro": "Markets work well when the people trading bear all the costs and receive all the benefits. They fail when someone outside the transaction is affected — the neighbour breathing the fumes, the community protected by someone else's vaccination. Because those third-party effects carry no price, the market produces too much of some things and too little of others. This chapter measures that failure and works through what governments can do about it.", "groups": [{"name": "The social optimum", "terms": [{"term": "Market failure", "level": "SL/HL", "definition": "When the price mechanism allocates scarce resources inefficiently, so the market produces more or less than the socially optimum output.", "explanation": "Prices normally carry all the information needed for good decisions. When costs or benefits fall on third parties, the price leaves them out, so the signal is wrong and resources go to the wrong uses. This is a failure of the market, not of the people in it — everyone is behaving rationally on the information the price gives them.", "example": "Road fuel is priced to cover extraction and refining, but not the congestion, noise and health damage from exhaust fumes, so people drive more than is socially desirable.", "exam_tip": "Say what the market produces too much or too little of, and why the price is misleading.", "related": ["Externality", "Socially optimum output", "Welfare loss"]}, {"term": "External costs and benefits", "level": "SL/HL", "definition": "Costs or benefits falling on a third party who is not involved in producing or consuming the good, and which are not reflected in the price.", "explanation": "The test is whether the person affected is part of the transaction. A factory's wage bill is a private cost; the asthma suffered downwind is external. External benefits work the same way in reverse and are easy to overlook — students often assume externalities are by definition harmful. Only external effects cause market failure, because only they are missing from the price.", "example": "A chemical plant discharging waste imposes external costs downstream; someone who gets vaccinated creates external benefits through herd immunity.", "exam_tip": "Name the third party explicitly. 'Society' is too vague for full marks.", "related": ["Social cost and social benefit", "Negative externality", "Positive externality"]}, {"term": "Social cost and social benefit", "level": "SL/HL", "definition": "Social cost is private cost plus external cost; social benefit is private benefit plus external benefit. Together they are the full cost and benefit to society.", "explanation": "These are the figures that matter for efficiency, and the market only sees the private half of each. Where there is no externality the social and private measures coincide, so supply already is social cost and demand already is social benefit. Where an externality exists, they separate — and the gap is what the whole chapter is about.", "example": "The social cost of a litre of petrol is the pump price plus congestion, pollution and accident risk. The social benefit of a degree is the graduate's higher earnings plus the wider productivity gain.", "exam_tip": "Write both formulas out. Examiners look for the definitions as well as the diagram.", "related": ["External costs and benefits", "MSB and MSC"]}, {"term": "MSB and MSC", "level": "SL/HL", "definition": "Marginal social benefit is the extra benefit to society, including third parties, from one more unit. Marginal social cost is the extra cost to society of one more unit.", "explanation": "These are the two curves that decide everything. MSB sits above MPB when consumption benefits others and below it when consumption harms them; MSC sits above MPC when production harms others and below it when production benefits them. Production externalities move the cost side, consumption externalities move the benefit side — mixing these up is the single most common diagram error in this topic.", "example": "For a flu vaccination MSB exceeds MPB by the infections prevented in other people. For coal-fired electricity MSC exceeds MPC by the health and climate damage.", "exam_tip": "Decide 'cost side or benefit side?' before you put pen to paper.", "related": ["Socially optimum output", "Negative externality", "Positive externality"]}, {"term": "Socially optimum output", "level": "SL/HL", "definition": "The output where MSB = MSC, at which social surplus is at its maximum.", "explanation": "Below this output, another unit would be worth more to society than it costs, so society gains by producing it. Above it, the last unit costs more than it is worth. Only at MSB = MSC is there nothing left to gain, which is why this point defines allocative efficiency.", "example": "If the marginal social benefit of the 30,000th vaccination is $70 and its marginal social cost is $50, society should carry on vaccinating.", "exam_tip": "Mark Qopt on every externality diagram, not just Qm.", "related": ["Allocative efficiency", "Welfare loss", "MSB and MSC"]}, {"term": "Allocative efficiency", "level": "SL/HL", "definition": "Producing the combination of goods society values most highly, where MSB = MSC (or P = MC).", "explanation": "It is about producing the right things, as distinct from productive efficiency, which is about producing them at the lowest cost. A market can be productively efficient and still allocatively inefficient — a polluting factory may be run superbly and still produce far too much.", "example": "A competitive market with no externalities achieves allocative efficiency without anyone intending it.", "exam_tip": "Distinguish it from productive efficiency if the question allows.", "related": ["Socially optimum output", "Social (community) surplus"]}, {"term": "Social (community) surplus", "level": "SL/HL", "definition": "Consumer surplus plus producer surplus; it is at its maximum at the allocatively efficient output.", "explanation": "Consumer surplus is the gap between what buyers would have paid and what they did pay; producer surplus is the gap between the price received and the minimum sellers would have accepted. Their sum measures the total gain from the market existing at all.", "example": "With demand P = 100 − Q and supply P = 20 + Q, equilibrium is Q = 40,000 at $60, giving consumer surplus of $800,000, producer surplus of $800,000 and social surplus of $1.6m.", "exam_tip": "Shade and label the two areas separately before adding them.", "related": ["Allocative efficiency", "Welfare loss"]}, {"term": "Welfare loss", "level": "SL/HL", "definition": "The loss of social surplus when output is not at the social optimum: the triangle between MSB and MSC, from Qopt to Qm.", "explanation": "It measures the value society throws away by producing the wrong quantity. Two rules make it easy: it is always bounded by MSB and MSC, never by the private curves, and it always points towards Qopt. Take the vertical gap at Qm, multiply by the distance between Qm and Qopt, and halve it.", "example": "With Qm = 40,000, Qopt = 30,000 and a gap of $20 at Qm, the welfare loss is ½ × 10,000 × $20 = $100,000.", "exam_tip": "Measure the gap at Qm. At Qopt the gap is zero by definition.", "related": ["Socially optimum output", "Social (community) surplus"]}]}, {"name": "The four externalities", "terms": [{"term": "Externality", "level": "SL/HL", "definition": "A cost or benefit affecting a third party who is not directly involved in producing or consuming a good, and which is not reflected in the market price.", "explanation": "Classify every externality with two questions: does it arise from producing or from consuming, and is it good or bad for the third party? Those two answers pick which of the four diagrams to draw, and nothing else in this topic matters until you have them.", "example": "Factory emissions are a negative production externality; a beautiful front garden is a positive consumption externality.", "exam_tip": "Name the third party and say which of the four types it is before drawing anything.", "related": ["Negative externality", "Positive externality", "Market failure"]}, {"term": "Negative externality", "level": "SL/HL", "definition": "An external cost imposed on third parties. In production MSC lies above MPC; in consumption MSB lies below MPB. The good is over-provided.", "explanation": "Because the decision-maker does not pay the full cost, the activity looks cheaper than it really is and too much happens. The market settles where the two private curves cross, which lies to the right of Qopt.", "example": "A coal power station emitting sulphur dioxide (production); someone smoking in a crowded street (consumption).", "exam_tip": "Over-provision means Qm is to the right of Qopt. Say so explicitly.", "related": ["Positive externality", "Demerit good", "Pigouvian tax"]}, {"term": "Positive externality", "level": "SL/HL", "definition": "An external benefit received by third parties. In consumption MSB lies above MPB; in production MSC lies below MPC. The good is under-provided.", "explanation": "The decision-maker captures only part of the benefit, so the activity looks less worthwhile than it is and too little happens. Qm lies to the left of Qopt, and the welfare loss triangle points right.", "example": "A firm training apprentices who later move to other employers (production); a student completing a degree (consumption).", "exam_tip": "Remember these exist. Many students write as if all externalities were negative.", "related": ["Negative externality", "Merit good"]}, {"term": "Merit good", "level": "SL/HL", "definition": "A good that generates positive externalities, so MSB exceeds MPB, and which is therefore under-consumed in a free market.", "explanation": "Merit goods are usually rivalrous and excludable — a seat in a classroom, a dose of vaccine — so they are private goods in structure even though they are under-provided. Confusing merit goods with public goods is the error Hoang flags on p. 145. There is also a value judgement involved in deciding what counts as merit-worthy.", "example": "Education, vaccination and healthcare. A private clinic is excludable and rivalrous, yet still produces external benefits.", "exam_tip": "State explicitly that a merit good is not the same as a public good.", "related": ["Demerit good", "Public good", "Positive externality"]}, {"term": "Demerit good", "level": "SL/HL", "definition": "A good that generates negative externalities and is over-consumed in a free market, such as tobacco or alcohol.", "explanation": "MSB lies below MPB, so the market over-consumes. Classification involves value judgements and varies between societies and over time, which makes it a useful evaluation point — a government deciding what is 'demerit' is making a political choice, not just an economic one.", "example": "Tobacco, alcohol and sugary drinks. Mexico's sugary-drinks tax treats soft drinks as a demerit good; other countries do not.", "exam_tip": "Mention the value-judgement issue when evaluating policies aimed at demerit goods.", "related": ["Merit good", "Negative externality"]}]}, {"name": "Common pool resources", "terms": [{"term": "Rivalry and excludability", "level": "SL/HL", "definition": "A good is rivalrous when one person's use leaves less for others, and excludable when non-payers can be prevented from using it. The two answers classify every good.", "explanation": "Rivalry is about physical depletion; excludability is about enforceability, not physics. Fish in a private pond are excludable, the same fish in the open ocean are not. Rivalrous and excludable gives a private good, neither gives a public good, excludable but not rivalrous gives a club good, and rivalrous but not excludable gives a common pool resource.", "example": "A bottle of water is rivalrous and excludable; a radio signal is neither; a streaming service is excludable but not rivalrous.", "exam_tip": "Ask two questions: 'does my use leave less for you?' and 'can anyone be stopped?'", "related": ["Common pool resource", "Public good"]}, {"term": "Common pool resource", "level": "SL/HL", "definition": "A resource that is rivalrous but non-excludable, such as fish stocks, groundwater or the atmosphere.", "explanation": "This combination is the worst of both worlds. Because use depletes the resource, overuse genuinely destroys it; because nobody can be excluded, nobody has an incentive to hold back. Unsustainable use creates negative production externalities for every other user.", "example": "Cod stocks off Newfoundland collapsed in 1992 after decades of heavy fishing, costing about 30,000 jobs.", "exam_tip": "The contrast with public goods is the rivalry. Public goods are non-rivalrous.", "related": ["Tragedy of the commons", "Public good", "Collective self-governance"]}, {"term": "Public good", "level": "SL/HL", "definition": "A good that is both non-rivalrous and non-excludable, such as street lighting or national defence.", "explanation": "Because nobody can be excluded and use costs nothing extra, no firm can profitably supply it: everyone free-rides. The free market supplies none at all, which is why public goods are typically funded through taxation and provided by the state.", "example": "Street lighting, flood defences, national defence.", "exam_tip": "The market provides zero, not merely too little — that is the distinction from a merit good.", "related": ["Common pool resource", "Merit good", "Rivalry and excludability"]}, {"term": "Tragedy of the commons", "level": "SL/HL", "definition": "Hardin's (1968) idea that individuals acting in their own interest overuse a shared resource until it is degraded or destroyed, even though this harms everyone in the long run.", "explanation": "The crucial point is that nobody behaves irrationally. Each user gets the full benefit of what they take but bears only a fraction of the cost of depletion, so taking more is individually sensible even while it is collectively ruinous. This is why appeals to restraint fail without rules.", "example": "Over a third of world fish stocks are fished at unsustainable levels, according to the FAO.", "exam_tip": "Say that the outcome follows from rational individual choice — that is the insight.", "related": ["Common pool resource", "Collective self-governance"]}]}, {"name": "Government responses and evaluation", "terms": [{"term": "Pigouvian tax", "level": "SL/HL", "definition": "An indirect tax set equal to the marginal external cost, which internalises a negative externality by shifting MPC up to MSC so output falls to the social optimum.", "explanation": "It makes the polluter face the full cost of their activity, then leaves them free to decide how to respond. It raises revenue that can fund clean-ups, but the correct rate requires knowing the external cost precisely, and the burden is often regressive.", "example": "Ireland's €0.15 plastic bag levy in 2002 cut bag use by about 90% within months, because close substitutes existed and demand was very elastic.", "exam_tip": "The aim is the optimum level of pollution, not zero pollution.", "related": ["Carbon tax", "Tradable permits", "Negative externality"]}, {"term": "Carbon tax", "level": "SL/HL", "definition": "A tax on greenhouse gas emissions or on the carbon content of fossil fuels.", "explanation": "It raises polluters' costs and rewards switching to cleaner methods, giving certainty about the price of carbon but not about the quantity of emissions — the mirror image of cap and trade. Rates vary enormously between countries, and energy demand is inelastic in the short run.", "example": "Hoang (p. 153) contrasts an OECD average near $8 a tonne with UN estimates closer to $135 a tonne for what would be needed.", "exam_tip": "Name the industry when you draw the diagram.", "related": ["Pigouvian tax", "Tradable permits"]}, {"term": "Tradable permits", "level": "SL/HL", "definition": "A system in which the government caps total emissions and issues permits to match, which firms may buy and sell.", "explanation": "Supply of permits is vertical at the cap, so the quantity of pollution is certain while the price is set by the market. Firms that can cut cheaply do so and sell their spare permits to those facing high costs, so the target is met at the lowest total cost — something uniform regulation cannot achieve.", "example": "The EU ETS covers more than 11,000 installations. Prices stayed below €10 a tonne while too many permits circulated, then rose above €80 in 2022 after the surplus was removed (approximate).", "exam_tip": "Cap and trade fixes quantity; a carbon tax fixes price. Say which certainty matters more.", "related": ["Carbon tax", "Pigouvian tax"]}, {"term": "Legislation and regulation", "level": "SL/HL", "definition": "Laws and rules that limit, ban or require activities, enforced through monitoring and penalties.", "explanation": "Regulation is certain and easy to explain to voters, but it is a blunt instrument: every firm faces the same requirement regardless of how cheaply it could comply. It also depends entirely on enforcement, which is expensive and sometimes impossible — policing an ocean, for instance.", "example": "Smoking bans in public places, advertising restrictions, and emissions standards for vehicles.", "exam_tip": "Shift the curve the regulation actually targets: consumer rules move demand, production rules move supply.", "related": ["Education (awareness creation)", "Pigouvian tax"]}, {"term": "Education (awareness creation)", "level": "SL/HL", "definition": "Government campaigns that inform people about the true costs and benefits of a good, shifting MPB towards MSB.", "explanation": "It works by changing what consumers believe the good is worth rather than by forcing them, so it respects consumer sovereignty and its effects can last for generations. The drawback is that the shift is usually small and slow, so it is rarely used on its own.", "example": "Healthy-eating campaigns such as '5 A Day', and anti-smoking advertising.", "exam_tip": "Note the time lag. Claiming education works immediately will lose evaluation marks.", "related": ["Legislation and regulation", "Merit good"]}, {"term": "Subsidy", "level": "SL/HL", "definition": "A payment to producers that lowers their costs, shifting supply down and right so output rises towards the social optimum.", "explanation": "Subsidies are the standard answer to positive externalities. The government's cost is the subsidy per unit times the new quantity, which has an opportunity cost, and firms may keep part of the subsidy as profit rather than passing it through as lower prices. Where access matters more than price, governments may instead provide the good directly — state schools and public vaccination programmes guarantee access regardless of ability to pay, at the cost of a large budget commitment and weaker competitive pressure to stay efficient.", "example": "China paid up to 60,000 yuan, roughly $9,800, per new-energy vehicle; sales rose from under 100,000 in 2014 to over a million in 2018 (approximate).", "exam_tip": "Shade government spending to the new quantity, not the old one.", "related": ["Positive externality", "Public good"]}, {"term": "Collective self-governance", "level": "SL/HL", "definition": "Users of a common pool resource managing it through their own rules, monitoring and sanctions, without relying on the state or on privatisation.", "explanation": "Elinor Ostrom showed that communities frequently solve commons problems themselves, which contradicts Hardin's assumption that only the state or private ownership can. It works best where users are few, local, know each other and expect to interact repeatedly — conditions that fail on the open ocean or in the atmosphere.", "example": "Local fisheries and irrigation systems managed for generations under community rules.", "exam_tip": "Use Ostrom to challenge the claim that government intervention is always required.", "related": ["Tragedy of the commons", "International agreement"]}, {"term": "International agreement", "level": "SL/HL", "definition": "A treaty in which countries commit to shared environmental targets, such as the Kyoto Protocol or the Paris Agreement.", "explanation": "Pollution crosses borders, so unilateral action is undermined by free-riding and by carbon leakage as production relocates. Agreements are the only way to address genuinely global commons, but they are weakened by the absence of enforcement, by countries withdrawing, and by the different priorities of rich and poor economies.", "example": "Canada withdrew from the Kyoto Protocol in 2011; the Paris Agreement relies on voluntary national pledges.", "exam_tip": "Monitoring and enforcement is the binding constraint, not the economics.", "related": ["Collective self-governance", "Tradable permits"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('externalitieslab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch11.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
