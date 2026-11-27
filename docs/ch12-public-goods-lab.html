@@ -1,0 +1,571 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Public Goods Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Public Goods Lab <span>IB Economics 2.9 · Hoang Ch 12</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 2 · Microeconomics · Chapter 12</p><h1>If nobody can be made to pay for street lights, who will provide them?</h1>
+  <p class="lead">Test goods against two questions, rivalry and excludability, and watch a road change character as traffic builds. Then play a contributions game to feel the free rider problem, and decide how a government should provide a public good and how much of it.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 165–170. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="grid"><div class="shead"><span class="num">02</span><h2>Two tests: rivalry and excludability</h2><p>A <b>public good</b> is defined by two characteristics, not by who supplies it (Hoang pp. 165–166). Ask “does my use leave less for you?” (<b>rivalry</b>) and “can a non-payer be stopped from using it?” (<b>excludability</b>). The fixed dots below are pure cases. The road is not: drag the traffic slider and add a toll, and watch it move between the boxes.</p></div>
+  <div class="lab lab2"><div id="rdfig"></div><div>
+   <label class="ctl" for="rdq"><span>Traffic on the road (cars per hour)</span><input type="range" id="rdq" min="0" max="2600" step="100" value="400"><output id="rdqo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="rdtoll" aria-pressed="false">Add a toll booth</button></div>
+   <dl class="read" id="rdread"></dl><p class="explain" id="rdx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: capacity 1,800 cars an hour, a 10-minute trip on an empty road, and travel time rising with traffic as in the US Bureau of Public Roads formula. “Rivalrous” here means one more car adds at least one minute of delay in total for the other drivers.</p></div></div>
+</section>
+
+<section class="step" id="sort"><div class="shead"><span class="num">03</span><h2>Sort the goods</h2><p>The classification challenge from class. Put each good in one box of the grid. Some are borderline (<b>quasi-public goods</b>): pick the box that fits best and read why.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="gsn"></span><span class="score" id="gssc"></span></div><p id="gsq"></p>
+   <div class="row"><button class="btn" data-gs="priv">Private good</button><button class="btn" data-gs="club">Club good</button><button class="btn" data-gs="cpr">Common pool resource</button><button class="btn" data-gs="pub">Public good</button></div><p class="fb" id="gsfb"></p><div class="row"><button class="btn pri" id="gsnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="game"><div class="shead"><span class="num">04</span><h2>The fireworks fund: feel the free rider problem</h2><p>You and three classmates each get <b>10 tokens</b> a round. A token you keep is worth $1 to you. Every token put in the fireworks fund is doubled and the fund is shared <b>equally among all four</b>, whoever paid, because nobody can be kept from watching fireworks. Play eight rounds and try to earn as much as you can.</p></div>
+  <div class="lab lab2"><div id="pgfig"></div><div>
+   <label class="ctl" for="pgc"><span>Your contribution this round (tokens)</span><input type="range" id="pgc" min="0" max="10" step="1" value="5"><output id="pgco"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn pri" id="pggo">Play this round</button><button class="btn" id="pgtax" aria-pressed="false">Government: tax everyone 10 tokens</button><button class="btn" id="pgreset">Reset</button></div>
+   <dl class="read" id="pgread"></dl><p class="explain" id="pgx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative game, like the Veconlab voluntary contributions game. The three classmates are computer players who start generous and then give a little less than the group gave last time.</p></div></div>
+</section>
+
+<section class="step" id="flood"><div class="shead"><span class="num">05</span><h2>Flood barrier: why the private offer fails</h2><p>A river town of 40,000 people floods about once every ten years, at roughly $30 million of damage each time. A firm will build a $120 million barrier if every resident pays $3,000. The barrier protects every home, whether or not its owner paid. Change how many residents free-ride and how long the barrier lasts.</p></div>
+  <div class="lab lab2"><div id="flfig"></div><div>
+   <label class="ctl" for="flf"><span>Residents who refuse to pay, hoping others will (%)</span><input type="range" id="flf" min="0" max="60" step="5" value="20"><output id="flfo"></output></label>
+   <label class="ctl" for="fly"><span>Life of the barrier (years)</span><input type="range" id="fly" min="20" max="80" step="5" value="50"><output id="flyo"></output></label>
+   <dl class="read" id="flread"></dl><p class="explain" id="flx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative numbers from the course plan scenario. Benefits are expected damage avoided, $3 million a year, with no discounting; discounting future benefits would lower the total.</p></div></div>
+</section>
+
+<section class="step" id="provide"><div class="shead"><span class="num">06</span><h2>Direct provision or contracting out?</h2><p>Once the government decides to pay for a good, it still has to choose <b>who produces it</b>. In <b>direct provision</b> its own employees do the work; in <b>contracting out</b> it pays a private firm, and the service is still funded by taxes (Hoang p. 169). A city council collects rubbish itself for $18 million a year; a private firm bids $15 million. Contracts have hidden costs: change them and see when the saving disappears.</p></div>
+  <div class="lab lab2"><div>
+   <div class="tblwrap"><table><thead><tr><th></th><th>Government pays</th><th>Users pay</th></tr></thead><tbody>
+    <tr><td><b>Government produces</b></td><td>Direct provision<br><span class="muted">defence, police, street lights</span></td><td>Public enterprise<br><span class="muted">a state-owned railway selling tickets</span></td></tr>
+    <tr><td><b>Private firm produces</b></td><td>Contracting out<br><span class="muted">refuse collection, road repairs, fireworks</span></td><td>The free market<br><span class="muted">smartphones, cinema tickets</span></td></tr></tbody></table></div>
+   <div id="cofig" style="margin-top:14px"></div></div><div>
+   <label class="ctl" for="com"><span>Writing and monitoring the contract ($ million a year)</span><input type="range" id="com" min="0" max="3" step="0.1" value="0.8"><output id="como"></output></label>
+   <label class="ctl" for="coq"><span>Cost of lower quality, e.g. missed collections ($ million a year)</span><input type="range" id="coq" min="0" max="4" step="0.1" value="1"><output id="coqo"></output></label>
+   <dl class="read" id="coread"></dl><p class="explain" id="cox"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative figures from the course plan scenario. Quality costs are hard to measure in practice, which is part of the argument.</p></div></div>
+</section>
+
+<section class="step" id="optimal"><div class="shead"><span class="num">07</span><h2>How many street lights? Optimal provision at MSB = MSC</h2><p>Each extra light is worth something to commuters, shops and residents. Because a public good is non-rivalrous, everyone consumes the <i>same</i> lights, so society’s benefit is found by <b>adding the groups’ benefits vertically</b>. The optimum is where <b>MSB = MSC</b> (Hoang p. 170). Then let people understate what the lights are worth to them, and see what the government ends up providing. This diagram is not required by the IB; it explains the words “MSB = MSC”.</p></div>
+  <div class="lab lab2"><div id="opfig"></div><div>
+   <label class="ctl" for="opq"><span>Street lights provided</span><input type="range" id="opq" min="0" max="60" step="1" value="15"><output id="opqo"></output></label>
+   <label class="ctl" for="ops"><span>Share of their true value that people admit to (%)</span><input type="range" id="ops" min="40" max="100" step="5" value="100"><output id="opso"></output></label>
+   <dl class="read" id="opread"></dl><p class="explain" id="opx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: benefit per extra light per year is $150 − 2.5Q for commuters, $100 − 2Q for shops and $60 − 1.5Q for residents; each light costs $130 a year to run (MSC).</p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Public Goods Lab · based on the IB Economics guide (2.9 Market failure – public goods) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 12. Hoang’s Figures 12.1–12.4 are photographs; this lab has no IB-required diagram. All models and scenario numbers are illustrative and labelled on the page; the Bali levy figure is approximate.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='publicgoodslab';
+const GOALS=[['Define a public good using non-rivalry and non-excludability',0],['Classify goods as private, public, club or common pool, and explain why some are quasi-public',0],['Explain how the free rider problem makes the market under-provide public goods',0],['Explain why public goods are economic goods with an opportunity cost',0],['Evaluate direct provision and contracting out as government responses',0],['Explain optimal provision at MSB = MSC and why governments find it hard to reach',0]];
+const TERMS=[['Public good','Non-rivalrous and non-excludable, so the free market provides too little or none, e.g. national defence.'],
+['Non-rivalrous','One person’s consumption does not reduce what is left for others; an extra user has zero marginal cost.'],
+['Non-excludable','Once provided, non-payers cannot be stopped from benefiting, or stopping them costs too much.'],
+['Rivalrous','One person’s consumption leaves less for others, e.g. a sandwich or a fish from the sea.'],
+['Excludable','Non-payers can be kept out, e.g. by a ticket, paywall or fence.'],
+['Private good','Rivalrous and excludable, so the price mechanism can provide it, e.g. a smartphone.'],
+['Pure public good','Fully non-rivalrous and fully non-excludable, e.g. national defence.'],
+['Quasi-public good','Has the public-good characteristics only partly or some of the time, e.g. a road that is rivalrous when congested.'],
+['Club good','Non-rivalrous but excludable, e.g. a streaming service or an uncrowded toll road.'],
+['Common pool resource','Rivalrous but non-excludable, e.g. fish in the ocean. Over-used, not under-provided.'],
+['Free rider problem','People benefit from a non-excludable good without paying, so firms cannot earn revenue and do not supply it.'],
+['Collective consumption good','Samuelson’s 1954 term for a public good: no one’s use subtracts from anyone else’s.'],
+['Direct provision','The government produces the good itself and pays for it from taxes, e.g. police or defence.'],
+['Contracting out','The government pays a private firm to produce a publicly funded service, e.g. refuse collection.'],
+['Optimal provision','Providing a public good up to the quantity where MSB = MSC.'],
+['Government failure','Intervention that leaves an inefficient outcome, e.g. providing the wrong quantity because true valuations are hidden.'],
+['Opportunity cost of provision','The next best use of the tax revenue spent on a public good, e.g. more hospitals or lower taxes.']];
+const CASES=[['Flood defences for a river town','A town of 40,000 people floods about once every ten years, with roughly $30 million of damage each time. A barrier costing $120 million would protect every home. A private firm offers to build it if every resident pays $3,000 (illustrative scenario from the course plan; try it in the flood-barrier section).',
+ ['Is the flood barrier a public good? Explain.','Why would the private offer fail?','How should the government decide whether to build it, and how might it provide it?'],
+ ['Yes. Protecting one more home does not reduce protection for the others (non-rivalrous), and the barrier cannot protect payers’ homes while leaving their neighbours’ exposed (non-excludable).','Each resident gains whether or not they pay, so many hold back and hope others pay: the free rider problem. The firm cannot collect $120 million, so the market provides nothing even though the barrier may be worth more than it costs.','Expected damage avoided is about $3 million a year, so over a long life the benefit can exceed $120 million (before discounting). Build if MSB ≥ MSC, funded by taxes, and either build it directly or contract out construction. Evaluate: benefits are uncertain, the money has an opportunity cost, and there is an equity question about whether national taxpayers should pay for a local good.']],
+['Wikipedia and open-access knowledge','Wikipedia is read billions of times a month, has no paywall and no advertising, and is funded mainly by donations from a small share of its readers (Hoang p. 168). Each year it shows banners asking readers to give a few dollars, and most never do.',
+ ['Is Wikipedia a public good?','How does the free rider problem show up here?','Why has the market not failed completely?'],
+ ['It has both characteristics: one more reader costs almost nothing and takes nothing from other readers (non-rivalrous), and nobody is shut out (non-excludable).','Most readers enjoy the content without paying, so donations are far below the value readers receive. The theory predicts the good will be under-provided.','Volunteer editors work unpaid, some donors give for altruistic reasons, and the cost per reader is tiny. Economic theory predicts under-provision, not always zero provision, and it shows that people are not always purely self-interested (a link to Chapter 6 and to TOK).']],
+['Contracting out refuse collection','A city council collects household rubbish with its own workers for $18 million a year. A private firm bids $15 million a year for a five-year contract at the same service level. Unions warn that pay and quality could fall, and residents worry about missed collections (illustrative scenario; model it in the contracting-out section).',
+ ['Is refuse collection a pure public good?','Why might the council contract out?','What are the risks, and when is contracting out most likely to work?'],
+ ['No. Collection could be charged per bin, so it is excludable, and a lorry’s capacity is limited, so it is partly rivalrous. Councils provide it to everyone because of the large external benefits to public health.','Competitive bidding can lower costs, here by $3 million a year, freeing tax money for other uses. Specialist firms may also bring better equipment and management. The service stays publicly funded.','Writing and monitoring the contract costs money; quality can fall if performance is poorly measured; savings may come from lower wages; and the firm could fail. It works best when output is easy to measure and the contract is enforced.']],
+['Crowded beaches in Bali','Bali’s beaches are open to everyone, and on quiet days one more visitor takes nothing from anyone. In peak season beaches such as Kuta become crowded and littered; Hoang notes that tourists can wear out public beaches (p. 168). In 2024 Bali began charging foreign tourists a levy of about IDR 150,000 (roughly US$10) to help fund environmental and cultural protection (approximate; teachers should check the current figure).',
+ ['Is a public beach a pure public good?','Why does the good change character at peak times?','Evaluate charging visitors and contracting out beach cleaning.'],
+ ['No. Off-peak it behaves like a public good, but this is not true all year, so it is a quasi-public good.','At peak times one more visitor takes space and adds litter, so the beach becomes rivalrous. With no exclusion it behaves like a common pool resource, and over-use follows (the tragedy of the commons, Chapter 11).','A charge makes access partly excludable and raises revenue; cleaning can be contracted out to a specialist firm paid from that revenue. But exclusion is hard on open coastline, a charge may be unfair to locals unless they are exempt, and the contract needs clear standards.']]];
+const MCQ=[['Which pair of characteristics defines a public good?',['Rivalrous and excludable','Non-rivalrous and excludable','Non-rivalrous and non-excludable','Rivalrous and non-excludable'],2,'Both characteristics are needed: non-rivalry and non-excludability (Hoang p. 165).'],
+['Why does the free market under-provide street lighting?',['The marginal cost of an extra user is very high','People can benefit without paying, so firms cannot earn revenue','Demand for lighting is price inelastic','Governments ban private street lighting'],1,'Non-excludability creates the free rider problem: nobody reveals what they would pay, so no firm can cover its costs.'],
+['A subscription streaming service is best described as a…',['public good','club good','common pool resource','merit good'],1,'A password excludes non-payers, but one more viewer does not use up the film: excludable and non-rivalrous.'],
+['Fish in the open ocean are an example of a…',['public good','club good','private good','common pool resource'],3,'A fish caught is gone (rivalrous), but boats are hard to exclude: a common pool resource, which is over-used rather than under-provided.'],
+['Which statement is correct?',['Education is a public good because governments provide it','Public goods are free goods because users do not pay','A good provided by the government is not necessarily a public good','Every good with positive externalities is a public good'],2,'The definition rests on rivalry and excludability, not on who provides the good. State education is a merit good that is rivalrous and excludable.'],
+['A motorway with no tolls is jammed at rush hour. At that time it is closest to a…',['public good','club good','common pool resource','private good'],2,'Congestion makes it rivalrous, and with no tolls it is still non-excludable.'],
+['“Contracting out” means that the government…',['sells a state-owned firm to private shareholders','pays a private firm to produce a service that is still publicly funded','charges users the full cost of a service','gives consumers a subsidy to buy the good'],1,'Production moves to a private firm; the government still pays, from taxes (Hoang p. 169).'],
+['Because a public good is non-rivalrous, the marginal cost of one extra user is…',['equal to the price','zero','rising','equal to average cost'],1,'Once a lighthouse shines, one more ship seeing it costs nothing extra (Hoang p. 167).'],
+['A public good is provided at the socially optimal quantity where…',['MPB = MPC','MSB = MSC','MSB is at its maximum','the price is zero'],1,'Provide more while MSB > MSC; stop where they are equal (Hoang p. 170).'],
+['Why is it hard for a government to find the optimal quantity of a public good?',['Public goods have no costs','People have an incentive to understate how much they value the good','Firms keep their prices secret','Demand for public goods is perfectly elastic'],1,'If stating a high value might mean paying more tax, people understate it, so the government cannot measure MSB accurately: a source of government failure.']];
+const QF=[['What are the two characteristics of a public good?','Non-rivalrous and non-excludable.'],
+['What is the free rider problem?','People benefit from a good without paying, so firms cannot earn revenue and do not supply it.'],
+['Why is national defence a pure public good?','Protecting one more person costs nothing extra, and no resident can be excluded from protection.'],
+['Is education a public good? Explain briefly.','No. It is rivalrous (class places are limited) and excludable (fees can be charged); it is a merit good.'],
+['What is a quasi-public good? Give an example.','A good with only some or partial public-good characteristics, e.g. a road that becomes rivalrous when congested.'],
+['What is contracting out?','The government pays a private firm to produce a publicly funded service, e.g. refuse collection.'],
+['State one advantage of contracting out.','Competitive bidding can lower costs and bring in specialist skills.'],
+['State one disadvantage of direct provision.','The opportunity cost of the taxes, and the risk of government failure, e.g. inefficiency or providing the wrong quantity.'],
+['Why are public goods economic goods, not free goods?','They use scarce resources, so producing them has an opportunity cost.'],
+['At what output is a public good optimally provided?','Where MSB = MSC.'],
+['Why is it hard for government to know the MSB of a public good?','People have an incentive to understate how much they value it, and the benefits are spread across many people.']];
+const MI=[['“Public goods are goods provided by the government”','Governments also provide education, healthcare and housing, which are not public goods. The definition rests on non-rivalry and non-excludability; government provision is a response to the free rider problem (Hoang pp. 166, 168).'],
+['“Public goods are free goods”','They use scarce resources, so they have an opportunity cost: they are economic goods even if users pay nothing at the point of use (Q12.3, p. 170).'],
+['“Merit goods and public goods are the same thing”','Both create external benefits, but merit goods are usually rivalrous and excludable, e.g. a place in a clinic (p. 168).'],
+['“Any good with positive externalities is a public good”','Private schooling and private healthcare create external benefits but are private goods in structure (p. 166).'],
+['“Common pool resources are public goods”','A common pool resource is rivalrous: fish caught by one boat are gone. Public goods are non-rivalrous. The problem with a CPR is over-use, not under-provision.'],
+['“The free rider problem means the good is never provided”','The market under-provides it. Donations, advertising, volunteers or clubs may still provide some, as Wikipedia shows.']];
+const EX=[['Paper 1 (a) · 10 marks','Explain why the free market may fail to provide public goods.',['Define a public good: non-rivalrous and non-excludable, with an example such as street lighting or a lighthouse.','Explain non-excludability → free rider problem: consumers do not reveal their willingness to pay.','Explain that firms cannot earn revenue, so the market under-provides or does not provide the good (a missing market).','Link non-rivalry to zero marginal cost: charging would also exclude people at no saving.','Conclude that resources are misallocated: MSB > MSC at the market quantity.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that contracting out is the best way for a government to provide public goods.',['Define contracting out and direct provision; stress that both are publicly funded.','Arguments for: competitive bidding lowers cost, specialist skills, tax money freed (opportunity cost). Real examples: refuse collection, road maintenance, fireworks displays (Hoang p. 169).','Arguments against: contract and monitoring costs, quality hard to measure, lower pay for workers, firm failure, less accountability.','Some goods, such as national defence or policing, are rarely contracted out because of security and accountability.','Judgement: “best” depends on whether output can be measured and the contract enforced; a justified conclusion rather than a list.']],
+['Paper 2 · 2 marks','Define the term non-excludable.',['Once the good is provided, it is impossible or too costly to stop people who have not paid from benefiting.']],
+['Paper 2 · 4 marks','Explain why street lighting is likely to be under-provided by the free market.',['Street lighting is non-excludable: non-payers cannot be stopped from benefiting.','So people free-ride and do not reveal their willingness to pay.','A firm cannot earn revenue to cover its costs, so it supplies little or none.','Use the key terms precisely; a diagram is not required.']],
+['Paper 2 · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the government’s decision to fund a national flood-defence programme.',['Explain why flood defences are a public good and why the market fails to provide them (free rider problem).','Use data from the text: cost, damage avoided, households protected.','Benefits: damage and lives saved, insurance costs, investment confidence; MSB ≥ MSC justifies spending.','Costs: opportunity cost of tax revenue, uncertain estimates of future benefits, risk of government failure (wrong scale or location), equity between regions.','Consider the method: direct provision vs contracting out construction. Reach a justified conclusion.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const m1=v=>(v<0?'−$':'$')+f1(Math.abs(v))+'m';
+
+/* 02 rivalry / excludability grid with the road */
+const RC=1800,T0=10;
+const rdTime=q=>T0*(1+0.15*Math.pow(q/RC,4));            // BPR travel time (minutes)
+const rdExt=q=>0.6*T0*Math.pow(q/RC,4);                  // extra minutes one more car imposes on all other drivers
+const GW=520,GH=350,GX=120,GY=46,CW=190,CH=136;
+const CELLS={priv:['Private good',0,0],club:['Club good',1,0],cpr:['Common pool resource',0,1],pub:['Public good',1,1]};
+const FIX=[['Smartphone','priv',.5],['Streaming service','club',.5],['Fish in the ocean','cpr',.5],['Defence','pub',.25],['Lighthouse','pub',.75]];
+const CAT={priv:'Private good',club:'Club good',cpr:'Common pool resource',pub:'Public good'};
+let rdToll=false,rdPos=null;
+function rdKey(q){const rival=rdExt(q)>=1;return rival?(rdToll?'priv':'cpr'):(rdToll?'club':'pub')}
+function rdTarget(k){const c=CELLS[k];return[GX+c[1]*CW+(CW-8)*.5,GY+c[2]*CH+(CH-8)-24]}
+function rdSvg(p,k){let s=`<text class="axl" x="${GX+CW/2}" y="${GY-14}" text-anchor="middle">Rivalrous</text><text class="axl" x="${GX+CW*1.5}" y="${GY-14}" text-anchor="middle">Non-rivalrous</text>`
+  +`<text class="axl" x="${GX-12}" y="${GY+CH/2}" text-anchor="end">Excludable</text><text class="axl" x="${GX-12}" y="${GY+CH*1.5}" text-anchor="end">Non-</text><text class="axl" x="${GX-12}" y="${GY+CH*1.5+16}" text-anchor="end">excludable</text>`;
+ Object.entries(CELLS).forEach(([key,[name,c,r]])=>{const x=GX+c*CW,y=GY+r*CH,on=key===k;
+  s+=`<rect x="${x}" y="${y}" width="${CW-8}" height="${CH-8}" rx="10" fill="${on?'var(--shadeb)':'var(--panel2)'}" stroke="${on?'var(--demand)':'var(--rule)'}" stroke-width="${on?2:1}"/>`
+   +`<text x="${x+(CW-8)/2}" y="${y+24}" text-anchor="middle" style="font:650 14px var(--sans);fill:var(--ink)">${name}</text>`});
+ FIX.forEach(([lab,key,fx])=>{const c=CELLS[key],x=GX+c[1]*CW+(CW-8)*fx,y=GY+c[2]*CH+56;s+=`<circle class="dot" cx="${x}" cy="${y}" r="4"/><text class="note" x="${x}" y="${y+16}" text-anchor="middle">${lab}</text>`});
+ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="var(--supply)"/><text class="ls" x="${p[0]+13}" y="${p[1]+5}">Road</text>`;
+ return `<svg class="g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="Rivalry and excludability grid with the road placed in the ${CAT[k]} box">${s}</svg>`}
+const RDX={pub:'An empty road with no toll: one more car slows nobody down and nobody can be stopped from driving on it, so it behaves like a <b>public good</b>. Because this changes with traffic, a road is a <b>quasi-public good</b>, not a pure one (Hoang p. 166).',
+ cpr:'The road is now congested: each extra car adds delay for everyone else, so it has become <b>rivalrous</b>. With no way to exclude drivers it behaves like a <b>common pool resource</b>, and it is over-used, just like a fish stock.',
+ club:'The toll makes the road <b>excludable</b>, but while traffic is light one more car costs other drivers nothing. That is a <b>club good</b>. A private firm can now earn revenue, so the market can provide it.',
+ priv:'Congested and tolled: rivalrous and excludable, so it behaves like a <b>private good</b>. A congestion charge works this way, pricing drivers for the delay they impose on others.'};
+function drawRd(){const q=+$('#rdq').value,k=rdKey(q),to=rdTarget(k);$('#rdqo').textContent=f0(q);
+ $('#rdtoll').setAttribute('aria-pressed',rdToll);$('#rdtoll').textContent=rdToll?'Remove the toll booth':'Add a toll booth';
+ const from=rdPos||to;rdPos=to;tween(0,1,450,t=>{$('#rdfig').innerHTML=rdSvg([from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t],k)});
+ const e=rdExt(q);
+ $('#rdread').innerHTML=`<dt>Traffic ÷ capacity</dt><dd>${f0(q/RC*100)}%</dd><dt>Trip time</dt><dd>${f1(rdTime(q))} min</dd><dt>Delay one more car adds for all others</dt><dd>${e<0.05?'under 0.1':f1(e)} min</dd><dt>Rivalrous?</dt><dd>${e>=1?'yes':'no'}</dd><dt>Excludable?</dt><dd>${rdToll?'yes':'no'}</dd><dt>Behaves like a…</dt><dd>${CAT[k]}</dd>`;
+ $('#rdx').innerHTML=RDX[k]}
+$('#rdq').addEventListener('input',drawRd);
+$('#rdtoll').addEventListener('click',()=>{rdToll=!rdToll;drawRd()});
+
+/* 03 goods sorter */
+const GS=[['National defence','pub','Protecting one more resident costs nothing extra, and no resident can be left unprotected. A pure public good.'],
+['Street lighting','pub','Your use of the light leaves just as much for the next person, and nobody can be stopped from walking under it.'],
+['Wikipedia','pub','One more reader costs almost nothing and there is no paywall, so it has public-good characteristics. It survives on donations from a minority of users (Hoang p. 168).'],
+['A toll road at 3 a.m.','club','The toll excludes non-payers, but with light traffic one more car takes nothing from other drivers.'],
+['A public beach on a quiet weekday','pub','Off-peak, one more visitor takes no space from anyone and nobody is charged. In peak season it turns rivalrous and behaves like a common pool resource: a quasi-public good.'],
+['A Netflix subscription','club','A password excludes non-payers, but your viewing does not use up the film for anyone else.'],
+['A New Year fireworks display','pub','Everyone in the city can see it and one more viewer does not dim it. Governments often pay for it and contract out the production (Hoang p. 169).'],
+['A river flood barrier','pub','It protects every home behind it, payer or not, and protecting one more home does not reduce protection for the others.'],
+['A lighthouse','pub','Hoang’s classic example (Fig 12.1): every ship can see the light, and the keeper cannot switch it off for ships that have not paid.'],
+['A place in a state school','priv','Class places are limited (rivalrous) and access can be restricted (excludable). Education is a <b>merit good</b>, not a public good, even when the state provides it.'],
+['A motorway with no tolls at rush hour','cpr','Each extra car slows everyone down (rivalrous), but nobody can be stopped from joining (non-excludable).'],
+['Storm warnings broadcast on national radio','pub','Hearing the warning does not use it up, and nobody can be stopped from hearing it.'],
+['A museum that charges an entry fee','club','The fee excludes non-payers, and until it gets crowded one more visitor does not spoil the visit for others.'],
+['The air’s capacity to absorb a city’s exhaust fumes','cpr','Each tonne of pollution uses up capacity that others could have used (rivalrous), and no polluter can be excluded. This is a commons problem (Chapter 11).'],
+['A smartphone','priv','Only one person can use it at a time, and the shop will not hand it over until you pay.'],
+['Fish in the open ocean','cpr','A fish caught by one boat is gone for every other boat, but boats are very hard to keep out of the open sea.']];
+for(let i=GS.length-1,s=7;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[GS[i],GS[j]]=[GS[j],GS[i]]}  // fixed shuffle
+
+/* 04 contributions game */
+const PGR=8,PGM=2,PGN=4,BOT0=[8,6,4];
+let pg;
+function pgNew(){pg={r:0,me:[],bots:[],tax:[],earn:[0,0,0,0]}}
+pgNew();
+function pgPlay(){if(pg.r>=PGR)return;const tax=$('#pgtax').getAttribute('aria-pressed')==='true';
+ const me=tax?10:+$('#pgc').value;let b;
+ if(tax)b=[10,10,10];else if(pg.r===0)b=BOT0.slice();
+ else{const pm=pg.me[pg.r-1],pb=pg.bots[pg.r-1];b=pb.map((c,i)=>{const others=(pm+pb.reduce((a,x,j)=>a+(j===i?0:x),0))/3;return Math.max(0,Math.min(10,Math.round((c+others)/2-1)))})}
+ const all=[me,...b],share=PGM*all.reduce((a,x)=>a+x,0)/PGN;all.forEach((c,i)=>pg.earn[i]+=10-c+share);
+ pg.me.push(me);pg.bots.push(b);pg.tax.push(tax);pg.r++;drawPg()}
+function drawPg(){const tax=$('#pgtax').getAttribute('aria-pressed')==='true';$('#pgco').textContent=tax?'10 (tax)':$('#pgc').value;$('#pgc').disabled=tax;
+ $('#pggo').disabled=pg.r>=PGR;$('#pggo').textContent=pg.r>=PGR?'Game over':`Play round ${pg.r+1}`;
+ const g=Plot({xmax:PGR+1,ymax:10,xl:'Round',yl:'Tokens given',h:320});
+ for(let k=1;k<=PGR;k++){g.xt(k,k);if(k<=pg.r){const avg=pg.bots[k-1].reduce((a,x)=>a+x,0)/3;g.bar(k-.19,.34,pg.me[k-1],'');g.bar(k+.19,.34,avg,'dim')}}
+ [0,5,10].forEach(y=>y&&g.yt(y,y));
+ g.text(.4,9.6,'■ You','ld');g.text(2.1,9.6,'■ Classmates’ average','ls');
+ $('#pgfig').innerHTML=g.svg('Bar chart of tokens given each round by you and the average classmate');
+ const r=pg.r,oth=(pg.earn[1]+pg.earn[2]+pg.earn[3])/3;
+ if(!r){$('#pgread').innerHTML=`<dt>Rounds played</dt><dd>0 of ${PGR}</dd><dt>If nobody gives</dt><dd>$10 each a round</dd><dt>If everyone gives 10</dt><dd>$${PGM*40/PGN} each a round</dd>`;
+  $('#pgx').innerHTML=`Each token you give costs you $1 but returns only $${f2(PGM/PGN)} to you, while it gives $${f2(PGM/PGN*(PGN-1))} to the other three. So keeping every token always pays you more, whatever the others do, yet if all four think that way everyone earns $10 instead of $${PGM*40/PGN}. Choose your contribution and play.`;return}
+ const lm=pg.me[r-1],lb=pg.bots[r-1],la=lb.reduce((a,x)=>a+x,0)/3,lt=pg.tax[r-1],lshare=PGM*(lm+lb[0]+lb[1]+lb[2])/PGN;
+ $('#pgread').innerHTML=`<dt>Rounds played</dt><dd>${r} of ${PGR}</dd><dt>Last round: you gave</dt><dd>${lm}</dd><dt>Last round: classmates’ average</dt><dd>${f1(la)}</dd><dt>Last round: your earnings</dt><dd>$${f1(10-lm+lshare)}</dd><dt>Your total earnings</dt><dd>$${f1(pg.earn[0])}</dd><dt>Classmates’ average total</dt><dd>$${f1(oth)}</dd>`;
+ let x;
+ if(r>=PGR){const best=PGR*PGM*40/PGN;x=`Game over. You earned <b>$${f1(pg.earn[0])}</b> and the average classmate <b>$${f1(oth)}</b>. If everyone had given all 10 tokens every round, each player would have earned <b>$${f0(best)}</b>. ${pg.tax.some(t=>t)?'The rounds with the tax show how compulsion fixes the problem: nobody can free-ride, so the fund is as large as it can be.':'Try again and press the tax button for the last few rounds to compare.'} This is why public goods are usually paid for through taxation.`}
+ else if(lt)x=`With the tax everyone gives 10, the fund holds ${PGM*40} tokens and each player earns <b>$${f0(PGM*40/PGN)}</b>, double what free-riding gives. Compulsory taxation solves the free rider problem. The cost: people lose the choice, and in real life the government must judge whether the good is worth what it charges.`;
+ else if(lm<la)x=`You gave less than the average classmate, so you earned more than them this round: you <b>free-rode</b> on their contributions. They respond by giving less next round. Watch the bars fall.`;
+ else x=`You gave at least as much as the average classmate, so they gained more from your tokens than you did. The computer players give a little less than the group gave last time, so contributions drift down, just as in real classroom experiments.`;
+ $('#pgx').innerHTML=x}
+$('#pgc').addEventListener('input',drawPg);$('#pggo').addEventListener('click',pgPlay);
+$('#pgtax').addEventListener('click',()=>{const b=$('#pgtax'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Remove the tax (voluntary again)':'Government: tax everyone 10 tokens';drawPg()});
+$('#pgreset').addEventListener('click',()=>{pgNew();drawPg()});
+
+/* 05 flood barrier */
+const FN=40000,FCOST=120,FPRICE=3000,FBEN=3;
+function drawFl(){const f=+$('#flf').value/100,yrs=+$('#fly').value;$('#flfo').textContent=f0(f*100)+'%';$('#flyo').textContent=yrs;
+ const ben=FBEN*yrs,rev=(1-f)*FN*FPRICE/1e6,short=Math.max(0,FCOST-rev),worth=ben>=FCOST,per=ben*1e6/FN,built=rev>=FCOST&&per>=FPRICE;
+ const g=Plot({xmax:4,ymax:260,xl:'',yl:'$ million',h:320});
+ g.bar(1,.6,ben,'',m1(ben));g.bar(2,.6,FCOST,'dim',m1(FCOST));g.bar(3,.6,rev,'',m1(rev));g.seg(0,FCOST,4,FCOST,'guide');
+ g.xt(1,'Social benefit');g.xt(2,'Cost');g.xt(3,'Firm collects');[100,200].forEach(y=>g.yt(y,y));
+ $('#flfig').innerHTML=g.svg('Bar chart comparing the barrier’s social benefit, its cost and the money the firm collects');
+ $('#flread').innerHTML=`<dt>Social benefit (damage avoided)</dt><dd>${m1(ben)}</dd><dt>Cost of the barrier</dt><dd>${m1(FCOST)}</dd><dt>Benefit per resident</dt><dd>$${f0(per)}</dd><dt>Price per resident</dt><dd>$${f0(FPRICE)}</dd><dt>Firm collects</dt><dd>${m1(rev)}</dd><dt>Shortfall</dt><dd>${m1(short)}</dd><dt>Does the market build it?</dt><dd>${built?'yes':'no'}</dd><dt>Net gain if the government builds it</dt><dd>${m1(ben-FCOST)}</dd>`;
+ let x;
+ if(!worth)x=`Over ${yrs} years the barrier avoids only ${m1(ben)} of damage, less than its ${m1(FCOST)} cost (MSB &lt; MSC). Not building it is the efficient outcome here, so the government should not build it either: public goods are <b>economic goods</b> with an opportunity cost.`;
+ else if(f>0)x=`The barrier is worth ${m1(ben)} to the town, more than its cost, and each resident’s protection is worth $${f0(per)}, more than the $${f0(FPRICE)} price. Yet ${f0(f*100)}% refuse to pay, because if the barrier is built it protects them anyway. The firm is ${m1(short)} short and builds nothing: the <b>free rider problem</b> leaves a missing market. The government can fund it from taxes, a $${f0(FPRICE)} charge on every resident, for a net gain of ${m1(ben-FCOST)}.`;
+ else x=`With nobody free-riding the firm collects the full ${m1(FCOST)} and could build. But that needs all ${f0(FN)} residents to pay voluntarily, and each one knows that their own $${f0(FPRICE)} makes almost no difference to whether the barrier goes up. Move the slider even to 5% and the deal collapses.`;
+ $('#flx').innerHTML=x}
+['#flf','#fly'].forEach(s=>$(s).addEventListener('input',drawFl));
+
+/* 06 direct provision vs contracting out */
+const CIN=18,CBID=15;
+function drawCo(){const mo=+$('#com').value,qu=+$('#coq').value;$('#como').textContent=m1(mo);$('#coqo').textContent=m1(qu);
+ const tot=CBID+mo+qu,sav=CIN-tot;
+ const g=Plot({xmax:3,ymax:24,xl:'',yl:'$ million a year',h:300,L:58}),w=.32;
+ const box=(x,y0,y1,cls)=>g.poly([[x-w,y0],[x+w,y0],[x+w,y1],[x-w,y1]],cls);
+ box(1,0,CIN,'bar');g.text(1,CIN+.6,m1(CIN),'note','middle');
+ box(2,0,CBID,'bar dim');box(2,CBID,CBID+mo,'area');box(2,CBID+mo,tot,'dwl');g.text(2,tot+.6,m1(tot),'note','middle');
+ g.seg(0,CIN,3,CIN,'guide');g.xt(1,'In-house');g.xt(2,'Contracted out');[10,20].forEach(y=>g.yt(y,y));
+ g.text(2.4,3,'bid','note');if(mo>=.8)g.text(2.4,CBID+mo/2-.3,'monitoring','note');if(qu>=.8)g.text(2.4,CBID+mo+qu/2-.3,'quality','note');
+ $('#cofig').innerHTML=g.svg('Bar chart of the yearly cost of in-house collection and the full cost of contracting out');
+ $('#coread').innerHTML=`<dt>In-house (direct provision)</dt><dd>${m1(CIN)}</dd><dt>Private firm’s bid</dt><dd>${m1(CBID)}</dd><dt>+ contract and monitoring</dt><dd>${m1(mo)}</dd><dt>+ cost of lower quality</dt><dd>${m1(qu)}</dd><dt>Full cost of contracting out</dt><dd>${m1(tot)}</dd><dt>Saving a year</dt><dd>${m1(sav)}</dd><dt>Saving over a 5-year contract</dt><dd>${m1(sav*5)}</dd>`;
+ const tail=' Either way the service is still <b>publicly funded</b>: contracting out changes who produces it, not who pays.';
+ let x;
+ if(sav>0.5)x=`Contracting out saves ${m1(sav)} a year, money that could pay for something else (the <b>opportunity cost</b> of the tax revenue). Competition between bidders pushes costs down. Before deciding, ask where the saving comes from: lower wages for the same workers, fewer staff, or real efficiency? And what if the firm fails mid-contract?`;
+ else if(sav>=-0.5)x=`The saving is almost gone (${m1(sav)} a year). Once contract and quality costs are counted, the choice rests on things the numbers miss: accountability to voters, flexibility to change the service, and the risk of the firm failing.`;
+ else x=`Contracting out now costs ${m1(-sav)} a year <i>more</i> than doing it in-house. Writing and policing a contract is expensive when quality is hard to measure, which is why it works best for services with clear, checkable outputs such as “every bin emptied each Tuesday”.`;
+ $('#cox').innerHTML=x+tail}
+['#com','#coq'].forEach(s=>$(s).addEventListener('input',drawCo));
+
+/* 07 optimal provision */
+const MBG=[['Commuters',150,2.5],['Shops',100,2],['Residents',60,1.5]],OMSC=130;
+const msb=q=>MBG.reduce((a,[,c,s])=>a+Math.max(0,c-s*q),0);
+function solve(f){if(f(0)<0)return 0;let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m)>=0)lo=m;else hi=m}return lo}
+function integ(a,b){const n=400,h=(b-a)/n;let s=0;for(let i=0;i<n;i++){const x=a+(i+.5)*h;s+=msb(x)-OMSC}return s*h}
+function drawOp(){const q=+$('#opq').value,sh=+$('#ops').value/100;$('#opqo').textContent=q;$('#opso').textContent=f0(sh*100)+'%';
+ const qs=solve(x=>msb(x)-OMSC),qg=solve(x=>sh*msb(x)-OMSC),wq=Math.abs(integ(q,qs)),wg=Math.abs(integ(qg,qs));
+ const g=Plot({xmax:60,ymax:320,xl:'Number of street lights',yl:'$ per light per year',L:58});
+ if(Math.abs(q-qs)>1e-6){const a=Math.min(q,qs),b=Math.max(q,qs),pts=[];for(let i=0;i<=40;i++){const x=a+(b-a)*i/40;pts.push([x,msb(x)])}pts.push([b,OMSC],[a,OMSC]);g.poly(pts,'dwl')}
+ MBG.forEach(([n,c,s])=>g.fn(x=>c-s*x>=0?c-s*x:NaN,'ghost',n,4));
+ g.fn(msb,'d','MSB',44);if(sh<1)g.fn(x=>sh*msb(x),'d2','Stated MSB',3);
+ g.fn(()=>OMSC,'s','MSC = $130',47);
+ g.guide(qs,OMSC,'Q* = '+f0(qs),'130');g.seg(q,0,q,msb(q),'guide');g.dot(q,msb(q));if(sh<1&&Math.abs(qg-qs)>.5)g.dot(qg,OMSC,'dot2');
+ $('#opfig').innerHTML=g.svg('Street lights: three groups’ marginal benefits add up vertically to MSB, which meets MSC at the optimum');
+ const b=msb(q),v=Math.abs(b-OMSC)<1e-6?'optimal':b>OMSC?'under-provided':'over-provided';
+ $('#opread').innerHTML=`<dt>Lights provided</dt><dd>${q}</dd><dt>MSB of the last light</dt><dd>$${f0(b)}</dd><dt>MSC of the last light</dt><dd>$${OMSC}</dd><dt>Verdict</dt><dd>${v}</dd><dt>Welfare loss vs Q*</dt><dd>$${f0(wq)} a year</dd><dt>True optimum Q*</dt><dd>${f0(qs)}</dd>`+(sh<1?`<dt>Government provides (stated values)</dt><dd>${f0(qg)}</dd><dt>Loss from understatement</dt><dd>$${f0(wg)} a year</dd>`:'');
+ let x=v==='optimal'?`At ${q} lights the last one is worth exactly what it costs: MSB = MSC = $${OMSC}. Social surplus is as large as it can be.`
+  :v==='under-provided'?`The last light is worth $${f0(b)} to society but costs only $${OMSC}: MSB &gt; MSC, so adding lights up to ${f0(qs)} would raise welfare. The gold area is the welfare lost by stopping short.`
+  :`The last light costs $${OMSC} but is worth only $${f0(b)}: MSC &gt; MSB, so the tax money would do more good elsewhere. The gold area is the welfare lost by over-providing.`;
+ x+=' Notice that MSB is the <b>vertical</b> sum of the three groups’ benefits, because everyone uses the same lights.';
+ if(sh<1)x+=` When people admit to only ${f0(sh*100)}% of their true value (perhaps fearing a higher local tax), the government sees the dashed MSB and provides ${f0(qg)} lights instead of ${f0(qs)}: a <b>government failure</b> caused by hidden valuations.`;
+ $('#opx').innerHTML=x}
+['#opq','#ops'].forEach(s=>$(s).addEventListener('input',drawOp));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+drawRd();sorter('gs',GS,CAT,'data-gs');drawPg();drawFl();drawCo();drawOp();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 12 · Market failure: public goods", "intro": "Some goods are valuable to almost everyone, yet no firm will sell them, because nobody can be made to pay. This chapter defines public goods by two characteristics, non-rivalry and non-excludability, explains how the free rider problem stops the market from providing them, and evaluates how governments respond: producing the good themselves or paying private firms to do it, and deciding how much to provide.", "groups": [{"name": "Two tests: rivalry and excludability", "terms": [{"term": "Rivalrous", "level": "SL/HL", "definition": "A good is rivalrous when one person's consumption reduces the quantity available to others.", "explanation": "Most everyday goods are rivalrous: if you eat a sandwich, nobody else can eat it. Rivalry means each extra user has a real marginal cost, because more must be produced for them. It is one of the two questions used to classify any good, and the answer can change with circumstances, as when a road becomes congested.", "example": "A fish caught by one boat cannot be caught by another; a seat on a full train taken by one passenger is lost to the next.", "exam_tip": "Test rivalry with the question: does my use leave less for you?", "related": ["Non-rivalrous", "Private good", "Common pool resource"]}, {"term": "Non-rivalrous", "level": "SL/HL", "definition": "A good is non-rivalrous when one person's consumption does not reduce the amount available to others, so the marginal cost of an extra user is zero.", "explanation": "Once a lighthouse is shining, one more ship seeing it costs nothing and takes nothing from other ships. Because the extra user costs nothing, charging a price would exclude people for no saving in resources, which is itself inefficient. Non-rivalry is one of the two characteristics of a public good.", "example": "A weather warning on national radio: a million more listeners do not make it any less audible to the first.", "exam_tip": "Link non-rivalry to zero marginal cost of an extra user; it gains marks in Paper 1 (a).", "related": ["Rivalrous", "Public good", "Collective consumption good"]}, {"term": "Excludable", "level": "SL/HL", "definition": "A good is excludable when people who have not paid can be prevented from using it.", "explanation": "Exclusion is what lets a firm charge a price: no ticket, no entry. If a good is excludable, the firm can collect revenue from those who value it, so the market can provide it. Technology can change excludability, for example paywalls or electronic road tolls.", "example": "A cinema checks tickets at the door; a streaming service asks for a password.", "exam_tip": "Test excludability with the question: can a non-payer be stopped from using it?", "related": ["Non-excludable", "Private good", "Club good"]}, {"term": "Non-excludable", "level": "SL/HL", "definition": "A good is non-excludable when, once it is provided, it is impossible or too costly to stop people who have not paid from benefiting.", "explanation": "If non-payers cannot be kept out, nobody needs to pay to benefit, so people hide how much they value the good. This is the source of the free rider problem. Non-excludability is the characteristic that causes the market failure; non-rivalry explains why excluding people would be wasteful anyway.", "example": "A flood barrier protects every house behind it, including the houses of residents who refused to contribute.", "exam_tip": "This is a common Paper 2 [2] definition: include both 'impossible' and 'too costly'.", "related": ["Excludable", "Free rider problem", "Public good"]}, {"term": "Private good", "level": "SL/HL", "definition": "A good that is both rivalrous and excludable, so the market can provide it through the price mechanism.", "explanation": "Because non-payers can be excluded, firms can charge; because each unit is used up, a price that covers marginal cost makes sense. Most goods sold in markets are private goods. Note that a private good can still create externalities, as education does, so it may be a merit good as well.", "example": "A smartphone, a pizza, a pair of trainers.", "exam_tip": "Private goods can be provided by the government (a place in a state school) and still be private goods in structure.", "related": ["Rivalrous", "Excludable", "Public good"]}]}, {"name": "Public goods and their relatives", "terms": [{"term": "Public good", "level": "SL/HL", "definition": "A good that is non-rivalrous and non-excludable, so the free market will under-provide it or not provide it at all.", "explanation": "The definition rests on the two characteristics, not on who provides the good. Because non-payers cannot be excluded, people free-ride and firms cannot earn revenue, so the market fails. Public goods are therefore usually financed by taxes, but government provision is a consequence, not the definition.", "example": "National defence, street lighting, lighthouses, flood barriers and storm warnings (Hoang pp. 165–166).", "exam_tip": "Never define a public good as one 'provided by the government'; it loses the definition mark.", "related": ["Non-rivalrous", "Non-excludable", "Free rider problem", "Pure public good"]}, {"term": "Pure public good", "level": "SL/HL", "definition": "A good that is fully non-rivalrous and fully non-excludable at all times.", "explanation": "Few goods meet both tests completely. National defence is the textbook case: protecting one more resident costs nothing extra, and no resident inside the borders can be left unprotected. Most goods described as public goods are in fact quasi-public.", "example": "National defence.", "exam_tip": "Use national defence as your pure example and a road or beach as your quasi-public example.", "related": ["Public good", "Quasi-public good"]}, {"term": "Quasi-public good", "level": "SL/HL", "definition": "A good that has the public-good characteristics only partly or only some of the time; also called an impure public good.", "explanation": "A road is non-rivalrous when empty, but at rush hour each extra car slows everyone down, so it becomes rivalrous. A beach is free to enter, but crowding and litter make it rivalrous in peak season. Such goods can switch between behaving like public goods, common pool resources and club goods.", "example": "Public roads, beaches and parks (Hoang p. 166); a road becomes excludable when a toll or congestion charge is added.", "exam_tip": "Show you can explain what makes the good change character: congestion creates rivalry, a toll creates excludability.", "related": ["Pure public good", "Club good", "Common pool resource"]}, {"term": "Club good", "level": "SL/HL", "definition": "A good that is non-rivalrous but excludable.", "explanation": "Because non-payers can be excluded, a firm can charge a membership or subscription fee, so the market can provide club goods. Because they are non-rivalrous up to a point, the cost of one more member is close to zero. Club goods often become rivalrous when crowded.", "example": "Netflix or Spotify subscriptions, an uncrowded toll road, a museum that charges entry.", "exam_tip": "Club goods are a useful contrast when you explain why public goods fail: exclusion is the difference.", "related": ["Excludable", "Non-rivalrous", "Quasi-public good"]}, {"term": "Common pool resource", "level": "SL/HL", "definition": "A resource that is rivalrous but non-excludable, so it tends to be over-used.", "explanation": "Anyone can take from a common pool, but what one person takes is gone for everyone else. Each user ignores the cost they impose on others, which leads to the tragedy of the commons (Chapter 11). The problem is over-use, whereas a public good's problem is under-provision.", "example": "Fish in the open ocean; a motorway with no tolls at rush hour.", "exam_tip": "Do not put common pool resources in the public-good box: they are rivalrous.", "related": ["Rivalrous", "Non-excludable", "Quasi-public good"]}, {"term": "Collective consumption good", "level": "SL/HL", "definition": "Paul Samuelson's 1954 term for a public good: each person's consumption does not subtract from any other person's consumption.", "explanation": "Samuelson's formal paper gave economists the modern idea of a public good, stressing non-rivalry: everyone consumes the same quantity together. It also showed why the market cannot find the right quantity, since people have no reason to reveal their true valuations.", "example": "Hoang quotes Samuelson's definition on p. 167.", "exam_tip": "Citing Samuelson (1954) is a quick way to show wider reading in a Paper 1 answer.", "related": ["Public good", "Non-rivalrous"]}]}, {"name": "The free rider problem", "terms": [{"term": "Free rider problem", "level": "SL/HL", "definition": "People can benefit from a non-excludable good without paying, so they do not reveal their willingness to pay and private firms cannot earn enough revenue to provide it.", "explanation": "Each person reasons that the good will be provided or not regardless of their own small payment, so it pays to hold back and let others pay. When everyone reasons this way, too little is collected and the good is not provided, even if its total benefit exceeds its cost. Compulsory taxation removes the choice to free-ride.", "example": "Ships benefit from a lighthouse whether or not they pay; most Wikipedia readers never donate (Hoang pp. 167–168).", "exam_tip": "Chain the steps: non-excludable → free riding → no revenue → under-provision or a missing market.", "related": ["Non-excludable", "Public good", "Market failure from public goods"]}, {"term": "Market failure from public goods", "level": "SL/HL", "definition": "The free market under-provides public goods, or provides none at all (a missing market), so resources are allocated inefficiently.", "explanation": "If people's true valuations were added up, the benefit of the good would often exceed its cost, so MSB > MSC at the market quantity of zero or close to zero. The market does not produce what society wants, which is a failure of allocative efficiency. Donations, volunteers or advertising may provide some, so the failure is usually under-provision rather than complete absence.", "example": "No private firm would build a city's street-lighting network and try to charge passers-by.", "exam_tip": "Say 'under-provided or not provided at all', not simply 'never provided'.", "related": ["Free rider problem", "Optimal provision"]}, {"term": "Economic good", "level": "SL/HL", "definition": "A good that uses scarce resources, so producing it has an opportunity cost; public goods are economic goods, not free goods.", "explanation": "A free good, such as air to breathe, uses no scarce resources. Public goods may be free at the point of use, but building a flood barrier or running street lights uses labour, capital and materials that could have produced something else. That is why the quantity provided must be weighed against its cost.", "example": "The $120 million spent on a flood barrier could have built hospitals or funded tax cuts.", "exam_tip": "This is Hoang's Q12.3 [4]: define both terms and link to opportunity cost.", "related": ["Opportunity cost of provision", "Public good"]}]}, {"name": "Government responses", "terms": [{"term": "Direct provision", "level": "SL/HL", "definition": "The government produces the public good itself, using its own employees, and pays for it from tax revenue.", "explanation": "Taxation forces everyone to contribute, which removes free riding. Direct provision gives the government full control and accountability, which matters for goods like defence and policing. The drawbacks are the opportunity cost of the tax revenue and the risk of inefficiency, since a state producer faces no competition.", "example": "Armed forces, police, many countries' fire services and street lighting.", "exam_tip": "Evaluate with efficiency, cost, quality, accountability and opportunity cost.", "related": ["Contracting out", "Opportunity cost of provision", "Government failure"]}, {"term": "Contracting out", "level": "SL/HL", "definition": "The government pays a private firm to produce a good or service that it has chosen to provide; the service is still publicly funded.", "explanation": "Competitive bidding can cut costs and bring in specialist skills and equipment. But contracts cost money to write and monitor, quality can fall when it is hard to measure, savings may come from lower wages, and the firm may fail. It works best where output is easy to define and check.", "example": "Refuse collection, highway maintenance and New Year fireworks displays (Hoang p. 169).", "exam_tip": "Do not confuse contracting out with privatisation: the government still pays and still decides how much is provided.", "related": ["Direct provision", "Government failure"]}, {"term": "Opportunity cost of provision", "level": "SL/HL", "definition": "The next best use of the tax revenue spent on providing a public good.", "explanation": "Every dollar spent on street lights is a dollar not spent on schools or hospitals, or not left with taxpayers. Recognising this cost is what stops the argument 'it is a public good, so the government should provide as much as possible'. It also links to the evaluation of any government spending decision.", "example": "A council that spends more on flood defences may have to cut library opening hours.", "exam_tip": "Mention opportunity cost in every Paper 1 (b) evaluation of public provision.", "related": ["Economic good", "Direct provision", "Optimal provision"]}, {"term": "Optimal provision", "level": "SL/HL", "definition": "Providing a public good up to the quantity where marginal social benefit equals marginal social cost (MSB = MSC).", "explanation": "If MSB > MSC the last unit is worth more than it costs, so more should be provided; if MSC > MSB too much is provided. Because everyone consumes the same quantity of a public good, MSB is found by adding individuals' marginal benefits vertically. The IB describes this in words; no diagram is required.", "example": "A city adds street lights until the last light's value to commuters, shops and residents together just equals its running cost.", "exam_tip": "State the rule and immediately explain why the government cannot easily find MSB.", "related": ["Government failure", "Market failure from public goods"]}, {"term": "Government failure", "level": "SL/HL", "definition": "When government intervention results in a less efficient allocation of resources than before, or than it intended.", "explanation": "With public goods the main risk is providing the wrong quantity. People have an incentive to understate their valuations if stating more may mean paying more tax, so the government cannot measure MSB. Political pressure, poor information and inefficient state production add to the risk.", "example": "A road or flood scheme built for political reasons in a low-risk area while a high-risk area waits.", "exam_tip": "Use government failure as the counter-argument whenever you recommend direct provision.", "related": ["Optimal provision", "Direct provision", "Contracting out"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('publicgoodslab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch12.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
