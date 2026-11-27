@@ -170,6 +170,8 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 
 
 
+
+
 <header class="top"><div class="topin">
   <div class="brand">Externalities Lab <span>IB Economics 2.8 · Hoang Ch 11</span></div>
   <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
@@ -436,16 +438,14 @@ let gdSel=-1;
 $('#gdpick').innerHTML=GD.map((g,i)=>`<button class="btn" data-gd="${i}">${g[0]}</button>`).join('');
 function drawGd(){$$('[data-gd]').forEach(b=>b.classList.toggle('pri',+b.dataset.gd===gdSel));
  const W=520,H=340,x0=140,y0=60,cw=180,ch=120;
- const cells=[['priv','Private good','water, food',x0,y0+ch],['club','Club good','streaming, toll road',x0+cw,y0+ch],['cpr','Common pool','fish, atmosphere',x0,y0],['pub','Public good','street lighting',x0+cw,y0]];
- let s=`<text class="tick" x="${x0+cw/2}" y="${y0-28}" text-anchor="middle">Non-excludable</text><text class="tick" x="${x0+cw+cw/2}" y="${y0-28}" text-anchor="middle">Excludable</text>`;
- s+=`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text><text class="tick" x="${x0-12}" y="${y0+ch+ch/2}" text-anchor="end">Rivalrous</text>`;
+ const cells=[['priv','Private good','water, food',x0,y0],['club','Club good','streaming, toll road',x0+cw,y0],['cpr','Common pool','fish, atmosphere',x0,y0+ch],['pub','Public good','street lighting',x0+cw,y0+ch]];
+ let s=`<text class="tick" x="${x0+cw/2}" y="${y0-14}" text-anchor="middle">Rivalrous</text><text class="tick" x="${x0+cw+cw/2}" y="${y0-14}" text-anchor="middle">Non-rivalrous</text>`;
+ s+=`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Excludable</text><text class="tick" x="${x0-12}" y="${y0+ch+ch/2}" text-anchor="end">Non-excludable</text>`;
  const sel=gdSel>=0?GD[gdSel]:null;
  cells.forEach(([k,name,eg,cx,cy])=>{const on=sel&&sel[1]===k;
   s+=`<rect x="${cx}" y="${cy}" width="${cw-8}" height="${ch-8}" rx="10" fill="${on?'var(--shadeb)':'var(--panel2)'}" stroke="${on?'var(--demand)':'var(--rule)'}" stroke-width="${on?2:0.8}"/>`
    +`<text x="${cx+(cw-8)/2}" y="${cy+46}" text-anchor="middle" style="font:600 14px var(--sans);fill:var(--ink)">${name}</text>`
    +`<text x="${cx+(cw-8)/2}" y="${cy+68}" text-anchor="middle" style="font:500 12px var(--sans);fill:var(--muted)">${eg}</text>`});
- s=s.replace(`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text>`,`<text class="tick" x="${x0-12}" y="${y0+ch/2}" text-anchor="end">Rivalrous</text>`);
- s+=`<text class="tick" x="${x0-12}" y="${y0+ch+ch/2}" text-anchor="end"></text>`;
  $('#gdfig').innerHTML=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rivalry and excludability grid">${s}</svg>`;
  $('#gdread').innerHTML=sel?`<dt>Rivalrous?</dt><dd>${sel[2]}</dd><dt>Excludable?</dt><dd>${sel[3]}</dd><dt>Category</dt><dd>${{priv:'Private good',club:'Club good',cpr:'Common pool resource',pub:'Public good'}[sel[1]]}</dd>`:`<dt>Pick an example</dt><dd>—</dd>`;
  $('#gdx').innerHTML=sel?sel[4]:'Click an example to place it on the grid. The two questions are independent: ask “does my use reduce what is left for you?” and “can anyone be stopped from having it?”'}
