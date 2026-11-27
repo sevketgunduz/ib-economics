@@ -164,6 +164,8 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 
 
 
+
+
 <header class="top"><div class="topin">
   <div class="brand">Elasticity Lab <span>IB Economics 2.5 · Hoang Ch 7</span></div>
   <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#compare">Compare</a><a href="#calc">Calculate</a><a href="#tr">Revenue</a><a href="#tins">TINS</a><a href="#uses">Uses</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
@@ -186,7 +188,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 <!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
 
 <section class="step" id="compare"><div class="shead"><span class="num">02</span><h2>Price elastic vs price inelastic</h2><p><b>Price elasticity of demand (PED)</b> measures how strongly quantity demanded responds to a change in the good’s own price. Apply the <b>same price rise</b> to a brand of cola (many substitutes) and to peak-time train tickets (few substitutes).</p></div>
-  <div class="lab"><label class="ctl" for="cmpp" style="max-width:420px"><span>Price rise (%)</span><input type="range" id="cmpp" min="0" max="50" step="5" value="20"><output id="cmppo"></output></label>
+  <div class="lab"><label class="ctl" for="cmpp" style="max-width:420px"><span>Price rise (%)</span><input type="range" id="cmpp" min="0" max="30" step="5" value="20"><output id="cmppo"></output></label>
   <div class="two"><div id="cmpa"></div><div id="cmpb"></div></div><p class="explain" id="cmpx"></p></div>
 </section>
 
@@ -343,12 +345,12 @@ $$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl
 
 /* 02 compare */
 function drawCmp(){const pc=+$('#cmpp').value;$('#cmppo').textContent='+'+pc+'%';const P1=5,Q1=60,P2=P1*(1+pc/100);
- const mk=(ped,title,lab)=>{const Q2=Q1*(1-ped*pc/100);const b=Q1/(P1*ped);const D=q=>P1+(Q1-q)/b;const g=Plot({xmax:120,ymax:10,xl:'Quantity',yl:'Price ($)',w:420,h:320});g.fn(D,'d','D',ped>1?85:48);
+ const mk=(ped,title,lab)=>{const Q2=Q1*(1-ped*pc/100);const b=ped*Q1/P1;const D=q=>P1+(Q1-q)/b;const g=Plot({xmax:120,ymax:10,xl:'Quantity',yl:'Price ($)',w:420,h:320});g.fn(D,'d','D',ped>1?85:48);
   if(pc){g.seg(0,P2,120,P2,'guide')}g.dot(Q1,P1,'dot2');g.guide(Q1,P1,'Q₁','P₁');if(pc&&Q2>0){g.dot(Q2,P2);g.guide(Q2,P2,'Q₂','P₂')}
   return [`<p class="eyebrow" style="margin-bottom:6px">${title}</p>`+g.svg(title),Math.max(0,Q2),ped]};
  const a=mk(2.5,'A cola brand (many substitutes)'),b=mk(0.3,'Peak-time rail tickets (few substitutes)');$('#cmpa').innerHTML=a[0];$('#cmpb').innerHTML=b[0];
  const dqa=(a[1]-Q1)/Q1*100,dqb=(b[1]-Q1)/Q1*100;
- $('#cmpx').innerHTML=pc?`The same <b>${pc}%</b> price rise cuts cola sales by <b>${f0(-dqa)}%</b> (PED = ${f0(-dqa)} ÷ ${pc} = <b>2.5, price elastic</b>), but rail journeys by only <b>${f0(-dqb)}%</b> (PED = <b>0.3, price inelastic</b>). Cola drinkers simply switch brands; commuters must still get to work.`:'Move the slider to raise both prices.'}
+ $('#cmpx').innerHTML=pc?`The same <b>${pc}%</b> price rise cuts cola sales by <b>${f1(-dqa)}%</b> (PED = ${f1(-dqa)} ÷ ${pc} = <b>2.5, price elastic</b>), but rail journeys by only <b>${f1(-dqb)}%</b> (PED = ${f1(-dqb)} ÷ ${pc} = <b>0.3, price inelastic</b>). Cola drinkers simply switch brands; commuters must still get to work.`:'Move the slider to raise both prices.'}
 $('#cmpp').addEventListener('input',drawCmp);
 
 /* 03 calculator */
