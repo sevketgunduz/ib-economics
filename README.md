@@ -24,6 +24,7 @@ aligned to the IB Economics guide.
   - [Chapter 10: Role of government in microeconomics](https://sevketgunduz.github.io/ib-economics/ch10-intervention-lab.html)
   - [Chapter 11: Market failure – externalities and common pool (common access) resources](https://sevketgunduz.github.io/ib-economics/ch11-externalities-lab.html)
   - [Chapter 12: Market failure – public goods](https://sevketgunduz.github.io/ib-economics/ch12-public-goods-lab.html)
+  - [Chapter 13: Market failure – asymmetric information (HL)](https://sevketgunduz.github.io/ib-economics/ch13-asymmetric-information-lab.html)
   - [Chapter 27: Benefits of international trade](https://sevketgunduz.github.io/ib-economics/ch27-gains-from-trade-lab.html)
   - [Chapter 28: Types of trade protection](https://sevketgunduz.github.io/ib-economics/ch28-trade-protection-lab.html)
   - [Chapter 29: Arguments for and against trade control/protection](https://sevketgunduz.github.io/ib-economics/ch29-protection-debate-lab.html)

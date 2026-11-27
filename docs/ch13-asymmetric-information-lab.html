@@ -1,0 +1,528 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asymmetric Information Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Asymmetric Information Lab <span>IB Economics 2.10 · Hoang Ch 13 · HL only</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <span class="badge b-hl">HL</span>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 2 · Microeconomics · Chapter 13 · Higher Level</p><h1>Would you buy a used car from someone who knows more about it than you do?</h1>
+  <p class="lead">Run a used-car market where good cars vanish, watch an insurance market shrink year by year, and see how full insurance changes behaviour. Then test which responses work: warranties, medical checks, excesses, labels and laws.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 171–177. HL material is marked <span class="badge b-hl">HL</span>. This whole chapter is HL.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="lemons"><div class="shead"><span class="num">02</span><h2>The market for lemons</h2><p>Thirty used cars are for sale. A good car (a <b>peach</b>) is worth $8,000 to its owner and $10,000 to a buyer; a bad one (a <b>lemon</b>) is worth $1,000 to its owner and $2,000 to a buyer. Every trade would make both sides better off, but only the sellers know which car is which (George Akerlof, 1970; Hoang p. 173). Step through the rounds, then let sellers offer a warranty.</p></div>
+  <div class="lab lab2"><div id="lmfig"></div><div>
+   <label class="ctl" for="lmn"><span>Lemons among the 30 cars</span><input type="range" id="lmn" min="0" max="27" step="1" value="20"><output id="lmno"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn pri" id="lmnext">Next round</button><button class="btn" id="lmreset">Start again</button><button class="btn" id="lmwar" aria-pressed="false">Sellers may offer a warranty</button></div>
+   <label class="ctl" for="lmwc" id="lmwcl" hidden><span>Cost to a lemon’s owner of honouring the warranty ($)</span><input type="range" id="lmwc" min="0" max="12000" step="500" value="3000"><output id="lmwco"></output></label>
+   <dl class="read" id="lmread"></dl><p class="explain" id="lmx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model with the course plan’s card values. Buyers compete, so they pay what an average car on offer is worth to them. A peach’s owner pays nothing to honour a warranty, because the car does not break down.</p></div></div>
+</section>
+
+<section class="step" id="spiral"><div class="shead"><span class="num">03</span><h2>Adverse selection in health insurance</h2><p>Ten groups of customers have expected medical costs from $1,000 to $10,000 a year. Each customer knows their own risk; the insurer does not, so it charges everyone the same premium, set at the average cost of last year’s customers. People will pay a little more than their expected cost for the peace of mind cover gives. Press <b>Next year</b> and watch who stays.</p></div>
+  <div class="lab lab2"><div id="infig"></div><div>
+   <label class="ctl" for="inl"><span>How much more than their expected cost people will pay for cover (%)</span><input type="range" id="inl" min="0" max="60" step="5" value="30"><output id="inlo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn pri" id="innext">Next year</button><button class="btn" id="inreset">Start again</button></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="incomp" aria-pressed="false">Government: insurance is compulsory</button><button class="btn" id="inscr" aria-pressed="false">Insurer: screen with medical checks</button></div>
+   <dl class="read" id="inread"></dl><p class="explain" id="inx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: one premium for everyone, reset each year to the average cost of those who bought; no administration costs.</p></div></div>
+</section>
+
+<section class="step" id="hazard"><div class="shead"><span class="num">04</span><h2>Moral hazard: the insured bike</h2><p>You own a $100 bike. Each week you can be <b>careful</b> (it costs you $5 of effort, and the bike is stolen only if you roll a 1) or <b>careless</b> (no effort, but it is stolen on a 1, 2 or 3). Compare the expected costs, then buy insurance for a $20 premium and see what changes. Moral hazard is about hidden <i>actions after</i> the deal: the insurer cannot see how careful you are.</p></div>
+  <div class="lab lab2"><div id="mhfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="mhins" aria-pressed="false">Buy insurance ($20 premium)</button></div>
+   <label class="ctl" for="mhx"><span>Excess: the part of each claim you pay yourself ($)</span><input type="range" id="mhx" min="0" max="60" step="5" value="0"><output id="mhxo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-mh="care">Be careful</button><button class="btn" data-mh="lazy">Be careless</button><button class="btn pri" id="mhroll">Roll the die for this week</button></div>
+   <dl class="read" id="mhread"></dl><p class="explain" id="mhx2"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Classroom dice game from the course plan. Expected costs are averages over many weeks; a single roll is luck.</p></div></div>
+</section>
+
+<section class="step" id="sort"><div class="shead"><span class="num">05</span><h2>Problem or response? Sort the cards</h2><p>Two problems and two private responses. <b>Adverse selection</b>: hidden characteristics <i>before</i> the deal. <b>Moral hazard</b>: hidden actions <i>after</i> it. <b>Signalling</b>: the better-informed side shows its quality. <b>Screening</b>: the less-informed side digs for information.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="aqn"></span><span class="score" id="aqsc"></span></div><p id="aqq"></p>
+   <div class="row"><button class="btn" data-aq="as">Adverse selection</button><button class="btn" data-aq="mh">Moral hazard</button><button class="btn" data-aq="sig">Signalling</button><button class="btn" data-aq="scr">Screening</button></div><p class="fb" id="aqfb"></p><div class="row"><button class="btn pri" id="aqnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="labels"><div class="shead"><span class="num">06</span><h2>Provision of information: does the label help?</h2><p>Governments respond to asymmetric information by <b>providing information</b> or forcing firms to (Hoang p. 174). But information only helps if people can use it. Find the cereal with the <b>least sugar per 100 g</b>, first from the full nutrition tables, then from simple front-of-pack labels. You are being timed.</p></div>
+  <div class="lab"><div class="row" style="margin-bottom:12px"><button class="btn pri" id="lbA">Round A: full nutrition tables</button><button class="btn" id="lbB">Round B: front-of-pack labels</button></div>
+   <div id="lbbox" class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+   <dl class="read" id="lbread" style="max-width:520px;margin-top:14px"></dl><p class="explain" id="lbx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Invented products. The front labels use the UK colour thresholds for sugar: green at 5 g per 100 g or less, red above 22.5 g, amber in between.</p></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Asymmetric Information Lab · based on the IB Economics guide (2.10 Market failure – asymmetric information (HL only)) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 13. Hoang’s Figures 13.1–13.6 are photographs; the IB requires no diagram for this topic. All models and products are illustrative and labelled on the page. Erratum: Hoang p. 176 credits Michael Spence with screening; Spence (1973) developed signalling, and screening is usually credited to Joseph Stiglitz.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='asymmetricinformationlab';
+const GOALS=[['Explain asymmetric information and why it causes market failure',1],['Explain adverse selection, with the market for lemons and health insurance',1],['Explain moral hazard, with insurance and bank bailouts',1],['Tell adverse selection (before the deal) from moral hazard (after it)',1],['Evaluate government responses: legislation, regulation and provision of information',1],['Evaluate private responses: signalling and screening',1]];
+const TERMS=[['Perfect knowledge','Buyers and sellers have full, equal and free access to information about products and prices.',1],
+['Imperfect information','Buyers or sellers lack full knowledge of prices, quality or risks, so their choices do not maximise their welfare.',1],
+['Asymmetric information','One party to a transaction knows more than the other, so resources are allocated inefficiently.',1],
+['Opportunistic behaviour','The better-informed party exploits the other’s ignorance, e.g. selling a faulty car as sound.',1],
+['Adverse selection','Hidden characteristics before a deal let the “wrong” buyers or sellers dominate, e.g. lemons driving out good cars.',1],
+['Moral hazard','A party protected from risk after a deal behaves less carefully, because the cost falls on someone else.',1],
+['Market for lemons','Akerlof’s 1970 model: when buyers cannot judge quality, good used cars leave the market.',1],
+['Legislation','Laws that force disclosure or ban deception, e.g. health warnings on cigarettes.',1],
+['Regulation','Agencies monitor and control firms, e.g. adverts must be legal, decent, honest and truthful.',1],
+['Provision of information','The government supplies information or makes firms disclose it, e.g. nutrition labels.',1],
+['Signalling','The better-informed party reveals its quality, e.g. a warranty, a guarantee or a qualification.',1],
+['Screening','The less-informed party gathers information to sort good from bad, e.g. medical checks or interviews.',1],
+['No-claims bonus','A lower premium for customers with no recent claims: it screens out risky drivers and reduces moral hazard.',1],
+['Information overload','So much information that people cannot process it and still choose badly.',1],
+['Government failure','Intervention that is ineffective or makes things worse, e.g. emissions tests that firms could game.',1]];
+const CASES=[['Health insurance and adverse selection','A private health insurer charges everyone a single premium of $4,000 a year, based on the average expected medical cost. Customers know their own health, smoking and drinking habits better than the insurer does. Healthy young people decide the premium is too high and leave (illustrative scenario; model it in the insurance section).',
+ ['What is the information asymmetry?','Why might the premium keep rising?','How can insurers and governments respond, and with what drawbacks?'],
+ ['Buyers know their own risk (a hidden characteristic); the insurer does not. The asymmetry exists before the contract is signed.','At an average premium, low-risk people find cover poor value and leave while high-risk people stay. The average cost of the pool rises, the insurer raises the premium, and more low-risk people leave: adverse selection can shrink or collapse the market.','Insurers screen with medical questionnaires and risk-based premiums. Governments can make insurance compulsory, require honest disclosure, or provide cover publicly. Screening improves efficiency but may price the sick out (an equity problem); compulsion makes the healthy subsidise the sick.']],
+['Too big to fail: the 2008 bank bailouts','In 2008 the US government put about $45 billion each into Bank of America and Citigroup, and the UK government rescued RBS and Lloyds (Hoang p. 173). Critics argued that bank managers had taken large risks because they expected to be rescued. Afterwards, regulators required banks to hold more capital.',
+ ['Why is this moral hazard?','Who bears the cost?','How does regulation try to reduce the problem, and can it fail?'],
+ ['Banks know far more about the riskiness of their loans than depositors, taxpayers or regulators. An implicit promise of rescue shields them from the downside, so they take more risk after the “insurance” is in place: moral hazard.','Bank shareholders and managers keep the profits of risky lending in good years; taxpayers carry the losses in bad years. Resources flow to excessively risky uses.','Capital and liquidity requirements, stress tests and disclosure rules make banks carry more of their own risk. But regulation adds costs, and risky activity can move to less regulated “shadow banks”: a possible government failure.']],
+['The Volkswagen emissions scandal','In 2015 it emerged that VW had fitted diesel cars with software that cut emissions only during official tests. About 500,000 US cars and about 10.5 million worldwide were affected, and on the road they emitted up to 40 times the legal limit of nitrogen oxides. VW paid roughly $35 billion in fines, recalls and compensation (Hoang p. 175).',
+ ['What information asymmetry existed?','Why can this be called a government failure?','How did the market respond?'],
+ ['VW knew its cars’ true emissions; buyers and regulators relied on laboratory test results. Buyers paid for “clean diesel” they did not get, and third parties breathed the extra pollution, so an externality was hidden too.','The tests were predictable and run in the laboratory, so they were easy to game for years. Regulation existed but was not effective.','Large fines and compensation, new real-driving emissions tests in the EU, and severe damage to VW’s reputation, a brand signal that failed. The cheating was exposed by independent researchers, which shows the value of independent testing.']],
+['Fake online reviews','Travellers rely on TripAdvisor, Google Reviews and Yelp to judge hotels and restaurants (Hoang pp. 176–177). Some firms pay for fake five-star reviews. The EU (from 2022) and the UK (from 2025) have brought in consumer-protection rules against buying or publishing fake reviews, and platforms now use detection software and “verified stay” badges (dates approximate; teachers should check the current rules).',
+ ['How do online reviews reduce asymmetric information?','Why do fake reviews bring the problem back?','Which responses are private and which come from government? Evaluate them.'],
+ ['Before booking, the buyer knows less than the hotel about its quality. Reviews let the less-informed buyer gather information from past guests: a form of screening.','Fake reviews let poor sellers imitate good ones, so buyers stop trusting reviews and cannot tell sellers apart. Adverse selection returns, and honest sellers lose custom.','Private: verification badges and detection by platforms; honest sellers signal with guarantees and refunds. Government: laws banning fake reviews, with fines (legislation and regulation). Evaluate: enforcement across borders is hard, detection is imperfect, and thousands of reviews can cause information overload.']]];
+const MCQ=[['Asymmetric information exists when…',['buyers and sellers have equal information','one party to a transaction knows more than the other','the government controls prices','information is free'],1,'It is an imbalance of information between the two sides of a transaction (Hoang p. 171).',1],
+['Good used cars leave a market because buyers will only pay an average price. This is…',['moral hazard','adverse selection','screening','information overload'],1,'Hidden quality before the sale lets lemons drive out peaches: Akerlof’s market for lemons.',1],
+['Which is an example of moral hazard?',['A smoker buys life insurance without saying so','An insured driver stops locking the car','An insurer requires a medical check','A dealer offers a warranty'],1,'Behaviour changes after the driver is protected from the loss. Option A is adverse selection.',1],
+['The key difference between adverse selection and moral hazard is that…',['adverse selection affects only sellers','moral hazard concerns hidden actions after a deal, adverse selection hidden characteristics before it','moral hazard can only occur in banking','adverse selection cannot be reduced'],1,'Before the deal: hidden characteristics. After: hidden actions (Hoang pp. 173–174).',1],
+['A used-car dealer offers a 12-month warranty. This is…',['screening by the buyer','signalling by the better-informed party','government provision of information','moral hazard'],1,'The seller, who knows more, signals quality (Hoang p. 175).',1],
+['An insurer requires applicants to have a medical examination. This is…',['signalling','screening','legislation','moral hazard'],1,'The less-informed party gathers information to sort customers (Hoang p. 176).',1],
+['A warranty is a credible signal of quality only if…',['it is free for every seller to offer','it is too costly for low-quality sellers to copy','the government requires it','buyers ignore it'],1,'If lemon owners could offer it cheaply, every seller would, and it would tell buyers nothing.',1],
+['Compulsory nutrition labelling is an example of…',['a private response','screening','a government response through provision of information','moral hazard'],2,'The government requires firms to disclose information (Hoang p. 174).',1],
+['Why can more information fail to solve the problem?',['Information always lowers prices','Information overload means people cannot process it','Firms never provide information','Information is a public good'],1,'Too much, or badly presented, information leads to poor choices anyway (Hoang pp. 174, 177).',1],
+['A no-claims bonus on car insurance…',['increases moral hazard','screens for low-risk drivers and encourages careful driving','is a government regulation','signals the insurer’s quality'],1,'It sorts careful from careless drivers and gives them a reason to stay careful (Hoang p. 177).',1]];
+const QF=[['Define asymmetric information.','One party to a transaction has more or better information than the other, which leads to inefficient outcomes.',1],
+['Does adverse selection happen before or after the transaction?','Before: it concerns hidden characteristics such as quality or risk.',1],
+['Give an example of moral hazard.','A fully insured driver stops locking the car; a bank takes big risks expecting a bailout.',1],
+['Why might good used cars disappear from a market?','Buyers pay only an average price, so owners of good cars will not sell, and lemons dominate.',1],
+['Who uses signalling? Give one example.','The better-informed party, e.g. a dealer offering a warranty.',1],
+['Who uses screening? Give one example.','The less-informed party, e.g. an insurer requiring a medical check.',1],
+['Give one government response to asymmetric information.','Compulsory nutrition labels, health warnings, or advertising regulation.',1],
+['What is information overload?','So much information that people cannot process it and still make poor choices.',1],
+['How does a no-claims bonus reduce asymmetric information problems?','It screens for low-risk drivers and rewards careful behaviour, reducing moral hazard.',1],
+['Why was the VW scandal also a government failure?','Predictable laboratory tests let VW game the regulation for years without detection.',1],
+['Why does asymmetric information cause market failure?','Prices and quantities do not reflect true quality or risk, so resources are misallocated and some mutually beneficial trades do not happen.',1]];
+const MI=[['“Adverse selection and moral hazard are the same thing”','Adverse selection is about hidden characteristics before the transaction; moral hazard is about hidden actions after it (Hoang pp. 173–174).'],
+['“Signalling means price signals”','In this topic, signalling is an action by the better-informed party, such as a warranty. It is not the signalling function of the price mechanism (Hoang p. 175).'],
+['“Screening is done by the seller”','Screening is done by the less-informed party, often the buyer, insurer or employer. Note: Hoang p. 176 credits Michael Spence with screening, but Spence (1973) developed signalling; screening is usually credited to Joseph Stiglitz.'],
+['“Only sellers have more information”','Buyers often know more: an insurance customer knows their own health and habits far better than the insurer (Hoang p. 173).'],
+['“More information always solves the problem”','Information overload, misleading presentation and weak enforcement can leave people choosing badly (Hoang pp. 174, 177).'],
+['“Asymmetric information only matters in finance”','It affects everyday markets too: food labels, used cars, tradespeople, online sellers and funeral services (Hoang pp. 171–172).']];
+const EX=[['Paper 1 (a) · HL · 10 marks','Explain why asymmetric information may lead to market failure in the market for health insurance.',['Define asymmetric information and market failure.','Customers know their own risk better than the insurer: a hidden characteristic before the contract.','A single average premium is poor value for low-risk customers, who leave; the pool’s average risk and the premium rise (adverse selection spiral).','Mention moral hazard after the contract: insured people may take less care of their health.','Conclude: mutually beneficial contracts do not happen and resources are misallocated. No diagram is required.']],
+['Paper 1 (b) · HL · 15 marks','Using real-world examples, evaluate the effectiveness of government regulation as a response to asymmetric information.',['Define asymmetric information; explain legislation, regulation and provision of information.','Examples: advertising standards (“legal, decent, honest and truthful”), bank capital rules after 2008, nutrition labelling, fake-review bans.','Strengths: protects consumers who cannot screen for themselves, builds trust so markets can function.','Weaknesses: compliance and enforcement costs, firms gaming the rules (VW), information overload, regulatory capture and cross-border enforcement: government failure.','Compare with private responses (signalling, screening) and reach a justified judgement, e.g. regulation works best alongside private responses.']],
+['Paper 2 · HL · 2 marks','Define the term moral hazard.',['When a party that is protected from risk after a transaction behaves less carefully, because the cost of their actions falls on another party.']],
+['Paper 2 · HL · 4 marks','Explain the difference between signalling and screening as responses to asymmetric information.',['Signalling: action by the better-informed party to reveal quality, e.g. a warranty or qualification.','Screening: action by the less-informed party to gather information, e.g. a medical check or interview.','Both reduce the information gap and so reduce adverse selection.','Use a precise example of each.']],
+['Paper 2 · HL · 15 marks','Using information from the text/data and your knowledge of economics, evaluate whether private responses are sufficient to deal with asymmetric information in the used-car market.',['Explain the lemons problem: hidden quality, falling prices, good cars leaving.','Private responses: warranties, dealer reputation, independent inspections, vehicle-history reports, online reviews.','Limits: signals must be costly to copy; small private sellers cannot offer warranties; fake reviews; buyers may lack the expertise to screen.','Government responses: roadworthiness tests, odometer-fraud laws, disclosure rules; their costs and enforcement problems.','Reach a justified conclusion, using the text’s data.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const usd=v=>'$'+f0(v), usd2=v=>'$'+f2(v);
+const press=(id,on)=>$(id).setAttribute('aria-pressed',on), pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+
+/* 02 market for lemons */
+const LN=30,PV=[8000,10000],LV=[1000,2000];   // [value to owner, value to buyer]
+let lmStage=0;
+function lmOut(nL,war,wc){const nP=LN-nL;
+ if(war&&wc>PV[1]-LV[1])return{sep:true,nP,nL,bid:null,stay:true,tP:nP,tL:nL};
+ const bid=(nL*LV[1]+nP*PV[1])/LN,stay=nP>0&&bid>=PV[0];return{sep:false,nP,nL,bid,stay,tP:stay?nP:0,tL:nL,price:stay?bid:LV[1]}}
+function drawLm(){const nL=+$('#lmn').value,war=pressed('#lmwar'),wc=+$('#lmwc').value;$('#lmno').textContent=nL;$('#lmwco').textContent=usd(wc);$('#lmwcl').hidden=!war;
+ const o=lmOut(nL,war,wc),k=lmStage;$('#lmnext').disabled=k>=2;$('#lmnext').textContent=k>=2?'Market settled':k?'Round 2: sellers respond':'Round 1: buyers bid';
+ const W=380,H=330,cw=58,chh=50,x0=16,y0=16;let s='';
+ for(let i=0;i<LN;i++){const lem=((i*11)%LN)<nL,c=i%6,r=Math.floor(i/6),x=x0+c*cw,y=y0+r*chh;
+  const gone=k>=2&&!lem&&!o.tP,fill=lem?'rgba(214,151,0,.55)':'var(--supply2)';
+  s+=`<rect x="${x}" y="${y}" width="${cw-10}" height="${chh-12}" rx="9" fill="${fill}" opacity="${gone?.22:1}" stroke="var(--ink)" stroke-width="${gone?1:0}" stroke-dasharray="${gone?'3 3':''}"/>`
+   +`<text x="${x+(cw-10)/2}" y="${y+24}" text-anchor="middle" style="font:700 13px var(--sans);fill:var(--ink)" opacity="${gone?.4:1}">${lem?'L':'P'}</text>`;
+  if(war&&k>=1&&(o.sep?!lem:true))s+=`<circle cx="${x+cw-14}" cy="${y+4}" r="8" fill="var(--good)"/><text x="${x+cw-14}" y="${y+8}" text-anchor="middle" style="font:700 10px var(--sans);fill:var(--panel)">W</text>`}
+ s+=`<text class="note" x="${x0}" y="${H-22}">P = peach, L = lemon${war?', W = warranty offered':''}. Buyers cannot see the letters.</text>`;
+ if(k>=2&&!o.sep&&!o.stay&&o.nP)s+=`<text class="note" x="${x0}" y="${H-6}">Faded cars: peaches withdrawn from the market.</text>`;
+ $('#lmfig').innerHTML=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Thirty used cars, peaches and lemons">${s}</svg>`;
+ const max=o.nP*(PV[1]-PV[0])+nL*(LV[1]-LV[0]),got=o.tP*(PV[1]-PV[0])+o.tL*(LV[1]-LV[0]);
+ let rd=`<dt>Peaches / lemons</dt><dd>${o.nP} / ${nL}</dd>`;
+ if(k===0)rd+=`<dt>Stage</dt><dd>before trading</dd><dt>Gains from trade possible</dt><dd>${usd(max)}</dd>`;
+ else if(o.sep)rd+=`<dt>Price of a car with a warranty</dt><dd>${usd(PV[1])}</dd><dt>Price of a car without</dt><dd>${usd(LV[1])}</dd><dt>Peaches sold</dt><dd>${o.tP} of ${o.nP}</dd><dt>Lemons sold</dt><dd>${o.tL} of ${nL}</dd><dt>Gains from trade</dt><dd>${usd(got)} of ${usd(max)}</dd>`;
+ else{const bid=k===1?o.bid:o.price;rd+=`<dt>Buyers’ bid for an unknown car</dt><dd>${usd(bid)}</dd><dt>Peaches still offered</dt><dd>${k===1||o.stay?o.nP:0} of ${o.nP}</dd>`;if(k>=2)rd+=`<dt>Peaches sold</dt><dd>${o.tP} of ${o.nP}</dd><dt>Lemons sold</dt><dd>${o.tL} of ${nL}</dd><dt>Gains from trade</dt><dd>${usd(got)} of ${usd(max)}</dd><dt>Gains lost</dt><dd>${usd(max-got)}</dd>`}
+ $('#lmread').innerHTML=rd;
+ let x;
+ if(k===0)x=war?`Sellers may now attach a warranty. A lemon’s owner would have to pay ${usd(wc)} to honour it, because lemons break down. Press the button to open the market.`:'Each buyer sees thirty identical-looking cars. Press the button to open the market.';
+ else if(o.sep)x=k===1?`Only peach owners offer warranties: for a lemon’s owner, faking one would mean selling at ${usd(PV[1])} but paying ${usd(wc)} in repairs, leaving ${usd(PV[1]-wc)}, less than the ${usd(LV[1])} an honest sale gives. The warranty is a credible <b>signal</b>.`:`Buyers pay ${usd(PV[1])} for a car with a warranty and ${usd(LV[1])} for one without. Every car is sold and all ${usd(max)} of gains from trade are made. A signal works only when it is too costly for the low-quality side to copy.`;
+ else if(k===1)x=`Buyers cannot tell the cars apart, so they offer what an average car is worth to them: ${nL} lemons at ${usd(LV[1])} and ${o.nP} peaches at ${usd(PV[1])} gives <b>${usd(o.bid)}</b>.`+(war?` Warranties tell buyers nothing, because a lemon’s owner would also offer one: selling at the peach price minus ${usd(wc)} of repairs still beats an honest lemon sale. Raise the cost above ${usd(PV[1]-LV[1])}.`:'')+(o.nP?(o.stay?` That is at least the ${usd(PV[0])} a peach is worth to its owner, so peach owners sell.`:` That is below the ${usd(PV[0])} a peach is worth to its owner…`):'');
+ else x=o.stay?`With few lemons the average is high enough, so every car sells at ${usd(o.price)}. Buyers who end up with a lemon overpay and those who get a peach get a bargain, but no trade is lost. Add more lemons and see where the market breaks (above 7 of 30).`
+  :`…so peach owners withdraw their cars. Buyers realise only lemons are left and bid ${usd(LV[1])}. Bad cars have driven good ones out: <b>adverse selection</b>. ${usd(max-got)} of gains from trade are lost, even though every peach was worth more to a buyer than to its owner.`;
+ $('#lmx').innerHTML=x}
+$('#lmn').addEventListener('input',()=>{lmStage=0;drawLm()});$('#lmwc').addEventListener('input',()=>{lmStage=0;drawLm()});
+$('#lmwar').addEventListener('click',()=>{press('#lmwar',!pressed('#lmwar'));lmStage=0;drawLm()});
+$('#lmnext').addEventListener('click',()=>{lmStage=Math.min(2,lmStage+1);drawLm()});$('#lmreset').addEventListener('click',()=>{lmStage=0;drawLm()});
+
+/* 03 health insurance spiral */
+const IG=[1,2,3,4,5,6,7,8,9,10].map(k=>k*1000),mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+let inYear=1;
+function inSim(n,l,comp){let prem=mean(IG),buy=IG.map(()=>true),hist=[];for(let y=1;y<=n;y++){buy=IG.map(c=>comp||c*(1+l)>=prem);const bc=IG.filter((c,i)=>buy[i]);hist.push({prem,buy,n:bc.length,avg:bc.length?mean(bc):0});if(bc.length)prem=mean(bc)}return hist}
+function drawIn(){const l=+$('#inl').value/100,comp=pressed('#incomp'),scr=pressed('#inscr');$('#inlo').textContent=f0(l*100)+'%';
+ $('#innext').disabled=scr||inYear>=8;
+ const g=Plot({xmax:11,ymax:14000,xl:'Customer groups, low risk → high risk',yl:'$ a year',h:320,L:58});[5000,10000].forEach(y=>g.yt(y,'$'+y/1000+'k'));
+ let rd,x;
+ if(scr){IG.forEach((c,i)=>{g.bar(i+1,.7,c,'');g.dot(i+1,c)});g.text(.4,13200,'■ insured, each paying its own expected cost','ld');
+  rd=`<dt>Premiums</dt><dd>$1,000 to $10,000</dd><dt>Groups insured</dt><dd>10 of 10</dd><dt>Highest premium</dt><dd>${usd(IG[9])}</dd>`;
+  x=`Medical checks reveal each group’s risk, so each pays a premium matching its own expected cost. Everyone values cover at more than that, so all ten groups buy and the market no longer unravels: <b>screening</b> works. The catch is equity: the sickest group now pays ${usd(IG[9])} a year, and some cannot afford it. That is why many governments limit screening or combine it with public provision.`}
+ else{const h=inSim(inYear,l,comp),cur=h[h.length-1],prev=h[h.length-2],cost=IG.filter((c,i)=>cur.buy[i]).reduce((s,c)=>s+c,0),prof=cur.prem*cur.n-cost;
+  IG.forEach((c,i)=>g.bar(i+1,.7,c,cur.buy[i]?'':'dim'));g.seg(.3,cur.prem,10.7,cur.prem,'s');g.text(.4,cur.prem+400,'Premium '+usd(cur.prem),'ls');
+  g.text(.4,13200,'■ insured','ld');g.text(3.2,13200,'■ not insured','ls');
+  const stable=prev&&prev.n===cur.n;
+  rd=`<dt>Year</dt><dd>${inYear}</dd><dt>Premium for everyone</dt><dd>${usd(cur.prem)}</dd><dt>Groups insured</dt><dd>${cur.n} of 10</dd><dt>Average cost of those insured</dt><dd>${usd(cur.avg)}</dd><dt>Insurer’s profit this year (one customer per group)</dt><dd>${prof<0?'−':''}${usd(Math.abs(prof))}</dd><dt>Next year’s premium</dt><dd>${usd(cur.avg)}</dd>`;
+  if(comp)x=`Insurance is compulsory, so low-risk groups cannot leave. The premium stays at the ${usd(cur.prem)} average and the market cannot unravel. Low-risk groups pay more than their expected cost and so subsidise high-risk groups: the pool is stable, but the young and healthy carry the burden.`;
+  else if(stable)x=`The spiral has stopped: the same ${cur.n} high-risk group${cur.n>1?'s':''} remain${cur.n>1?'':'s'} each year. The market has shrunk from ten groups to ${cur.n}, although every group values cover at more than its expected cost: that is the inefficiency <b>adverse selection</b> causes. Try the two responses.`;
+  else x=`At a ${usd(cur.prem)} premium, only groups whose expected cost × ${f2(1+l)} reaches the premium buy, so ${10-cur.n} low-risk group${10-cur.n===1?'':'s'} drop${10-cur.n===1?'s':''} out. The average cost of those left is ${usd(cur.avg)}, so next year the premium rises and more low-risk customers leave. Press <b>Next year</b>.`}
+ $('#infig').innerHTML=g.svg('Bar chart of ten customer groups’ expected costs with the premium line');$('#inread').innerHTML=rd;$('#inx').innerHTML=x}
+$('#inl').addEventListener('input',()=>{inYear=1;drawIn()});$('#innext').addEventListener('click',()=>{inYear++;drawIn()});$('#inreset').addEventListener('click',()=>{inYear=1;drawIn()});
+['#incomp','#inscr'].forEach(id=>$(id).addEventListener('click',()=>{press(id,!pressed(id));inYear=1;drawIn()}));
+
+/* 04 moral hazard */
+const BIKE=100,EFF=5,PREM=20,PL={care:1/6,lazy:1/2};
+let mhCh='care',mhT={w:0,you:0,ins:0,last:''};
+function mhExp(ch,ins,X){const p=PL[ch],e=ch==='care'?EFF:0;return ins?{you:PREM+e+p*X,ins:PREM-p*(BIKE-X)}:{you:e+p*BIKE,ins:0}}
+function drawMh(){const ins=pressed('#mhins'),X=+$('#mhx').value;$('#mhxo').textContent=usd(X);$('#mhx').disabled=!ins;
+ $('#mhins').textContent=ins?'Cancel the insurance':'Buy insurance ($20 premium)';$$('[data-mh]').forEach(b=>press('[data-mh="'+b.dataset.mh+'"]',b.dataset.mh===mhCh));
+ const a=mhExp('care',ins,X),b=mhExp('lazy',ins,X),best=Math.abs(a.you-b.you)<1e-9?'either':a.you<b.you?'care':'lazy';
+ const g=Plot({xmax:3,ymax:60,xl:'',yl:'Expected cost to you ($ a week)',h:300,L:58});g.bar(1,.7,a.you,'',usd2(a.you));g.bar(2,.7,b.you,'dim',usd2(b.you));g.xt(1,'Careful');g.xt(2,'Careless');[20,40].forEach(y=>g.yt(y,y));
+ $('#mhfig').innerHTML=g.svg('Expected weekly cost of being careful or careless');
+ const pick=best==='either'?'lazy':best,ie=mhExp(pick,ins,X).ins;
+ $('#mhread').innerHTML=`<dt>Expected cost if careful</dt><dd>${usd2(a.you)}</dd><dt>Expected cost if careless</dt><dd>${usd2(b.you)}</dd><dt>Cheaper choice for you</dt><dd>${{care:'careful',lazy:'careless',either:'no difference'}[best]}</dd>`+(ins?`<dt>Insurer’s expected profit if you choose that</dt><dd>${ie<0?'−':''}${usd2(Math.abs(ie))}</dd>`:'')
+  +`<dt>Weeks played</dt><dd>${mhT.w}</dd><dt>Last week</dt><dd>${mhT.last||'—'}</dd><dt>Your total cost</dt><dd>${usd(mhT.you)}</dd>`+(ins||mhT.ins?`<dt>Insurer’s total profit from you</dt><dd>${mhT.ins<0?'−':''}${usd(Math.abs(mhT.ins))}</dd>`:'');
+ let x;
+ if(!ins)x=`Uninsured, you bear the whole loss. Care costs ${usd(EFF)} but cuts the expected loss from ${usd2(BIKE*PL.lazy)} to ${usd2(BIKE*PL.care)}, so being careful is cheaper. Now buy insurance.`;
+ else if(best==='lazy')x=`Insured with ${X?'only a '+usd(X)+' excess':'no excess'}, a theft costs you ${usd(X)}, so effort is no longer worth it: careless is cheaper. That is <b>moral hazard</b>. The insurer priced the $20 premium for careful customers (expected claim ${usd2((BIKE-X)*PL.care)}); now it expects to pay ${usd2((BIKE-X)*PL.lazy)} and lose money. Raise the excess.`;
+ else if(best==='either')x=`At a ${usd(X)} excess, careful and careless cost you exactly the same. Any higher excess makes care worth it again.`;
+ else x=`With a ${usd(X)} excess you bear enough of each loss that being careful pays again, and the insurer expects a profit. An <b>excess</b> and a <b>no-claims bonus</b> work by leaving some of the risk with the customer. The trade-off: you are less fully insured.`;
+ $('#mhx2').innerHTML=x}
+$('#mhins').addEventListener('click',()=>{press('#mhins',!pressed('#mhins'));drawMh()});$('#mhx').addEventListener('input',drawMh);
+$$('[data-mh]').forEach(b=>b.addEventListener('click',()=>{mhCh=b.dataset.mh;drawMh()}));
+$('#mhroll').addEventListener('click',()=>{const ins=pressed('#mhins'),X=+$('#mhx').value,d=1+Math.floor(Math.random()*6),stolen=mhCh==='care'?d===1:d<=3;
+ mhT.w++;mhT.you+=(mhCh==='care'?EFF:0)+(ins?PREM+(stolen?X:0):(stolen?BIKE:0));if(ins)mhT.ins+=PREM-(stolen?BIKE-X:0);
+ mhT.last=`rolled ${d}: ${stolen?'bike stolen':'bike safe'} (${mhCh==='care'?'careful':'careless'})`;drawMh()});
+
+/* 05 sorter */
+const AQ=[['A smoker buys life insurance without mentioning that they smoke.','as','A hidden characteristic (risk) before the deal: the buyer knows more than the insurer.'],
+['After buying full car insurance, a driver stops bothering to lock the car.','mh','A hidden action after the deal: the insured driver is shielded from the loss.'],
+['A bank lends recklessly, expecting the government to rescue it if it fails.','mh','“Too big to fail”: the bank keeps the profits and taxpayers carry the losses (the 2008 bailouts, Hoang p. 173).'],
+['Owners of good used cars will not sell at the average price, so most cars on offer are lemons.','as','Akerlof’s market for lemons: hidden quality before the sale drives good cars out.'],
+['A classic-car dealer offers a 12-month warranty.','sig','The better-informed seller shows confidence in the car’s quality (Hoang p. 175).'],
+['An insurer requires a medical examination before selling life cover.','scr','The less-informed insurer gathers information to sort high-risk from low-risk customers.'],
+['A job applicant lists a degree from a demanding university.','sig','The better-informed applicant signals ability. This is Michael Spence’s classic example of signalling (1973).'],
+['An employer sets an aptitude test and interviews every applicant.','scr','The less-informed employer gathers information about the applicants.'],
+['A car insurer offers lower premiums to drivers with no claims in recent years.','scr','The no-claims bonus sorts careful from careless drivers (Hoang p. 177). It also reduces moral hazard, because drivers have a reason to stay careful.'],
+['People on generous unemployment benefits spend less effort looking for work.','mh','Being protected from the cost of unemployment changes behaviour after the support is given (Hoang p. 174).'],
+['Before booking, a traveller reads a hotel’s online reviews.','scr','The less-informed buyer collects information from past guests (Hoang pp. 176–177).'],
+['A shop offers a no-questions-asked money-back guarantee.','sig','A guarantee is costly for a seller of poor products, so it signals quality.'],
+['People who expect large medical bills are the keenest to buy health insurance.','as','Hidden characteristics before the deal: the riskiest customers are the most eager buyers.']];
+for(let i=AQ.length-1,s=11;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[AQ[i],AQ[j]]=[AQ[j],AQ[i]]}
+const AQL={as:'Adverse selection',mh:'Moral hazard',sig:'Signalling',scr:'Screening'};
+
+/* 06 labels experiment: per serving [name, serving g, kJ, fat, saturates, carbohydrate, sugars, fibre, protein, salt] */
+const CE=[['Crunchy Oat Clusters',45,790,6.3,1.4,28.8,7.2,3.6,4.5,0.18],['Honey Puffs',30,480,0.6,0.2,25.2,4.8,1.2,2.1,0.12],['Bran Flakes Plus',40,560,0.8,0.2,26.0,5.6,6.0,4.0,0.32],['Fruit & Fibre Mix',50,760,2.5,0.9,34.5,6.5,4.5,4.5,0.20]];
+const per100=(c,k)=>c[k]/c[1]*100,CEANS=CE.reduce((b,c,i)=>per100(c,6)<per100(CE[b],6)?i:b,0);
+const ORD={A:[1,0,3,2],B:[2,3,1,0]},TL=[['Fat',3,3,17.5],['Saturates',4,1.5,5],['Sugars',6,5,22.5],['Salt',9,0.3,1.5]];
+let lb={round:null,t0:0,res:{}};
+function lbCard(i,round){const c=CE[i];
+ if(round==='A')return `<button class="btn" data-lb="${i}" style="display:grid;gap:6px;align-content:start"><b style="font:650 16px var(--serif)">${c[0]}</b><table style="font-size:12.5px"><thead><tr><th>Per serving (${c[1]} g)</th><th></th></tr></thead><tbody>${[['Energy',c[2]+' kJ'],['Fat',c[3]+' g'],['of which saturates',c[4]+' g'],['Carbohydrate',c[5]+' g'],['of which sugars',c[6]+' g'],['Fibre',c[7]+' g'],['Protein',c[8]+' g'],['Salt',c[9]+' g']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></button>`;
+ return `<button class="btn" data-lb="${i}" style="display:grid;gap:8px;align-content:start"><b style="font:650 16px var(--serif)">${c[0]}</b><span class="muted" style="font-size:12.5px">Per 100 g</span><span style="display:flex;gap:5px;flex-wrap:wrap">${TL.map(([n,k,lo,hi])=>{const v=per100(c,k),col=v<=lo?'var(--good)':v>hi?'var(--bad)':'#d69700';return `<span style="border:2px solid ${col};background:color-mix(in srgb,${col} 18%,var(--panel));border-radius:8px;padding:4px 6px;font:600 12px var(--sans);text-align:center;min-width:58px">${n}<br><b style="font:700 13px var(--mono)">${f1(v)} g</b></span>`}).join('')}</span></button>`}
+function drawLb(){const r=lb.round;press('#lbA',r==='A');press('#lbB',r==='B');
+ $('#lbbox').innerHTML=r?ORD[r].map(i=>lbCard(i,r)).join(''):'<p class="muted">Press a round to show the four cereals. The clock starts when they appear.</p>';
+ if(r){const done=lb.res[r];$$('[data-lb]').forEach(b=>{if(done){b.disabled=true;if(+b.dataset.lb===CEANS)b.style.borderColor='var(--good)';if(+b.dataset.lb===done.pick&&done.pick!==CEANS)b.style.borderColor='var(--bad)'}else b.addEventListener('click',()=>{lb.res[r]={t:(performance.now()-lb.t0)/1000,pick:+b.dataset.lb};drawLb()})})}
+ const row=k=>{const v=lb.res[k];return v?`${f1(v.t)} s · ${v.pick===CEANS?'correct':'wrong ('+CE[v.pick][0]+')'}`:'not done'};
+ $('#lbread').innerHTML=`<dt>Round A, full tables</dt><dd>${row('A')}</dd><dt>Round B, front labels</dt><dd>${row('B')}</dd>`;
+ const A=lb.res.A,B=lb.res.B,best=CE[CEANS],low=CE.reduce((b,c,i)=>c[6]<CE[b][6]?i:b,0);
+ let x='The tables hold every fact you need, but you have to find the sugar row and divide by four different serving sizes.';
+ if(A&&!B)x=`${A.pick===CEANS?'Correct':'Not quite'}. Per serving, ${CE[low][0]} looks lowest (${CE[low][6]} g), but its servings are only ${CE[low][1]} g: that is ${f1(per100(CE[low],6))} g per 100 g. The answer is ${best[0]} at ${f1(per100(best,6))} g per 100 g. Now try round B.`;
+ if(B)x=(A?`Round A took ${f1(A.t)} s, round B ${f1(B.t)} s. `:'')+`The same facts, shown per 100 g with colours, are far quicker to use. More information is not always better: a full table can cause <b>information overload</b>, and firms can choose serving sizes that flatter their product. That is why governments regulate <i>how</i> information is shown, not just whether it is shown, e.g. the UK’s voluntary traffic-light labels (2013) and France’s Nutri-Score (2017). Even good labels are ignored by some shoppers (bounded rationality, Chapter 6).`;
+ $('#lbx').innerHTML=x}
+['A','B'].forEach(r=>$('#lb'+r).addEventListener('click',()=>{lb.round=r;delete lb.res[r];lb.t0=performance.now();drawLb()}));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+drawLm();drawIn();drawMh();sorter('aq',AQ,AQL,'data-aq');drawLb();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 13 · Market failure: asymmetric information (HL)", "intro": "Markets work best when both sides know what they are trading. When one side knows more about quality or risk than the other, prices stop reflecting true value, good products and good customers can be driven out, and people protected from risk may behave carelessly. This chapter explains adverse selection and moral hazard, and evaluates how governments and the market itself respond.", "groups": [{"name": "Information and market failure", "terms": [{"term": "Perfect knowledge", "level": "HL", "definition": "The assumption that all buyers and sellers have full, equal and free access to information about products, quality and prices.", "explanation": "Competitive market theory assumes perfect knowledge, so that prices reflect true value and every mutually beneficial trade takes place. In reality information is costly, incomplete and unevenly spread. Comparing a real market with this benchmark shows where and why it fails.", "example": "A shopper comparing identical packs of pasta on a supermarket shelf, with prices clearly marked, is close to perfect knowledge; a buyer of a second-hand car is not.", "exam_tip": "Start an answer by stating the assumption that the market in question breaks.", "related": ["Imperfect information", "Asymmetric information"]}, {"term": "Imperfect information", "level": "HL", "definition": "When buyers or sellers lack full knowledge about prices, quality or risks, so they make choices that do not maximise their welfare.", "explanation": "Information may be incomplete, hard to find or hard to understand. Imperfect information is the broad category; asymmetric information is the special case in which one side knows more than the other. Both lead to a misallocation of resources.", "example": "Consumers who do not know the long-term health effects of a product over-consume it (a link to demerit goods in Chapter 11).", "exam_tip": "Use 'asymmetric' only when you can say which side knows more.", "related": ["Perfect knowledge", "Asymmetric information", "Information overload"]}, {"term": "Asymmetric information", "level": "HL", "definition": "A market failure in which one party to a transaction has more or better information than the other, leading to an inefficient allocation of resources.", "explanation": "The better-informed side can exploit its advantage, and the less-informed side, knowing this, becomes cautious and pays less or refuses to trade. Prices then fail to reflect true quality or risk, and some trades that would benefit both sides never happen. Either side may be the better informed: sellers of used cars, or buyers of insurance.", "example": "Life assurance, pensions, used cars, funeral services and art (Hoang p. 171).", "exam_tip": "Name who knows more, what they know, and the resulting inefficiency.", "related": ["Adverse selection", "Moral hazard", "Opportunistic behaviour"]}, {"term": "Opportunistic behaviour", "level": "HL", "definition": "When the better-informed party exploits the other party's lack of information for its own gain.", "explanation": "Opportunism is what turns an information gap into a market failure. A seller may hide defects; a customer may hide risky habits. Because the less-informed side expects this, trust falls and markets shrink.", "example": "A builder who charges for work that was not needed, knowing the homeowner cannot check.", "exam_tip": "Use it to explain why the less-informed side lowers what it is willing to pay.", "related": ["Asymmetric information", "Adverse selection"]}]}, {"name": "Adverse selection and moral hazard", "terms": [{"term": "Adverse selection", "level": "HL", "definition": "Asymmetric information about hidden characteristics before a transaction, which leads to the 'wrong' buyers or sellers dominating the market.", "explanation": "If buyers cannot judge quality, they pay an average price; owners of good products then withdraw, average quality falls, and the price falls further. In insurance, an average premium drives out low-risk customers and leaves the riskiest. The market shrinks or collapses even though trades would benefit both sides.", "example": "Healthy young people leave a health-insurance pool priced at the average cost, so premiums rise for those who remain (Hoang p. 173).", "exam_tip": "Adverse selection happens BEFORE the deal and concerns hidden characteristics.", "related": ["Market for lemons", "Moral hazard", "Screening", "Signalling"]}, {"term": "Market for lemons", "level": "HL", "definition": "George Akerlof's 1970 model in which buyers who cannot judge quality pay only an average price, so good used cars ('peaches') are withdrawn and bad ones ('lemons') dominate.", "explanation": "If a good car is worth more to its owner than the average price buyers offer, its owner will not sell. Once good cars leave, buyers lower their offers again. Akerlof shared the 2001 Nobel Prize with Michael Spence and Joseph Stiglitz for work on asymmetric information.", "example": "In the lab's model, with 20 lemons among 30 cars buyers bid about $4,667, below the $8,000 a peach is worth to its owner, so every peach is withdrawn.", "exam_tip": "Explain the mechanism step by step; the IB does not require a diagram.", "related": ["Adverse selection", "Signalling"]}, {"term": "Moral hazard", "level": "HL", "definition": "When a party protected from risk after a transaction behaves more carelessly, because some of the cost of its actions falls on another party.", "explanation": "The less-informed party cannot observe the other's behaviour once the contract is signed. Insurance, guarantees and bailouts all shift losses away from the person taking the decision, so they take less care. The result is more losses and higher costs than if the risk-taker bore them in full.", "example": "Fully insured drivers taking less care; banks taking big risks in the expectation of a government bailout in 2008; generous benefits reducing job search (Hoang pp. 173–174).", "exam_tip": "Moral hazard happens AFTER the deal and concerns hidden actions.", "related": ["Adverse selection", "No-claims bonus", "Asymmetric information"]}]}, {"name": "Government responses", "terms": [{"term": "Legislation", "level": "HL", "definition": "Laws that force the disclosure of information or ban deception, to correct information failure.", "explanation": "Laws can require sellers to reveal what buyers need to know or make lying illegal, backed by fines. They protect consumers who cannot investigate for themselves. Their effectiveness depends on enforcement, and they impose compliance costs on firms.", "example": "Compulsory health warnings on cigarette packets; the duty to declare criminal records to employers (Hoang p. 174).", "exam_tip": "Pair legislation with an enforcement point in evaluation.", "related": ["Regulation", "Provision of information", "Government failure"]}, {"term": "Regulation", "level": "HL", "definition": "The monitoring and control of firms' behaviour by government agencies to protect less-informed consumers.", "explanation": "Regulators set standards, check compliance and punish breaches. Good regulation builds trust so that markets can work. But regulators also have less information than the firms they regulate, so rules can be gamed, as the VW emissions tests were.", "example": "The UK Advertising Standards Authority requires adverts to be 'legal, decent, honest and truthful' (Hoang p. 174); bank capital requirements after 2008.", "exam_tip": "Regulators face asymmetric information too: a strong evaluation point.", "related": ["Legislation", "Government failure"]}, {"term": "Provision of information", "level": "HL", "definition": "The government supplies information directly or requires firms to disclose it, so that consumers can make better choices.", "explanation": "Labels, ratings and public campaigns narrow the information gap at relatively low cost. They work only if people notice, understand and trust the information. How the information is presented matters as much as whether it is given.", "example": "Nutrition labels, energy-efficiency ratings and public health announcements (Hoang p. 174); the UK's traffic-light food labels.", "exam_tip": "Evaluate with information overload and bounded rationality (Chapter 6).", "related": ["Information overload", "Legislation"]}, {"term": "Information overload", "level": "HL", "definition": "When there is so much information that people cannot process it, so they ignore it or still make poor decisions.", "explanation": "Adding information does not automatically help. Long tables, small print and complex contracts can hide what matters. Simple, standardised presentation can be more effective than more detail.", "example": "Mobile phone plans with dozens of tariffs and conditions; full nutrition tables with different serving sizes.", "exam_tip": "Use it as the main limitation of provision of information.", "related": ["Provision of information", "Imperfect information"]}, {"term": "Government failure", "level": "HL", "definition": "When government intervention to correct a market failure is ineffective or makes the outcome worse.", "explanation": "Governments also lack information, enforcement is costly, and firms adapt to rules. Regulation can push activity into unregulated areas or be captured by the industry it regulates.", "example": "Predictable laboratory emissions tests that VW gamed for years; 50,000 UK taxpayers missing the 2019 tax-return deadline (Hoang p. 175).", "exam_tip": "Include at least one government-failure point in any Paper 1 (b) on intervention.", "related": ["Regulation", "Legislation"]}]}, {"name": "Private responses", "terms": [{"term": "Signalling", "level": "HL", "definition": "Action by the better-informed party to reveal its quality to the less-informed party.", "explanation": "A signal works only if it is costly or impossible for low-quality sellers to copy; otherwise everyone sends it and it tells buyers nothing. Michael Spence's 1973 work on education as a job-market signal founded the idea. This is different from the signalling function of the price mechanism.", "example": "Warranties, money-back guarantees, brand reputation and qualifications (Hoang p. 175).", "exam_tip": "Signalling = the side that KNOWS more acts.", "related": ["Screening", "Adverse selection", "Market for lemons"]}, {"term": "Screening", "level": "HL", "definition": "Action by the less-informed party to gather information and sort high-quality from low-quality counterparts.", "explanation": "Insurers, employers and buyers investigate before they commit. Screening reduces adverse selection but costs time and money, and can raise equity concerns when it prices out high-risk people. Hoang p. 176 credits Spence with screening; it is usually credited to Joseph Stiglitz.", "example": "Medical checks for life insurance, job interviews, credit checks and reading online reviews (Hoang pp. 176–177).", "exam_tip": "Screening = the side that knows LESS acts.", "related": ["Signalling", "No-claims bonus", "Adverse selection"]}, {"term": "No-claims bonus", "level": "HL", "definition": "A discount on insurance premiums for customers who have made no recent claims.", "explanation": "It sorts low-risk from high-risk customers over time (screening), and gives policyholders a reason to stay careful (reducing moral hazard). An excess, where the customer pays part of every claim, works in a similar way.", "example": "Car insurers cutting premiums for each claim-free year (Hoang p. 177).", "exam_tip": "A good example because it tackles both adverse selection and moral hazard.", "related": ["Screening", "Moral hazard"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('asymmetricinformationlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch13.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
