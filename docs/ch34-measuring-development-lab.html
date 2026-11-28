@@ -1,0 +1,596 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measuring Development Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Measuring Development Lab <span>IB Economics 4.8 · Hoang Ch 34</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 4 · The global economy · Chapter 34</p><h1>Qatar is richer than Norway. Is it more developed?</h1>
+  <p class="lead">Convert incomes with PPP, watch the gap between rich and poor countries grow, build a Lorenz curve and an HDI from real data, and see what the IHDI and the Happy Planet Index add. Then draw the PPC that separates economic growth from economic development.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 542–563. Everything in this chapter is common to SL and HL; only the Paper 3 question is marked <span class="badge b-hl">HL</span>.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="income"><div class="shead"><span class="num">02</span><h2>Income per person: GNI and PPP</h2><p>Income per person is the most widely used single indicator of development (Hoang p. 545). Two adjustments matter. Divide by <b>population</b>, because the same output shared among more people raises living standards less. Convert to dollars at <b>purchasing power parity</b> rather than the market exchange rate, because a dollar goes further where prices are low.</p></div>
+  <div class="lab two">
+   <div><h3 style="margin-bottom:10px">A. Real GNI per capita (EPQ 34.2)</h3>
+    <label class="ctl" for="ig1"><span>Real GNI, year 1</span><input type="number" id="ig1" min="1" step="1" value="50"><output>$ bn</output></label>
+    <label class="ctl" for="ig2"><span>Real GNI, year 2</span><input type="number" id="ig2" min="1" step="1" value="54"><output>$ bn</output></label>
+    <label class="ctl" for="ip1"><span>Population, year 1</span><input type="number" id="ip1" min="1" step="1" value="68"><output>million</output></label>
+    <label class="ctl" for="ip2"><span>Population, year 2</span><input type="number" id="ip2" min="1" step="1" value="71"><output>million</output></label>
+    <dl class="read" id="igread"></dl><p class="explain" id="igx"></p></div>
+   <div><h3 style="margin-bottom:10px">B. Market exchange rate or PPP?</h3>
+    <div class="row" style="margin-bottom:12px"><button class="btn" data-pp="low">Low-income country</button><button class="btn" data-pp="high">High-cost country</button></div>
+    <label class="ctl" for="pinc"><span>Income per person (local currency a year)</span><input type="number" id="pinc" min="1" step="1000" value="150000"><output>local</output></label>
+    <label class="ctl" for="per"><span>Market exchange rate (local currency per $1)</span><input type="number" id="per" min="0.01" step="0.01" value="75"><output>per $1</output></label>
+    <label class="ctl" for="pppr"><span>PPP rate (local currency that buys what $1 buys in the US)</span><input type="number" id="pppr" min="0.01" step="0.01" value="22"><output>per $1</output></label>
+    <dl class="read" id="ppread"></dl><p class="explain" id="ppx"></p>
+    <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative figures. EPQ 34.1 works the same way: at a PPP rate of 1 dem = 3.5 dans, a Big Mac that costs 3.5 dems costs 3.5 × 3.5 = 12.25 dans.</p></div></div>
+</section>
+
+<section class="step" id="gap"><div class="shead"><span class="num">03</span><h2>Growing at the same rate, growing apart</h2><p>Country A has an income per person of $2,000 and country B $35,000 (Hoang EPQ 34.4, p. 561). If both grow at 2.5% a year, does the gap close? Change the growth rates and watch both incomes over 30 years.</p></div>
+  <div class="lab lab2"><div id="gpfig"></div><div>
+   <label class="ctl" for="gpa"><span>Growth of A, the poorer country (% a year)</span><input type="range" id="gpa" min="0" max="15" step="0.5" value="2.5"><output id="gpao"></output></label>
+   <label class="ctl" for="gpb"><span>Growth of B, the richer country (% a year)</span><input type="range" id="gpb" min="0" max="5" step="0.5" value="2.5"><output id="gpbo"></output></label>
+   <dl class="read" id="gpread"></dl><p class="explain" id="gpx"></p></div></div>
+</section>
+
+<section class="step" id="kinds"><div class="shead"><span class="num">04</span><h2>Single indicators: what kind is it?</h2><p>A single indicator measures one thing (Hoang pp. 543–553). Hoang groups them as health, education, inequality, energy and environmental indicators. Sort each one, and notice which measure an <i>input</i> (money spent) and which an <i>outcome</i> (lives saved).</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="kdn"></span><span class="score" id="kdsc"></span></div><p id="kdq"></p>
+   <div class="row"><button class="btn" data-kd="hea">Health</button><button class="btn" data-kd="edu">Education</button><button class="btn" data-kd="ine">Inequality</button><button class="btn" data-kd="ene">Energy</button><button class="btn" data-kd="env">Environment</button></div><p class="fb" id="kdfb"></p><div class="row"><button class="btn pri" id="kdnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="lorenz"><div class="shead"><span class="num">05</span><h2>Inequality: the Lorenz curve and the Gini coefficient</h2><p>Two countries with the same income per person can have very different living standards if income is shared differently (Hoang p. 549). Set the share of income each fifth of the population receives, from the poorest 20% to the richest. The Gini coefficient is the shaded area between the line of equality and the Lorenz curve, divided by the whole triangle under the line.</p></div>
+  <div class="lab lab2"><div id="lzfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-lz="eq">Perfect equality</button><button class="btn" data-lz="low">Low inequality</button><button class="btn" data-lz="high">High inequality</button><button class="btn" id="lztax">Tax the richest 20%, give to the poorest 40%</button></div>
+   <label class="ctl" for="lz1"><span>Poorest 20% (% of income)</span><input type="range" id="lz1" min="1" max="20" step="1" value="9"><output id="lz1o"></output></label>
+   <label class="ctl" for="lz2"><span>Second 20%</span><input type="range" id="lz2" min="1" max="20" step="1" value="14"><output id="lz2o"></output></label>
+   <label class="ctl" for="lz3"><span>Middle 20%</span><input type="range" id="lz3" min="1" max="25" step="1" value="18"><output id="lz3o"></output></label>
+   <label class="ctl" for="lz4"><span>Fourth 20%</span><input type="range" id="lz4" min="1" max="30" step="1" value="23"><output id="lz4o"></output></label>
+   <dl class="read" id="lzread"></dl><p class="explain" id="lzx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">The richest 20% get whatever is left. A Gini worked out from five groups slightly understates the true value, which uses every household.</p></div></div>
+</section>
+
+<section class="step" id="hdi"><div class="shead"><span class="num">06</span><h2>Build the Human Development Index</h2><p>The HDI combines three dimensions with equal weight: a long and healthy life, knowledge, and a decent standard of living (Hoang pp. 554–555). Each indicator is turned into an index from 0 to 1 using the UNDP’s goalposts, and the HDI is the geometric mean of the three. Load a country, then change the figures.</p></div>
+  <div class="lab lab2"><div id="hdfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-hd="0">Norway</button><button class="btn" data-hd="1">Qatar</button><button class="btn" data-hd="2">Sierra Leone</button></div>
+   <label class="ctl" for="hle"><span>Life expectancy at birth (years)</span><input type="range" id="hle" min="40" max="90" step="0.1" value="82.4"><output id="hleo"></output></label>
+   <label class="ctl" for="hmy"><span>Mean years of schooling (adults 25+)</span><input type="range" id="hmy" min="0" max="15" step="0.1" value="12.9"><output id="hmyo"></output></label>
+   <label class="ctl" for="hey"><span>Expected years of schooling (children)</span><input type="range" id="hey" min="0" max="20" step="0.1" value="18.1"><output id="heyo"></output></label>
+   <label class="ctl" for="hgn"><span>GNI per capita ($ PPP)</span><input type="number" id="hgn" min="100" max="200000" step="100" value="66494"><output>$ PPP</output></label>
+   <dl class="read" id="hdread"></dl><p class="explain" id="hdx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Country figures for 2019 from the UNDP Human Development Report 2020. Goalposts: life expectancy 20–85 years; mean schooling 0–15 years; expected schooling 0–18 years; GNI per capita $100–$75,000, on a log scale. Hoang quotes slightly different HDIs from other editions (Norway 0.953 on p. 555).</p></div></div>
+</section>
+
+<section class="step" id="beyond"><div class="shead"><span class="num">07</span><h2>Beyond the HDI: inequality and the planet</h2><p>The HDI uses national averages and ignores the environment. The <b>inequality-adjusted HDI</b> discounts each dimension for how unequally it is shared (Hoang p. 557). The <b>Happy Planet Index</b> asks how much well-being and life a country achieves per unit of the planet’s resources it uses (p. 558).</p></div>
+  <div class="lab two">
+   <div><h3 style="margin-bottom:10px">A. From HDI to IHDI</h3><p class="muted" style="font-size:13.5px;margin-bottom:10px">Starts from the HDI you built in section 06.</p>
+    <label class="ctl" for="iqh"><span>Inequality in health (% loss)</span><input type="range" id="iqh" min="0" max="50" step="1" value="3"><output id="iqho"></output></label>
+    <label class="ctl" for="iqe"><span>Inequality in education (% loss)</span><input type="range" id="iqe" min="0" max="50" step="1" value="2"><output id="iqeo"></output></label>
+    <label class="ctl" for="iqi"><span>Inequality in income (% loss)</span><input type="range" id="iqi" min="0" max="50" step="1" value="12"><output id="iqio"></output></label>
+    <dl class="read" id="iqread"></dl><p class="explain" id="iqx"></p></div>
+   <div><h3 style="margin-bottom:10px">B. A simplified Happy Planet Index</h3>
+    <div class="row" style="margin-bottom:12px"><button class="btn" data-hp="0">Costa Rica</button><button class="btn" data-hp="1">United States</button></div>
+    <label class="ctl" for="hpw"><span>Well-being (survey score, 0–10)</span><input type="range" id="hpw" min="2" max="9" step="0.1" value="7.3"><output id="hpwo"></output></label>
+    <label class="ctl" for="hpl"><span>Life expectancy (years)</span><input type="range" id="hpl" min="45" max="85" step="0.1" value="79.1"><output id="hplo"></output></label>
+    <label class="ctl" for="hpi"><span>Inequality of outcomes (%)</span><input type="range" id="hpi" min="5" max="50" step="1" value="15"><output id="hpio"></output></label>
+    <label class="ctl" for="hpf"><span>Ecological footprint (global hectares a person)</span><input type="range" id="hpf" min="0.5" max="12" step="0.1" value="2.8"><output id="hpfo"></output></label>
+    <dl class="read" id="hpread"></dl><p class="explain" id="hpx"></p>
+    <p class="muted" style="font-size:12.5px;margin-top:8px">Score = well-being × life expectancy × (1 − inequality) ÷ footprint, following Hoang’s formula (p. 558). The official index also rescales each part. Country inputs are approximate figures from the 2016 index.</p></div></div>
+</section>
+
+<section class="step" id="ppc"><div class="shead"><span class="num">08</span><h2>Diagram builder: growth versus development</h2><p>Economic growth is more output; economic development is a better life. A PPC with staple foods (merit goods) on one axis and defence goods on the other shows that each can happen without the other (Hoang Fig 34.15, p. 562). Build it one step at a time.</p></div>
+  <div class="lab lab2"><div id="pcfig"></div><div><h3 id="pct"></h3><p id="pcx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="pcprev">← Back</button><button class="btn pri" id="pcnext">Next step →</button><div class="dots" id="pcdots"></div></div></div></div>
+</section>
+
+<section class="step" id="sort"><div class="shead"><span class="num">09</span><h2>Growth, development or both?</h2><p>Hoang warns against using the two terms as if they mean the same thing (common mistake, p. 561). Decide what each event brings.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="gdn"></span><span class="score" id="gdsc"></span></div><p id="gdq"></p>
+   <div class="row"><button class="btn" data-gd="g">Growth without development</button><button class="btn" data-gd="d">Development without growth</button><button class="btn" data-gd="b">Both</button></div><p class="fb" id="gdfb"></p><div class="row"><button class="btn pri" id="gdnext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Measuring Development Lab · based on the IB Economics guide (4.8 Measuring development) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 34: Tables 34.1–34.9, Fig 34.11 (IHDI structure) and Fig 34.15 (PPC for growth and development), and EPQs 34.1, 34.2 and 34.4. HDI inputs for Norway, Qatar and Sierra Leone are 2019 values from the UNDP Human Development Report 2020; Happy Planet Index inputs are approximate 2016 values; all other figures are illustrative. Note: Hoang gives Norway’s HDI as 0.953 (p. 555) and 0.954 (Table 34.9) from different report editions, so always state the year and source of development data.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='measuringdevelopmentlab';
+const GOALS=[['Explain why development is multidimensional, using Goulet’s core values',0],['Explain GDP and GNI per capita at PPP and calculate PPP prices and changes in real GNI per capita',0],['Explain health, education, inequality, energy and environmental indicators, and why each is only partial',0],['Explain how the HDI, IHDI, GII and Happy Planet Index are built, and interpret their values',0],['Use a PPC to show growth without development, development without growth, and both',0],['Evaluate single and composite indicators as measures of development',0]];
+const TERMS=[['Economic development','A multidimensional improvement in living standards: less poverty, inequality and unemployment, better health and education, more freedom and choice.',0],
+['Economic growth','An increase in real GDP (or real GDP per capita) over time; more output, which may or may not bring development.',0],
+['Goulet’s core values','Denis Goulet’s (1971) three parts of development: life sustenance, self-esteem and freedom.',0],
+['Single indicator','A measure of development that uses one statistic, such as GNI per capita, life expectancy or the literacy rate.',0],
+['GNI per capita','GDP plus net factor income from abroad, divided by the population: the average income of a country’s residents.',0],
+['Purchasing power parity (PPP)','An exchange rate that makes the same basket of goods cost the same in each country, so incomes can be compared by what they buy.',0],
+['Under-five mortality rate','The number of children who die before their fifth birthday per 1,000 live births.',0],
+['Mean and expected years of schooling','Mean: average years of education of adults aged 25+. Expected: years a child starting school can expect if enrolment rates stay the same.',0],
+['Gini coefficient','A measure of income inequality from 0 (perfect equality) to 1 (one person has everything), derived from the Lorenz curve.',0],
+['Gross fixed capital formation','Investment in fixed assets such as machinery, buildings and infrastructure, often given as a % of GDP.',0],
+['Composite indicator','An index that combines several single indicators into one number, such as the HDI.',0],
+['Human Development Index (HDI)','A UNDP index from 0 to 1 combining life expectancy, mean and expected schooling, and GNI per capita at PPP.',0],
+['Inequality-adjusted HDI (IHDI)','The HDI discounted for unequal distribution in each dimension; HDI − IHDI is the loss due to inequality.',0],
+['Gender Inequality Index (GII)','A UNDP index of disadvantage for women in reproductive health, empowerment and the labour market; 0 means equality.',0],
+['Happy Planet Index (HPI)','An index of sustainable well-being: well-being × life expectancy × inequality of outcomes, divided by the ecological footprint.',0],
+['Maternal mortality ratio','The number of women who die from pregnancy-related causes per 100,000 live births.',0]];
+const CASES=[['Two Gulf economies: rich but developed?','Qatar ranks first in the world for GDP per capita at PPP (about $139,000 in Hoang Table 34.1, p. 545), yet its HDI rank is far lower than its income rank. A large share of the population are migrant workers on low wages, and CO2 emissions per person are among the highest in the world. Kuwait also has a higher GNI per capita than the USA but a lower HDI (p. 556).',
+ ['Why might high income per capita overstate development in Qatar?','Use the HDI calculator: which dimension holds Qatar’s HDI down?','Which other indicators would you add, and why?'],
+ ['Income per capita is an average: it hides how income is shared between citizens and low-paid migrant workers, and ignores environmental costs and political freedom.','Education: with 9.7 mean years and 12.0 expected years of schooling, its education index is about 0.66, against about 1 for income (capped at $75,000).','The IHDI (inequality), the GII (gender), CO2 emissions per person and the HPI (sustainability). Conclusion: income is necessary but not sufficient for development.']],
+['Sierra Leone’s health spending puzzle','Sierra Leone spends over 13% of GDP on health (Hoang Table 34.3, p. 547), close to many rich countries, yet has one of the world’s highest under-five mortality rates (105 per 1,000, Table 34.2) and a life expectancy of about 54. Its GDP per capita is under $600.',
+ ['Why does a high share of GDP spent on health not guarantee good health?','Is health spending an input or an outcome indicator?','Which indicators would give a fairer picture?'],
+ ['A large share of a very small GDP is a small amount per person; much spending may be out-of-pocket or donor-funded and poorly targeted; there are few doctors, weak infrastructure and the legacy of the 2014–16 Ebola epidemic.','An input. Under-five mortality and life expectancy are outcomes, and they are what development is about.','Health spending per person at PPP, under-five mortality, life expectancy, and access to clean water and sanitation, used together.']],
+['Botswana and Costa Rica: which measure tells the truth?','Botswana and Costa Rica have broadly similar GNI per capita at PPP. Botswana’s growth has been driven by diamonds and it has a very high Gini coefficient (around 0.53) and a large IHDI loss. Costa Rica has lower inequality, almost all of its electricity from renewables and one of the highest Happy Planet Index scores in the world.',
+ ['Compare development in the two countries using at least three indicators.','Draw Lorenz curves for both on one diagram.','Evaluate the usefulness of the HPI.'],
+ ['Similar income per person suggests similar living standards, but Botswana’s high Gini and IHDI loss show the gains are concentrated; Costa Rica’s lower loss and high life expectancy suggest more inclusive development.','Botswana’s curve lies further from the line of equality, with a larger area between them (use the high-inequality preset in section 05).','The HPI adds sustainability, which the HDI ignores, but relies on subjective survey data on well-being and says nothing about rights or freedom. A dashboard of indicators beats any single index.']],
+['Growing apart: the income gap (EPQ 34.4)','Country A has an income per person of $2,000 and country B $35,000. Both grow at 2.5% a year (Hoang p. 561). A’s leaders claim that equal growth rates mean the two countries are converging.',
+ ['Calculate the change in the absolute income gap after one year.','Does equal percentage growth reduce global inequality?','What growth rate would A need to close the gap in 30 years if B grows at 2.5%?'],
+ ['A rises by $50 to $2,050 and B by $875 to $35,875: the gap grows from $33,000 to $33,825, by $825.','No: the ratio stays at 17.5, but the absolute gap widens. Convergence needs the poorer country to grow faster.','About 12.8% a year, since (1 + g)³⁰ must rise 17.5 times more than 1.025³⁰. Use section 03 to check. Even then, development needs the gains to be widely shared.']]];
+const MCQ=[['Which statement best distinguishes economic development from economic growth?',['Development is an increase in nominal GDP','Development is a multidimensional improvement in well-being; growth is an increase in real output','Growth always causes development','They mean the same thing'],1,'Growth is quantitative; development is qualitative and broader (Hoang common mistake, p. 561).',0],
+['Goulet’s three core values of development are…',['income, health and education','life sustenance, self-esteem and freedom','growth, equity and sustainability','land, labour and capital'],1,'From Denis Goulet, <i>The Cruel Choice</i> (1971), p. 543.',0],
+['Why are incomes compared at PPP rather than at market exchange rates?',['PPP rates change daily','PPP adjusts for differences in the cost of living','PPP always makes incomes higher','Market rates ignore inflation'],1,'PPP shows what incomes can buy. It raises incomes in low-price countries and can lower them in high-price ones.',0],
+['Real GNI rises from $50 bn to $54 bn and population from 68 m to 71 m. Real GNI per capita rises by about…',['$4,000','$25','$80','$735'],1,'$54,000m ÷ 71m ≈ $761 minus $50,000m ÷ 68m ≈ $735 gives about $25 (EPQ 34.2).',0],
+['GNI per capita differs from GDP per capita because GNI…',['excludes government spending','adds net factor income from abroad','is measured at PPP','excludes depreciation'],1,'Profits paid to foreign owners lower GNI; income earned abroad by residents raises it.',0],
+['A Gini coefficient of 0.53 indicates…',['perfect equality','relatively high inequality','relatively low inequality','a high HDI'],1,'0 is perfect equality and 1 total inequality; above about 0.5 is high (e.g. Botswana).',0],
+['The three dimensions of the HDI are…',['income, inequality and gender','a long and healthy life, knowledge and a decent standard of living','health, environment and freedom','well-being, life expectancy and footprint'],1,'Measured by life expectancy, mean and expected schooling, and GNI per capita at PPP (p. 554).',0],
+['A country’s HDI is 0.80 and its IHDI is 0.68. The loss due to inequality is…',['12%','15%','0.12%','68%'],1,'(0.80 − 0.68) ÷ 0.80 = 0.15, a 15% loss.',0],
+['On a PPC with staple foods and defence goods, development without growth is shown by…',['an outward shift of the PPC','a movement along the PPC towards more staple foods','a point inside the PPC','an inward shift of the PPC'],1,'Output does not rise, but it is redirected to goods that raise living standards (P to Q in Fig 34.15).',0],
+['Why can a high HDI country still rank low on the Happy Planet Index?',['Its life expectancy is too high','Its ecological footprint is large','The HPI ignores well-being','The HPI uses GNI per capita'],1,'The HPI divides by the ecological footprint, so resource-hungry rich countries score poorly.',0]];
+const QF=[['Distinguish economic growth from economic development.','Growth is an increase in real GDP; development is a multidimensional improvement in living standards, including health, education, freedom and less poverty and inequality.',0],
+['Name Goulet’s three core values.','Life sustenance, self-esteem and freedom.',0],
+['Why use PPP when comparing incomes?','It adjusts for differences in the cost of living, so comparisons show what incomes can actually buy.',0],
+['Why might GNI per capita differ from GDP per capita?','GNI includes net factor income from abroad, such as profits paid to foreign firms or income earned by residents abroad.',0],
+['Give two health indicators.','Life expectancy at birth and the under-five mortality rate (also maternal mortality, health spending as % of GDP).',0],
+['What does a Gini coefficient of 0.25 indicate?','Relatively low income inequality.',0],
+['Name one energy and one environmental indicator.','Share of the population with electricity; CO2 emissions per person (or forest cover, municipal solid waste).',0],
+['What are the three dimensions of the HDI?','A long and healthy life, knowledge, and a decent standard of living.',0],
+['What does the gap between the HDI and the IHDI show?','The loss in human development due to inequality in health, education and income.',0],
+['Name the three dimensions of the GII.','Reproductive health, empowerment and labour market participation.',0],
+['What does the HPI divide by, and why?','The ecological footprint, to show how efficiently well-being is achieved for the environmental resources used.',0],
+['On a PPC, how do you show development without growth?','A movement along the same PPC towards more merit goods or basic necessities (P to Q).',0],
+['HDI = 0.90, IHDI = 0.81. Calculate the loss due to inequality.','(0.90 − 0.81) ÷ 0.90 = 10%.',0],
+['Give one limitation of composite indicators.','The weights are arbitrary, averages hide distribution, and data may be unreliable in low-income countries.',0]];
+const MI=[['“Economic growth and economic development are the same”','Growth is an increase in real output; development is a broader improvement in well-being (Hoang common mistake, p. 561).'],
+['“A high GNI per capita guarantees a high HDI”','Kuwait, Qatar and Liechtenstein have higher GNI per capita than the USA but a lower HDI (Hoang common mistake, p. 556).'],
+['“PPP figures are always higher than nominal figures”','They are higher in most low-income countries, but lower in high-price countries such as Switzerland or Norway.'],
+['“A high share of GDP spent on health means good health”','Sierra Leone spends over 13% of GDP on health but has very high child mortality: spending is an input, not an outcome (p. 547).'],
+['“The HDI captures inequality”','It uses national averages. The IHDI adjusts for inequality; the GII for gender gaps.'],
+['“GDP per capita measures all economic activity”','It misses the informal economy, which is large in many low-income countries (Hoang top tip, p. 545).']];
+const EX=[['Paper 2 · 2 marks','Define the term Human Development Index (HDI).',['A composite index from 0 to 1 published by the UNDP that measures a long and healthy life (life expectancy), knowledge (mean and expected years of schooling) and a decent standard of living (GNI per capita at PPP).']],
+['Paper 2 · 2 marks','Real GNI rose from $50 bn to $54 bn while the population rose from 68 m to 71 m. Calculate the change in real GNI per capita.',['Year 1: $50,000m ÷ 68m ≈ $735. Year 2: $54,000m ÷ 71m ≈ $761.','Increase ≈ $25 (about 3.4%). Show the working and units.']],
+['Paper 2 · 4 marks','Using a PPC diagram, explain how a country could experience economic growth without economic development.',['Correctly labelled PPC: staple foods (merit goods) and defence goods.','An outward shift from PPC₁ to PPC₂ shows growth.','A move from P to R: more defence goods but no more staple foods, so living standards do not improve.','Define both terms and link the diagram to them.']],
+['Paper 1 (a) · 10 marks','Explain why GNI per capita at PPP may not be an accurate measure of economic development.',['Define GNI per capita, PPP and economic development.','It is an average, so it hides inequality (Gini, IHDI).','It misses the informal economy and non-market output, and says nothing about how income is spent (e.g. defence versus health).','It ignores health, education, gender, freedom and the environment.','Examples: Qatar and Kuwait with high income but lower HDI ranks; Hong Kong’s wealth gap.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that composite indicators are more useful than single indicators in measuring economic development.',['Define single and composite indicators; explain the HDI, IHDI, GII and HPI.','For: development is multidimensional, so combining health, education and income gives a fuller picture (Qatar’s income rank versus its HDI rank).','Against: arbitrary equal weights, averages hide distribution, data quality in low-income countries, and a single number can hide the cause of a problem.','Single indicators are transparent and can target a specific problem (under-five mortality, access to electricity).','Judgement: a dashboard of composite and single indicators is most useful.']],
+['Paper 3 · HL · 4 marks','Country X has an HDI of 0.90 and an IHDI of 0.81; country Y has an HDI of 0.80 and an IHDI of 0.68. Calculate the percentage loss due to inequality in each and explain what the difference suggests.',['X: (0.90 − 0.81) ÷ 0.90 = 10%. Y: (0.80 − 0.68) ÷ 0.80 = 15%.','Y loses more of its human development to inequality: health, education and income are shared less equally.','So Y’s average figures overstate the living standards of most of its people more than X’s do.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const usd=v=>(v<0?'−$':'$')+f0(Math.abs(v)), pct=v=>f1(v*100)+'%', num=id=>+$(id).value;
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const setv=(id,v)=>{$(id).value=v};
+
+/* 02 income per person */
+function drawIg(){const g1=num('#ig1'),g2=num('#ig2'),p1=num('#ip1'),p2=num('#ip2');
+ if(!(g1>0&&g2>0&&p1>0&&p2>0)){$('#igread').innerHTML='';$('#igx').textContent='Enter positive numbers in all four boxes.';return}
+ const c1=g1/p1*1000,c2=g2/p2*1000,gg=g2/g1-1,gp=p2/p1-1,gc=c2/c1-1;
+ $('#igread').innerHTML=`<dt>Year 1: $${g1} bn ÷ ${p1} m</dt><dd>${usd(c1)}</dd><dt>Year 2: $${g2} bn ÷ ${p2} m</dt><dd>${usd(c2)}</dd><dt>Change in real GNI per capita</dt><dd>${c2>=c1?'+':'−'}${usd(Math.abs(c2-c1)).replace('−','')} (${gc>=0?'+':''}${pct(gc)})</dd><dt>Growth of real GNI / of population</dt><dd>${pct(gg)} / ${pct(gp)}</dd>`;
+ $('#igx').innerHTML=gp>gg?`Population grew faster than output, so income per person <b>fell</b> even though real GNI rose. Growth in total GNI can hide falling living standards.`
+  :`Real GNI grew ${pct(gg)}, but the population grew ${pct(gp)}, so income per person rose only about ${pct(gc)}. Always divide by population before judging living standards; real figures also remove the effect of inflation.`}
+['#ig1','#ig2','#ip1','#ip2'].forEach(id=>$(id).addEventListener('input',drawIg));
+const PPS={low:[150000,75,22],high:[90000,0.92,1.18]};
+function drawPp(){const inc=num('#pinc'),er=num('#per'),pp=num('#pppr');
+ if(!(inc>0&&er>0&&pp>0)){$('#ppread').innerHTML='';$('#ppx').textContent='Enter positive numbers in all three boxes.';return}
+ const nom=inc/er,ppp=inc/pp,pl=pp/er;
+ $('#ppread').innerHTML=`<dt>At the market rate: ${f0(inc)} ÷ ${er}</dt><dd>${usd(nom)}</dd><dt>At PPP: ${f0(inc)} ÷ ${pp}</dt><dd>${usd(ppp)}</dd><dt>Prices compared with the US</dt><dd>${f0(pl*100)}%</dd><dt>PPP income ÷ market-rate income</dt><dd>${f2(ppp/nom)} ×</dd>`;
+ $('#ppx').innerHTML=pl<1?`Prices here are about ${f0(pl*100)}% of US prices, so each dollar of income buys more: income at PPP is ${f1(ppp/nom)} times the market-rate figure. Many goods and services in low-income countries, such as haircuts, rent and local food, are cheap because they are not traded. Comparing at market exchange rates would make people look poorer than they are.`
+  :pl>1?`Prices here are about ${f0(pl*100)}% of US prices, so income at PPP is <b>lower</b> than at the market rate. This is the case for high-cost countries such as Switzerland and Norway: PPP figures are not always higher (Hoang Table 34.1 shows rankings change).`
+  :'Prices are the same as in the US, so both measures give the same income.'}
+['#pinc','#per','#pppr'].forEach(id=>$(id).addEventListener('input',drawPp));
+$$('[data-pp]').forEach(b=>b.addEventListener('click',()=>{const v=PPS[b.dataset.pp];setv('#pinc',v[0]);setv('#per',v[1]);setv('#pppr',v[2]);$$('[data-pp]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawPp()}));
+
+/* 03 income gap */
+const GA=2000,GB=35000,GY=30;
+function drawGp(){const a=num('#gpa')/100,b=num('#gpb')/100;$('#gpao').textContent=f1(a*100)+'%';$('#gpbo').textContent=f1(b*100)+'%';
+ const A=t=>GA*Math.pow(1+a,t),B=t=>GB*Math.pow(1+b,t),top=Math.max(A(GY),B(GY));
+ const step=top>120000?40000:top>60000?20000:10000,ymax=Math.ceil(top*1.08/step)*step;
+ const g=Plot({xmax:GY,ymax,xl:'Years from now',yl:'Income per person ($)',L:62});
+ for(let y=step;y<ymax;y+=step)g.yt(y,'$'+f0(y/1000)+'k');[10,20,30].forEach(t=>g.xt(t,t));
+ g.poly([...Array(GY+1).keys()].map(t=>[t,B(t)]).concat([...Array(GY+1).keys()].reverse().map(t=>[t,Math.min(A(t),B(t))])),'area');
+ g.fn(B,'s','B',GY*.12);g.fn(A,'d','A',GY*.9);
+ $('#gpfig').innerHTML=g.svg('Income per person of countries A and B over 30 years');
+ const gap1=B(1)-A(1),gapN=B(GY)-A(GY),cross=a>b?Math.log(GB/GA)/Math.log((1+a)/(1+b)):null;
+ $('#gpread').innerHTML=`<dt>After 1 year: A / B</dt><dd>${usd(A(1))} / ${usd(B(1))}</dd><dt>Change in the gap after 1 year</dt><dd>${gap1>=33000?'+':'−'}$${f0(Math.abs(gap1-33000))}</dd><dt>After 30 years: A / B</dt><dd>${usd(A(GY))} / ${usd(B(GY))}</dd><dt>Gap after 30 years</dt><dd>${usd(gapN)}</dd><dt>B’s income as a multiple of A’s</dt><dd>${f1(B(GY)/A(GY))} × (now 17.5 ×)</dd><dt>A catches B after</dt><dd>${cross?f0(Math.ceil(cross))+' years':'never'}</dd>`;
+ $('#gpx').innerHTML=a===b?`Both grow at ${f1(a*100)}%, so B stays 17.5 times richer, but the absolute gap widens: after one year it is $${f0(gap1)}, ${usd(gap1-33000)} more than now (EPQ 34.4). The same percentage of a bigger income is more dollars. Equal growth rates do not mean convergence.`
+  :a<b?`A grows more slowly than B, so the gap widens in both dollars and ratio: divergence.`
+  :`A grows faster than B, so B’s income falls as a multiple of A’s (relative convergence)${gapN<GB-GA?', and after 30 years the dollar gap is smaller too':', but the dollar gap still widens for many years'}. ${cross?'At these rates A would catch up after about '+f0(Math.ceil(cross))+' years.':''} Poorer countries must grow faster than richer ones to converge, and growth becomes development only if its gains are widely shared.`}
+['#gpa','#gpb'].forEach(id=>$(id).addEventListener('input',drawGp));
+
+/* 04 kinds of indicator */
+const KD=shuffle([['Under-five mortality: 105 deaths per 1,000 live births in Sierra Leone (Hoang Table 34.2).','hea','An outcome indicator of health; it reflects nutrition, clean water and medical care.'],
+['Life expectancy at birth: 85 years in Japan.','hea','The health dimension of the HDI.'],
+['Health spending as a % of GDP.','hea','An input indicator: Sierra Leone spends over 13% of GDP yet has very high child mortality (p. 547).'],
+['Mean years of schooling of adults aged 25 and over.','edu','One of the two education indicators in the HDI.'],
+['Adult literacy rate: 22% in Chad (Hoang p. 547).','edu','Literacy shows whether schooling turns into skills.'],
+['Expected years of schooling for a child starting school.','edu','The second education indicator in the HDI; it looks forward, while mean years look back.'],
+['The Gini coefficient.','ine','Derived from the Lorenz curve: 0 is perfect equality, 1 total inequality.'],
+['The share of national income received by the richest 10%.','ine','A simple, easily understood measure of how concentrated income is.'],
+['Share of the population with electricity: 9.3% in Burundi (Hoang Table 34.5).','ene','Access to modern energy is SDG7; without it, schooling, health care and business all suffer.'],
+['Share of renewables in total energy use.','ene','Measures whether energy is sustainable as well as available.'],
+['CO2 emissions per person.','env','Links to climate change, measured by the temperature anomaly (Hoang Fig 34.6).'],
+['Municipal solid waste per person: 5.72 kg a day in Kuwait (Hoang Table 34.6).','env','High waste usually comes with high income: richer is not always greener.']],4);
+const KDL={hea:'Health',edu:'Education',ine:'Inequality',ene:'Energy',env:'Environment'};
+
+/* 05 Lorenz curve */
+const LZ={eq:[20,20,20,20],low:[9,14,18,23],high:[3,6,10,18]};
+function drawLz(){const q=[1,2,3,4].map(i=>num('#lz'+i));q.push(100-q.reduce((s,v)=>s+v,0));q.forEach((v,i)=>{if(i<4)$('#lz'+(i+1)+'o').textContent=v+'%'});
+ const ok=q[4]>=0&&q.every((v,i)=>!i||v>=q[i-1]);
+ const cum=[0];q.forEach(v=>cum.push(cum[cum.length-1]+v));
+ const gini=1-cum.slice(1).reduce((s,v,i)=>s+0.2*(cum[i]+v)/100,0);
+ const g=Plot({xmax:100,ymax:100,xl:'Cumulative % of population',yl:'Cumulative % of income',h:380});[20,40,60,80].forEach(v=>{g.xt(v,v);g.yt(v,v)});g.xt(100,100);
+ const pts=cum.map((v,i)=>[i*20,Math.max(0,v)]);
+ g.poly([[0,0],[100,100],...pts.slice().reverse()],'area');g.seg(0,0,100,100,'ghost');g.pts(pts,'d');pts.forEach(p=>g.dot(p[0],p[1]));
+ g.text(44,58,'Line of equality','lg','end');g.text(78,40,'Lorenz curve','ld');
+ $('#lzfig').innerHTML=g.svg('Lorenz curve with the line of equality');
+ $('#lzread').innerHTML=`<dt>Richest 20% get</dt><dd>${q[4]}%</dd><dt>Poorest 40% get</dt><dd>${q[0]+q[1]}%</dd><dt>Richest 20% ÷ poorest 20%</dt><dd>${q[0]?f1(q[4]/q[0])+' ×':'—'}</dd><dt><b>Gini coefficient</b></dt><dd><b>${ok?f2(gini):'—'}</b></dd>`;
+ $('#lzx').innerHTML=!ok?'Shares must rise from the poorest fifth to the richest, and the richest fifth cannot get less than nothing. Lower one of the shares.'
+  :gini<0.005?'Each fifth of the population gets 20% of income, so the Lorenz curve lies on the line of equality and the Gini is 0. No real country is like this.'
+  :`The further the Lorenz curve bows below the line of equality, the larger the shaded area and the higher the Gini. A Gini of ${f2(gini)} is ${gini<0.3?'low, like the Nordic countries (Norway is about 0.27)':gini<0.4?'moderate, like many European and Asian economies':'high, like Botswana (about 0.53) or South Africa, one of the most unequal countries in the world'}. `
+   +'The Gini shows how income is shared, not how much there is: a poor country can have a low Gini. That is why it is used beside income per person, not instead of it. Try the tax-and-transfer button.'}
+[1,2,3,4].forEach(i=>$('#lz'+i).addEventListener('input',()=>{$$('[data-lz]').forEach(x=>x.setAttribute('aria-pressed',false));drawLz()}));
+$$('[data-lz]').forEach(b=>b.addEventListener('click',()=>{LZ[b.dataset.lz].forEach((v,i)=>setv('#lz'+(i+1),v));$$('[data-lz]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLz()}));
+$('#lztax').addEventListener('click',()=>{const q1=num('#lz1'),q2=num('#lz2'),q5=100-[1,2,3,4].reduce((s,i)=>s+num('#lz'+i),0);if(q5-4<num('#lz4')||q1+2>20||q2+2>20)return;setv('#lz1',q1+2);setv('#lz2',q2+2);$$('[data-lz]').forEach(x=>x.setAttribute('aria-pressed',false));drawLz()});
+
+/* 06 HDI */
+const HDC=[['Norway',82.4,12.9,18.1,66494,0.957,1],['Qatar',80.2,9.7,12.0,92418,0.848,45],['Sierra Leone',54.7,3.7,10.2,1668,0.452,182]];
+let HD={h:1,e:1,i:1,hdi:1};
+const hdiCat=v=>v>=0.8?'very high':v>=0.7?'high':v>=0.55?'medium':'low';
+function drawHd(){const le=num('#hle'),my=num('#hmy'),ey=num('#hey'),gn=Math.max(100,num('#hgn')||100);$('#hleo').textContent=f1(le);$('#hmyo').textContent=f1(my);$('#heyo').textContent=f1(ey);
+ const h=Math.min(1,Math.max(0,(le-20)/65)),mi=Math.min(1,my/15),ei=Math.min(1,ey/18),e=(mi+ei)/2,i=Math.min(1,Math.max(0,(Math.log(gn)-Math.log(100))/(Math.log(75000)-Math.log(100)))),hdi=Math.cbrt(h*e*i),am=(h+e+i)/3;
+ HD={h,e,i,hdi};
+ const g=Plot({xmax:5,ymax:1.1,xl:'',yl:'Index (0 to 1)',h:320,L:54});[.5,1].forEach(v=>g.yt(v,v.toFixed(1)));
+ [['Health',h],['Education',e],['Income',i]].forEach(([n,v],k)=>{g.bar(k+1,.62,v,'dim',v.toFixed(3));g.xt(k+1,n)});g.bar(4,.62,hdi,'',hdi.toFixed(3));g.xt(4,'HDI');
+ g.seg(.3,.8,4.7,.8,'ghost');g.text(4.75,.82,'very high','note','end');
+ $('#hdfig').innerHTML=g.svg('HDI dimension indices');
+ const c=HDC.find(c=>c[1]===le&&c[2]===my&&c[3]===ey&&c[4]===gn);
+ $('#hdread').innerHTML=`<dt>Health: (${f1(le)} − 20) ÷ 65</dt><dd>${h.toFixed(3)}</dd><dt>Education: (${f1(my)}/15 + ${f1(Math.min(ey,18))}/18) ÷ 2</dt><dd>${e.toFixed(3)}</dd><dt>Income: (ln ${f0(gn)} − ln 100) ÷ (ln 75,000 − ln 100)</dt><dd>${i.toFixed(3)}</dd><dt><b>HDI = cube root of the product</b></dt><dd><b>${hdi.toFixed(3)}</b> (${hdiCat(hdi)})</dd><dt>A simple average would give</dt><dd>${am.toFixed(3)}</dd>`+(c?`<dt>Published HDI / rank of 189</dt><dd>${c[5].toFixed(3)} / ${c[6]}</dd>`:'');
+ const lo=[['health',h],['education',e],['income',i]].sort((a,b)=>a[1]-b[1])[0];
+ $('#hdx').innerHTML=(c&&c[0]==='Qatar'?'Qatar’s income is so high that its income index is capped at 1, above Norway’s, yet its HDI is far lower, because its education index is only '+e.toFixed(2)+'. High GNI per capita does not guarantee a high HDI (Hoang common mistake, p. 556). '
+  :c&&c[0]==='Sierra Leone'?'All three dimensions are low, and the HDI puts Sierra Leone near the bottom of the ranking. Its weakest dimension is '+lo[0]+'. '
+  :`The weakest dimension here is ${lo[0]} (${lo[1].toFixed(3)}). `)
+  +`Because the HDI is a <b>geometric</b> mean, a weak dimension pulls it down more than a simple average would (${hdi.toFixed(3)} against ${am.toFixed(3)}), so a high income cannot fully make up for poor health or schooling. Income enters as a logarithm: an extra $1,000 matters far more to a poor country than to a rich one.`;
+ drawIq()}
+['#hle','#hmy','#hey','#hgn'].forEach(id=>$(id).addEventListener('input',drawHd));
+$$('[data-hd]').forEach(b=>b.addEventListener('click',()=>{const c=HDC[+b.dataset.hd];setv('#hle',c[1]);setv('#hmy',c[2]);setv('#hey',c[3]);setv('#hgn',c[4]);$$('[data-hd]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHd()}));
+
+/* 07 IHDI and HPI */
+function drawIq(){const a=['#iqh','#iqe','#iqi'].map(id=>num(id)/100);['#iqho','#iqeo','#iqio'].forEach((id,k)=>$(id).textContent=f0(a[k]*100)+'%');
+ const ih=Math.cbrt(HD.h*(1-a[0])*HD.e*(1-a[1])*HD.i*(1-a[2])),loss=1-ih/HD.hdi;
+ $('#iqread').innerHTML=`<dt>HDI (section 06)</dt><dd>${HD.hdi.toFixed(3)}</dd><dt>IHDI</dt><dd>${ih.toFixed(3)}</dd><dt><b>Loss due to inequality</b></dt><dd><b>${f1(loss*100)}%</b></dd><dt>Working</dt><dd>(${HD.hdi.toFixed(3)} − ${ih.toFixed(3)}) ÷ ${HD.hdi.toFixed(3)}</dd>`;
+ $('#iqx').innerHTML=`Each dimension index is cut by the inequality in that dimension, then combined as before. The bigger the gap between the HDI and the IHDI, the more the average hides. Norway’s HDI of 0.954 falls to an IHDI of 0.889, a loss of about 7% (Hoang Table 34.9). Countries with similar HDIs can rank very differently on the IHDI: Japan is 15th on the HDI but 3rd on the IHDI (p. 558), while Gulf states such as Qatar and Saudi Arabia have high HDIs but large losses (p. 557). Income is usually the most unequal dimension.`}
+['#iqh','#iqe','#iqi'].forEach(id=>$(id).addEventListener('input',drawIq));
+const HPC=[[7.3,79.1,15,2.8],[7.0,78.8,13,8.2]];
+function drawHp(){const w=num('#hpw'),l=num('#hpl'),q=num('#hpi')/100,f=num('#hpf');$('#hpwo').textContent=f1(w);$('#hplo').textContent=f1(l);$('#hpio').textContent=f0(q*100)+'%';$('#hpfo').textContent=f1(f);
+ const s=w*l*(1-q)/f,s16=w*l*(1-q)/1.6;
+ $('#hpread').innerHTML=`<dt>${f1(w)} × ${f1(l)} × ${f2(1-q)} ÷ ${f1(f)}</dt><dd><b>${f0(s)}</b></dd><dt>Footprint compared with the planet’s ~1.6 gha a person</dt><dd>${f1(f/1.6)} ×</dd><dt>Score if the footprint were 1.6 gha</dt><dd>${f0(s16)}</dd>`;
+ $('#hpx').innerHTML=(f>1.6?`This country uses ${f1(f/1.6)} times its fair share of the planet’s productive land and sea. `:'This footprint is within what the planet can supply per person. ')
+  +'The HPI rewards long, happy, equal lives achieved with few resources. Costa Rica (about 175 here) and the United States (about 59) have similar well-being and life expectancy; the difference is the US footprint, about three times larger. That is the HPI’s strength: it builds in sustainability, which the HDI ignores. Its weaknesses: well-being comes from a single survey question, and it says nothing about rights, freedom or poverty.'}
+['#hpw','#hpl','#hpi','#hpf'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-hp]').forEach(x=>x.setAttribute('aria-pressed',false));drawHp()}));
+$$('[data-hp]').forEach(b=>b.addEventListener('click',()=>{const c=HPC[+b.dataset.hp];['#hpw','#hpl','#hpi','#hpf'].forEach((id,k)=>setv(id,c[k]));$$('[data-hp]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHp()}));
+
+/* 08 PPC diagram builder */
+const R1=60,R2=82,arc=r=>x=>x<=r?Math.sqrt(r*r-x*x):NaN,at=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)];
+const PP0=at(R1,45),PQ=at(R1,66),PS=at(R2,52),PR=[Math.sqrt(R2*R2-PP0[1]*PP0[1]),PP0[1]];
+const PCS=[['Label the axes','Put a merit good or basic need on one axis, here <b>staple foods</b>, and a good that does little for living standards on the other, here <b>defence goods</b>. The choice of goods is what lets the diagram tell growth from development.'],
+['Draw PPC₁ and mark P','The economy produces at P on its PPC, with a mix of staple foods and defence goods.'],
+['Development without growth: P → Q','A <b>movement along</b> PPC₁ from P to Q. Total output has not grown, but more staple foods are produced, so living standards rise. Example: a government switches spending from the military to food, health and schools.'],
+['Economic growth: PPC₁ → PPC₂','More or better resources, such as investment, technology or education, shift the PPC <b>outward</b>. This is growth in potential output.'],
+['Growth without development: P → R','The economy moves to R on PPC₂: more defence goods, but no more staple foods. Real GDP has risen, but the extra output does nothing for most people’s living standards.'],
+['Growth with development: P → S','At S there is more of both goods: output has grown and some of it has gone to staple foods. Growth helps development when its gains are spent on what improves lives.']];
+function drawPc(k){const g=Plot({xmax:100,ymax:100,xl:'Defence goods',yl:'Staple foods (merit goods)',L:44});
+ if(k>=1){g.fn(arc(R1),k>=3?'ghost':'s');g.text(52.5,33,'PPC₁','ls');g.dot(...PP0);g.text(PP0[0]-4,PP0[1]-5,'P','lm','end')}
+ if(k>=2){g.arrow(PP0[0],PP0[1],PQ[0]+1,PQ[1]-2);g.dot(...PQ);g.text(PQ[0]-3,PQ[1]+3,'Q','lm','end')}
+ if(k>=3){g.fn(arc(R2),'s');g.text(R2*.8,R2*.66,'PPC₂','ls');g.arrow(...at(R1+1.5,15),...at(R2-2.5,15))}
+ if(k>=4){g.arrow(PP0[0]+1,PP0[1],PR[0]-2.5,PR[1]);g.dot(...PR);g.text(PR[0]+3,PR[1]+3,'R','lm')}
+ if(k>=5){g.arrow(PP0[0]+1,PP0[1]+1,PS[0]-1.8,PS[1]-1.8);g.dot(...PS);g.text(PS[0]+3,PS[1]+3,'S','lm')}
+ $('#pcfig').innerHTML=g.svg('PPC showing growth and development')}
+
+/* 09 growth or development sorter */
+const GD=shuffle([['A new oil field raises real GDP by 6%; most of the profit goes to foreign firms and few jobs are created.','g','Output rises, but little reaches most people.'],
+['The government moves spending from the army to clinics and schools; total output is unchanged.','d','A movement along the PPC towards merit goods (P to Q in Fig 34.15).'],
+['Rising exports of manufactured goods raise real GDP and wages, and child mortality falls.','b','More output, and living standards improve with it.'],
+['A country spends heavily on a national stadium; GDP rises but basic services do not improve.','g','Growth spent on goods that do not raise living standards for most people (P to R).'],
+['A free vaccination campaign cuts child deaths with no change in real GDP.','d','Health improves without more output.'],
+['Hong Kong grows strongly while its wealth gap widens to one of the largest in the world (Hoang Fig 34.14).','g','Growth whose gains are concentrated does little for development.'],
+['A land reform gives tenant farmers secure titles; output is unchanged at first, but poverty and insecurity fall.','d','More security and freedom for the poor, before any rise in output.'],
+['South Korea’s export-led growth comes with near-universal schooling and rising life expectancy.','b','The Asian Tigers combined growth with development (Hoang p. 543).'],
+['Self-service checkouts raise productivity and GDP but leave many cashiers without work.','g','Technological unemployment: output rises while some people are left worse off (Hoang p. 561).'],
+['Microloans and girls’ schooling raise household incomes and women’s say in family decisions.','b','Higher output and incomes, plus more self-esteem and freedom, two of Goulet’s core values.']],9);
+const GDL={g:'Growth without development',d:'Development without growth',b:'Both'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+drawIg();drawPp();drawGp();sorter('kd',KD,KDL,'data-kd');drawLz();drawHd();drawHp();stepper('pc',PCS,drawPc);sorter('gd',GD,GDL,'data-gd');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 34 · Measuring development", "intro": "Development is about more than income: it includes health, education, equality, freedom and a sustainable environment. No single number captures all of that, so economists use single indicators, each measuring one aspect, and composite indicators such as the HDI that combine several. This chapter explains what each measure shows, how the main indices are built, and why economic growth and economic development are not the same.", "groups": [{"name": "Growth and development", "terms": [{"term": "Economic development", "level": "SL/HL", "definition": "A multidimensional process of improving living standards, including less poverty, inequality and unemployment and better health, education, freedom and choice.", "explanation": "Development is qualitative as well as quantitative. Writers such as Todaro, Goulet and Sen argued that a country has not developed if its output rises while poverty, inequality or unemployment stay high. Sen stressed people's capabilities: the real freedom to live the lives they value.", "example": "Hong Kong has grown strongly but has one of the largest wealth gaps in the world (Hoang Fig 34.14, p. 561).", "exam_tip": "Never use 'growth' and 'development' as if they mean the same thing (Hoang common mistake, p. 561).", "related": ["Economic growth", "Goulet's core values", "Composite indicator"]}, {"term": "Economic growth", "level": "SL/HL", "definition": "An increase in real GDP, or real GDP per capita, over time: more output, which may or may not bring development.", "explanation": "On a PPC, growth is an outward shift. Whether it brings development depends on what the extra output is and who receives it. Growth spent on defence or luxury goods, or captured by a few, does little for most people's living standards.", "example": "On Hoang's Fig 34.15 (p. 562), a move from P to R adds defence goods but no staple foods: growth without development.", "exam_tip": "Use the PPC with staple foods and defence goods to show growth and development separately.", "related": ["Economic development", "GDP and GNI per capita"]}, {"term": "Goulet's core values", "level": "SL/HL", "definition": "Denis Goulet's (1971) three components of development: life sustenance (basic needs), self-esteem (dignity and respect) and freedom (from servitude, and to choose).", "explanation": "They show why income alone is not enough. A person may earn more yet lack dignity or the freedom to make choices about their life. Development means progress on all three.", "example": "Microfinance that lets women run their own businesses raises income (sustenance) and also self-esteem and freedom of choice.", "exam_tip": "Quote all three values when you explain the multidimensional nature of development.", "related": ["Economic development"]}]}, {"name": "Single indicators", "terms": [{"term": "GDP and GNI per capita", "level": "SL/HL", "definition": "Total GDP or GNI divided by the population: average output or income per person. GNI equals GDP plus net factor income from abroad.", "explanation": "Dividing by population matters: if population grows faster than output, income per person falls. GNI differs from GDP where profits flow to foreign owners or residents earn income abroad. Both are averages, so they hide inequality, and both miss the informal economy.", "example": "Real GNI rising from $50 bn to $54 bn while population rises from 68 m to 71 m lifts GNI per capita only from about $735 to $761 (EPQ 34.2, p. 546).", "exam_tip": "Show your working, with units, in per capita calculations.", "related": ["Purchasing power parity (PPP)", "Single indicator"]}, {"term": "Purchasing power parity (PPP)", "level": "SL/HL", "definition": "An exchange rate that makes the same basket of goods cost the same in each country, so that incomes can be compared by what they can buy.", "explanation": "Market exchange rates reflect traded goods and capital flows, not the price of haircuts, rent or local food. In low-income countries these are cheap, so income at PPP is higher than at the market rate; in high-cost countries it can be lower.", "example": "Qatar is first for GDP per capita at PPP (about $139,000) but sixth at market rates; Brunei is sixth at PPP but 35th nominally (Hoang Table 34.1, p. 545).", "exam_tip": "PPP figures are not always higher: they are lower for countries like Switzerland.", "related": ["GDP and GNI per capita"]}, {"term": "Single indicator", "level": "SL/HL", "definition": "A measure of development that uses one statistic, such as GNI per capita, life expectancy, the literacy rate or access to electricity.", "explanation": "Single indicators are simple and precise and can target a specific problem, but each captures only one part of development. Input indicators (such as health spending) can be misleading if they do not lead to better outcomes (such as lower child mortality).", "example": "Sierra Leone spends over 13% of GDP on health, yet its under-five mortality rate is 105 per 1,000 (Hoang Tables 34.2–34.3).", "exam_tip": "Distinguish input indicators from outcome indicators when you evaluate.", "related": ["Health indicators", "Education indicators", "Composite indicator"]}, {"term": "Health indicators", "level": "SL/HL", "definition": "Measures of a population's health, such as life expectancy at birth, the under-five mortality rate, the maternal mortality ratio and health spending as a % of GDP.", "explanation": "Outcome measures such as life expectancy and child mortality reflect nutrition, clean water, sanitation and medical care together. They are among the clearest signs of development.", "example": "Life expectancy is about 85 in Japan and 54 in Sierra Leone; under-five mortality is 3 and 105 per 1,000 (Hoang Table 34.2, p. 546).", "exam_tip": "Name the units: deaths per 1,000 live births, or years.", "related": ["Single indicator", "Human Development Index (HDI)"]}, {"term": "Education indicators", "level": "SL/HL", "definition": "Measures of education such as the adult literacy rate, mean years of schooling (adults 25+) and expected years of schooling (children), and enrolment rates.", "explanation": "Mean years look back at the education of today's adults; expected years look forward to today's children. Enrolment does not guarantee learning, so literacy and test results add information.", "example": "Adult literacy is about 35% in Mali, 31% in Niger and 22% in Chad (Hoang p. 547).", "exam_tip": "The HDI uses both mean and expected years of schooling; name both.", "related": ["Single indicator", "Human Development Index (HDI)"]}, {"term": "Gini coefficient", "level": "SL/HL", "definition": "A measure of income inequality from 0 (perfect equality) to 1 (one person has all income), equal to the area between the line of equality and the Lorenz curve divided by the whole area under the line.", "explanation": "The Gini shows how income is shared, not how much there is. Two countries with the same income per person can have very different Ginis and very different living standards for the poor.", "example": "Norway's Gini is about 0.27; Botswana's about 0.53.", "exam_tip": "Draw the Lorenz curve with cumulative % of population on the horizontal axis.", "related": ["Inequality-adjusted HDI (IHDI)", "GDP and GNI per capita"]}, {"term": "Energy and environmental indicators", "level": "SL/HL", "definition": "Energy indicators measure access to affordable, reliable and modern energy; environmental indicators measure environmental quality, such as CO2 emissions per person, forest cover, waste and biodiversity.", "explanation": "Access to electricity underpins schooling, health care and business. Environmental indicators show whether development is sustainable; high income often comes with high emissions and waste.", "example": "Access to electricity was 100% in Saudi Arabia and Thailand but 9.3% in Burundi in 2017 (Table 34.5); Kuwait produces 5.72 kg of municipal waste per person a day (Table 34.6).", "exam_tip": "Use environmental indicators to show that growth can harm long-run development.", "related": ["Happy Planet Index (HPI)", "Single indicator"]}]}, {"name": "Composite indicators", "terms": [{"term": "Composite indicator", "level": "SL/HL", "definition": "An index that combines several single indicators into one number, such as the HDI, IHDI, GII or Happy Planet Index.", "explanation": "Because development is multidimensional, a composite index gives a broader picture and makes ranking easy. But the choice of indicators and weights is a value judgement, averages hide distribution, and a single number can hide what is driving it.", "example": "Kuwait, Qatar and Liechtenstein have higher GNI per capita than the USA but lower HDIs (Hoang p. 556).", "exam_tip": "Evaluate: composite indicators are broader, single indicators more transparent; use both.", "related": ["Human Development Index (HDI)", "Single indicator"]}, {"term": "Human Development Index (HDI)", "level": "SL/HL", "definition": "A UNDP index from 0 to 1 combining a long and healthy life (life expectancy), knowledge (mean and expected years of schooling) and a decent standard of living (GNI per capita at PPP).", "explanation": "Each indicator is turned into an index using fixed goalposts, and the HDI is the geometric mean of the three dimension indices, so a weak dimension pulls it down. Income enters as a logarithm, reflecting diminishing returns. Created by Mahbub ul Haq and Amartya Sen in 1990.", "example": "Norway 0.957 and Sierra Leone 0.452 in 2019 (UNDP, Human Development Report 2020).", "exam_tip": "Learn the three dimensions and four indicators: a common 2-mark definition.", "related": ["Inequality-adjusted HDI (IHDI)", "Composite indicator"]}, {"term": "Inequality-adjusted HDI (IHDI)", "level": "SL/HL", "definition": "The HDI adjusted for inequality in the distribution of health, education and income; the gap between the HDI and the IHDI is the loss due to inequality.", "explanation": "If everyone were equal, the IHDI would equal the HDI. The more unequal a country, the larger the loss. Loss (%) = (HDI − IHDI) ÷ HDI × 100.", "example": "Norway: HDI 0.954, IHDI 0.889 (Hoang Table 34.9, p. 558). Japan is 15th on the HDI but 3rd on the IHDI.", "exam_tip": "Practise the percentage-loss calculation for Paper 3.", "related": ["Human Development Index (HDI)", "Gini coefficient"]}, {"term": "Gender Inequality Index (GII)", "level": "SL/HL", "definition": "A UNDP index of disadvantage faced by women in reproductive health (maternal mortality, adolescent births), empowerment (parliamentary seats, secondary education) and the labour market; 0 means equality.", "explanation": "A higher GII means more inequality, the opposite direction to the HDI. Single gender measures can mislead: female labour force participation is highest in some low-income countries where women must work to survive.", "example": "Rwanda leads the world for women in parliament (61%) and has very high female participation (84%), yet its HDI is low (Hoang p. 557).", "exam_tip": "Remember that for the GII, lower is better.", "related": ["Composite indicator", "Human Development Index (HDI)"]}, {"term": "Happy Planet Index (HPI)", "level": "SL/HL", "definition": "An index of sustainable well-being: well-being × life expectancy × inequality of outcomes, divided by the ecological footprint (Hoang p. 558).", "explanation": "The HPI asks how efficiently a country turns the planet's resources into long, happy lives. It builds in sustainability, which the HDI ignores, but it relies on subjective survey data and ignores rights and freedom.", "example": "Costa Rica scores near the top, while the United States scores low because of its large ecological footprint.", "exam_tip": "Use the HPI to evaluate whether high-income countries are really the most developed.", "related": ["Energy and environmental indicators", "Composite indicator"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('measuringdevelopmentlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch34.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
