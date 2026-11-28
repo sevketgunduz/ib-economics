@@ -31,6 +31,7 @@ aligned to the IB Economics guide.
   - [Chapter 30: Economic integration](https://sevketgunduz.github.io/ib-economics/ch30-integration-lab.html)
   - [Chapter 31: Exchange rates](https://sevketgunduz.github.io/ib-economics/ch31-exchange-rates-lab.html)
   - [Chapter 32: Balance of payments](https://sevketgunduz.github.io/ib-economics/ch32-balance-of-payments-lab.html)
+  - [Chapter 33: Sustainable development](https://sevketgunduz.github.io/ib-economics/ch33-sustainable-development-lab.html)
 
 The [site's front page](https://sevketgunduz.github.io/ib-economics/) shows the whole course
 map, so the labs already written and those still to come are both visible.

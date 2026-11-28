@@ -1,0 +1,631 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustainable Development Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.sdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.sdg button{font:600 13px var(--sans);text-align:left;min-height:66px;padding:8px 10px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;align-content:start;gap:3px}
+.sdg button b{font:700 12px var(--mono);color:var(--muted)}
+.sdg button.up{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel))}
+.sdg button.down{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--panel))}
+.sdg button.up b::after{content:" ▲";color:var(--good)} .sdg button.down b::after{content:" ▼";color:var(--bad)}
+.sdg button.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+#rdbtns .btn{font-size:13.5px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Sustainable Development Lab <span>IB Economics 4.7 · Hoang Ch 33</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 4 · The global economy · Chapter 33</p><h1>Can the world keep growing without leaving the next generation with less?</h1>
+  <p class="lead">Fish a shared lake until it empties (or doesn’t), test which pillar of sustainability each threat hits, and trace how one policy helps some Sustainable Development Goals and hurts others. HL students then link poverty to the SDG1 targets, copper dependence and the gender gap.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 527–541. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="lake"><div class="shead"><span class="num">02</span><h2>The lake: a common-pool resource</h2><p>Four boats share a lake that holds at most 24 fish. After each season the fish left behind breed: the stock grows by half of what remains (rounded down), up to the lake’s limit of 24. You skipper boat 1; the other three skippers think only of this season’s catch. Fish for ten seasons, then try again with an agreed quota. This is the <b>tragedy of the commons</b> (Hoang p. 532): a renewable resource can still run out if it is used faster than it renews.</p></div>
+  <div class="lab lab2"><div id="fsfig"></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" id="fsopen">Open access</button><button class="btn" id="fsquota">Agreed quota</button></div>
+   <label class="ctl" for="fsq" id="fsql" hidden><span>Quota for each boat (fish a season)</span><input type="range" id="fsq" min="1" max="3" step="1" value="2"><output id="fsqo"></output></label>
+   <label class="ctl" for="fsc"><span>Your catch this season (fish)</span><input type="range" id="fsc" min="0" max="3" step="1" value="2"><output id="fsco"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn pri" id="fsgo">Fish this season</button><button class="btn" id="fsend">Play to the end</button><button class="btn" id="fsreset">Start again</button></div>
+   <dl class="read" id="fsread"></dl><p class="explain" id="fsx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">The course plan’s classroom game, with a 24-fish lake so that the sustainable catch is a whole number. A boat carries at most 3 fish. When there are not enough fish to go round, the boats take them in turn.</p></div></div>
+</section>
+
+<section class="step" id="pillars"><div class="shead"><span class="num">03</span><h2>Which pillar is at risk?</h2><p>Development is sustainable only if all three pillars hold (Hoang Fig 33.2, p. 530). <b>Social</b>: people and communities can live well, now and in future: health, education, fairness, a voice. <b>Economic</b>: scarce resources are used efficiently, so incomes can keep growing without leaving later generations worse off. <b>Environmental</b>: natural resources and ecosystems are not used faster than they are replaced. Each card is a threat: which pillar does it hit <i>first</i>?</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="ppn"></span><span class="score" id="ppsc"></span></div><p id="ppq"></p>
+   <div class="row"><button class="btn" data-pp="soc">Social</button><button class="btn" data-pp="eco">Economic</button><button class="btn" data-pp="env">Environmental</button></div><p class="fb" id="ppfb"></p><div class="row"><button class="btn pri" id="ppnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="road"><div class="shead"><span class="num">04</span><h2>The road to the SDGs</h2><p>“Sustainable development” took decades to become a goal that every country signed up to (Hoang Table 33.1, p. 529). Click the events in the order they happened. Each one drops onto the timeline with what it added.</p></div>
+  <div class="lab"><div id="rdfig"></div><div id="rdbtns" class="row" style="margin:12px 0"></div>
+   <dl class="read" id="rdread" style="max-width:560px"></dl><p class="explain" id="rdx"></p><div class="row" style="margin-top:10px"><button class="btn" id="rdreset">Start again</button></div>
+   <h3 style="margin:28px 0 10px">From the MDGs to the SDGs</h3>
+   <table><thead><tr><th></th><th>Millennium Development Goals</th><th>Sustainable Development Goals</th></tr></thead><tbody>
+    <tr><td>Agreed / deadline</td><td>2000, for 2015</td><td>2015, for 2030</td></tr>
+    <tr><td>Size</td><td>8 goals, 21 targets</td><td>17 goals, 169 targets</td></tr>
+    <tr><td>Who they apply to</td><td>Mainly developing countries, with rich countries as donors</td><td>Every country</td></tr>
+    <tr><td>Focus</td><td>Poverty and hunger, schooling, gender, child and maternal health, disease, one environment goal, partnership</td><td>Keeps those and adds inequality, decent work, clean energy, cities, consumption, climate, oceans, land, institutions</td></tr>
+    <tr><td>Record</td><td>Over 1 billion people left extreme poverty between 1990 and 2015 (Hoang p. 534), but progress was uneven</td><td>Many targets, including SDG1, are off track for 2030</td></tr>
+   </tbody></table></div>
+</section>
+
+<section class="step" id="web"><div class="shead"><span class="num">05</span><h2>The goals are connected</h2><p>The 17 SDGs are not separate targets: progress on one can help or hurt others (Hoang, common mistake, p. 535). Pick a policy and see which goals it helps (green ▲) and which it puts at risk (red ▼). Click a coloured goal to see why.</p></div>
+  <div class="lab"><div class="row" id="sgpol" style="margin-bottom:14px"></div><div id="sggrid" class="sdg"></div>
+   <dl class="read" id="sgread" style="max-width:560px;margin-top:14px"></dl><p class="explain" id="sgx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Effects are the main likely links, for discussion, not measured results. A policy can help a goal in the long run and hurt it in the short run; the reasons say which.</p></div>
+</section>
+
+<section class="step" id="amazon"><div class="shead"><span class="num">06</span><h2>Clearing the Amazon: the cost the market leaves out</h2><p>A rancher who clears a hectare of rainforest earns an income from cattle or soya. The forest’s other services, storing carbon, making rain and sheltering species, have no price, so they are not in the rancher’s costs (Hoang case study, p. 532). Set the external cost, then try a policy. This is the Chapter 11 negative externality diagram applied to natural capital.</p></div>
+  <div class="lab lab2"><div id="amfig"></div><div>
+   <label class="ctl" for="ame"><span>External cost of clearing a hectare ($ a year)</span><input type="range" id="ame" min="0" max="180" step="10" value="120"><output id="ameo"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-am="none">No policy</button><button class="btn" data-am="fine">Charge for clearing (polluter pays)</button><button class="btn" data-am="pes">Pay owners to keep the forest</button></div>
+   <label class="ctl" for="amt" id="amtl" hidden><span id="amtn">Charge per hectare cleared ($ a year)</span><input type="range" id="amt" min="0" max="180" step="10" value="60"><output id="amto"></output></label>
+   <dl class="read" id="amread"></dl><p class="explain" id="amx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative numbers: MPB = 520 − 4Q and MPC = 100 + 2Q, where Q is thousands of hectares cleared a year. Welfare loss in $ thousand a year.</p></div></div>
+</section>
+
+<section class="step hlonly" id="sdg1"><div class="shead"><span class="num">07</span><h2>SDG1: which target does it serve? <span class="badge b-hl">HL</span></h2><p>SDG1, “end poverty in all its forms everywhere”, has five main targets (Hoang p. 537). <b>1.1–1.2</b>: end extreme poverty, and halve the share of people in poverty as each country defines it. <b>1.3</b>: social protection systems for all, such as pensions and benefits. <b>1.4</b>: equal rights to economic resources: land, basic services, technology and financial services, including microfinance. <b>1.5</b>: make the poor more resilient to shocks and disasters. Sort the policies.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="s1n"></span><span class="score" id="s1sc"></span></div><p id="s1q"></p>
+   <div class="row"><button class="btn" data-s1="12">1.1–1.2 Reduce poverty</button><button class="btn" data-s1="13">1.3 Social protection</button><button class="btn" data-s1="14">1.4 Access to resources</button><button class="btn" data-s1="15">1.5 Resilience to shocks</button></div><p class="fb" id="s1fb"></p><div class="row"><button class="btn pri" id="s1next" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step hlonly" id="primary"><div class="shead"><span class="num">08</span><h2>Living on one commodity <span class="badge b-hl">HL</span></h2><p>Copper makes up around 70% of Zambia’s export earnings, and Zambia has one of the highest poverty rates in Hoang Table 33.2 (57.5% below $1.90 a day, p. 536). Set how much of a country’s exports are copper and see what world copper prices do to its export earnings, and to the 20% of those earnings the government spends on schools and clinics. Its other exports grow steadily at 3% a year.</p></div>
+  <div class="lab lab2"><div id="prfig"></div><div>
+   <label class="ctl" for="prs"><span>Copper’s share of exports in 2004 (%)</span><input type="range" id="prs" min="10" max="90" step="10" value="70"><output id="prso"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn" id="prfund" aria-pressed="false">Save copper windfalls in a stabilisation fund</button></div>
+   <dl class="read" id="prread"></dl><p class="explain" id="prx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Copper prices are approximate yearly averages (London Metal Exchange, $ a tonne), rounded. The country itself is a model: export volumes are held constant so that only prices move.</p></div></div>
+</section>
+
+<section class="step hlonly" id="gender"><div class="shead"><span class="num">09</span><h2>Closing the gender gap <span class="badge b-hl">HL</span></h2><p>The gender gap wastes talent. Hoang (p. 539) cites an estimate that equal opportunities for women could add about $12 trillion to world GDP. In this model economy of 100 men and 100 women of working age, 80 men work for pay, each producing $10,000 a year after 10 years of school. Change how many women can work for pay and how long girls stay in school.</p></div>
+  <div class="lab lab2"><div id="gnfig"></div><div>
+   <label class="ctl" for="gnp"><span>Women in paid work (of 100)</span><input type="range" id="gnp" min="20" max="80" step="5" value="40"><output id="gnpo"></output></label>
+   <label class="ctl" for="gny"><span>Years of school for girls</span><input type="range" id="gny" min="4" max="12" step="1" value="6"><output id="gnyo"></output></label>
+   <dl class="read" id="gnread"></dl><p class="explain" id="gnx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model. Each extra year of school raises a worker’s output by 10%, close to the average return to schooling found in studies around the world.</p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Sustainable Development Lab · based on the IB Economics guide (4.7 Sustainable development) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 33: Table 33.1 (timeline), Fig 33.2 (three pillars), Figs 33.5–33.6 (MDGs and SDGs), Table 33.2 (poverty rates), the deforestation and Ping An case studies and EPQ 33.1 (Rwanda). The lake, Amazon, copper-dependence and gender-gap models are illustrative and labelled on the page; copper prices are approximate yearly averages. Data note: the book uses the US$1.90 a day international poverty line (2011 PPP); the World Bank raised it to $2.15 (2017 PPP) in 2022 and to $3.00 (2021 PPP) in 2025, so check which line a data source uses.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='sustainabledevelopmentlab';
+const GOALS=[['Define sustainable development (Brundtland) and explain its two ideas: needs and limitations',0],['Explain the social, economic and environmental pillars of sustainability, with examples',0],['Explain the tragedy of the commons and why renewable resources can still run out',0],['Outline the move from the MDGs to the 17 SDGs and explain why the goals are interdependent',0],['Explain how poverty and sustainability are linked: SDG1, the primary sector, education and the gender gap',1],['Evaluate methods a government could use to achieve sustainable development',0]];
+const TERMS=[['Sustainable development','Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (Brundtland Report, 1987).',0],
+['Brundtland Report','The 1987 UN report <i>Our Common Future</i>, which defined sustainable development around two ideas: needs (priority for the world’s poor) and limitations.',0],
+['Renewable resources','Natural resources that regenerate, such as forests, fish and solar energy, as long as they are used no faster than they are replaced.',0],
+['Non-renewable resources','Natural resources that are finite and cannot be replaced once used, such as fossil fuels and minerals.',0],
+['Three pillars of sustainability','The social, economic and environmental dimensions that must all hold for development to be sustainable.',0],
+['Social sustainability','Social structures and processes that let people live well today and let future communities do the same.',0],
+['Economic sustainability','Using scarce resources efficiently to support long-run growth without disadvantaging future generations.',0],
+['Environmental sustainability','Using natural resources responsibly so that ecosystems and resource stocks remain for future use.',0],
+['Tragedy of the commons','Common-access resources are over-used and depleted when individuals act in their own interest without regulation.',0],
+['Polluter-pays principle','The OECD principle (1970s) that those who cause pollution should bear the costs of dealing with it.',0],
+['Millennium Development Goals','Eight UN goals agreed in 2000 to cut poverty, hunger, disease, illiteracy, environmental damage and discrimination against women by 2015.',0],
+['Sustainable Development Goals','Seventeen interlinked UN goals with 169 targets, adopted by all member states in 2015, to be met by 2030.',0],
+['International poverty line','The World Bank’s income threshold per person per day for extreme poverty: US$1.90 (2011 PPP) in the textbook, since revised.',0],
+['Primary sector','The part of the economy that extracts and harvests natural resources: farming, forestry, fishing and mining.',1],
+['Gender gap','Differences between women and men in opportunities, participation and outcomes in social, political, cultural and economic life.',1],
+['Microfinance','Small loans and other financial services for people on low incomes who cannot use ordinary banks (SDG target 1.4).',1]];
+const CASES=[['Amazon deforestation: growth now or later?','Brazil’s forest area has fallen steadily as land is cleared for cattle ranching and soya, while Bhutan’s forest area has grown and its constitution requires at least 60% forest cover (Hoang case study, p. 532). Clearing a hectare may earn a rancher a few hundred dollars a year, but the forest also stores carbon, regulates rainfall and shelters species, and none of this has a market price.',
+ ['Is Brazil’s use of the Amazon sustainable? Use the Brundtland definition.','Analyse the trade-off using the three pillars.','Draw a diagram to show why the market clears too much forest, and suggest two policies.'],
+ ['No: forest is a renewable resource being used faster than it regrows, so future generations inherit less natural capital than today’s. That fails the Brundtland test.','Economic: short-run income, exports and jobs in farming. Environmental: carbon emissions, biodiversity loss and weaker rainfall, a tragedy of the commons with external costs. Social: indigenous communities lose land and future farm incomes that depend on rain are put at risk.','Negative production externality: MSC above MPC, so Qm is above Qopt and the welfare loss triangle points back to Qopt. Policies: enforce clearing bans or charges (polluter pays), pay owners for the forest’s services (as the Amazon Fund, financed mainly by Norway and Germany, does), secure land rights for indigenous groups. Evaluate enforcement over a huge area and who pays.']],
+['Rwanda: growth, poverty and gender (EPQ 33.1)','Rwanda has about 12.5 million people. Its poverty rate fell from 59% to 39% between 2001 and 2014, and its Gini coefficient fell from 0.52 to 0.43 between 2006 and 2017 (Hoang p. 540). Women hold a majority of the seats in parliament, yet many rural women work in subsistence farming with little access to credit.',
+ ['Explain how lower gender inequality can aid sustainable development.','Which pillar of sustainability does falling inequality support most?','Suggest three methods the government could use to achieve sustainable development.'],
+ ['More women in paid work and education raises output and household income without using up natural resources; educated mothers have fewer, healthier children and invest more in their children’s schooling, cutting future poverty.','The social pillar (fairness, inclusion, a stable society), with knock-on gains for the economic pillar.','Investment in girls’ education and health; microfinance and land rights for rural women; diversifying away from rain-fed farming; green infrastructure. Evaluate each: cost, time lags, dependence on aid, governance, and the risk that growth centred on Kigali widens regional inequality.']],
+['Zambia and copper: primary dependence and poverty (HL)','Zambia has one of the highest poverty rates in Hoang Table 33.2 (57.5% below $1.90 a day, p. 536), yet copper makes up around 70% of its export earnings. When world copper prices fall, export earnings and government revenue fall sharply. Mining creates few jobs for the value it produces, and most rural households rely on small-scale farming.',
+ ['Explain the link between dependence on the primary sector and persistent poverty.','Why does this threaten economic sustainability?','Recommend one policy and evaluate it.'],
+ ['Commodity prices are volatile, so export earnings and tax revenue swing, making steady spending on health and education hard. Primary products have low value added, and mining is capital-intensive, so few people share the gains; poor farmers may over-use land.','Copper is non-renewable. If the rents are not invested in human and physical capital, future generations inherit an economy with neither the copper nor anything that replaced it.','Diversification (agro-processing, tourism), a stabilisation or sovereign wealth fund, investment in education (SDG4) and farm productivity. Evaluate: time lags, governance and corruption risks, and the cost of building new industries.']],
+['Ping An’s poverty-alleviation insurance (HL)','The Chinese insurer Ping An presented rural poverty-alleviation insurance schemes at the World Economic Forum in Davos in 2020 (Hoang case study, p. 540). The schemes aim to protect farmers against crop failure and illness, the shocks that most often push households back into poverty.',
+ ['Which SDG1 target does crop insurance serve, and how?','Why does protection against shocks matter for long-run poverty?','What are the limits of a private-sector solution?'],
+ ['Target 1.5: building the resilience of the poor to shocks and disasters. Insurance smooths income after a bad harvest or illness.','Without it, households sell livestock and land or take children out of school to survive, losing the assets that would lift them out of poverty later.','Premiums may be unaffordable for the poorest; insurers face adverse selection and moral hazard (Chapter 13); firms seek profit, so coverage may be patchy. It works best alongside government social protection (target 1.3).']]];
+const MCQ=[['The Brundtland Report defines sustainable development as development that…',['maximises GDP growth in the present','meets present needs without compromising the ability of future generations to meet theirs','uses only renewable resources','stops economic growth to protect the environment'],1,'This is the 1987 definition from <i>Our Common Future</i> (Hoang p. 529). It does not mean zero growth.',0],
+['Which of these is a renewable resource that can still be used unsustainably?',['Coal','Natural gas','A fish stock','Copper ore'],2,'Fish regenerate, but only if the catch is no faster than the stock breeds; the others are non-renewable.',0],
+['Common-access resources tend to be over-used because each user…',['pays a price above marginal cost','gains the whole benefit of their own use but bears only part of the cost of depleting the stock','is excluded by property rights','faces perfect information'],1,'This is the tragedy of the commons: the cost of depletion is shared by everyone, so no single user has a reason to hold back.',0],
+['Which of these is NOT one of the three pillars of sustainability?',['Social','Economic','Environmental','Technological'],3,'The three pillars are social, economic and environmental (Hoang Fig 33.2, p. 530).',0],
+['Which statement about the SDGs is correct?',['There are 8 goals, due by 2015','They apply only to low-income countries','There are 17 goals with 169 targets, for every country, due by 2030','They replaced the Brundtland Report in 1987'],2,'The SDGs were adopted in 2015, replacing the eight MDGs (Hoang pp. 533–534).',0],
+['A fishing quota set at the sustainable yield mainly protects the…',['environmental pillar, at a short-run cost to fishers’ incomes','economic pillar, by raising this year’s catch','social pillar, by cutting unemployment','none of the pillars'],0,'The stock is preserved, but fishers catch less now: a trade-off between pillars in the short run.',0],
+['The polluter-pays principle means that…',['governments should pay for all clean-up','those who cause pollution should bear the cost of dealing with it','consumers pay a pollution subsidy','polluters are paid to stop polluting'],1,'Proposed by the OECD in the 1970s (Hoang p. 529); a tax or charge on pollution applies it.',0],
+['A programme that keeps girls in secondary school is most likely to help…',['SDG4 only','SDG4, SDG5 and, in time, SDG1 and SDG3','SDG13 only','no SDGs, because it costs money'],1,'The goals are interdependent (Hoang, common mistake, p. 535): education, gender equality, poverty and health are linked.',0],
+['Why can dependence on primary products keep a country poor?',['Primary products have stable prices','Primary products have low value added and volatile prices, so earnings are low and unstable','Mining employs most of the workforce','Primary products face high income elasticity of demand'],1,'Volatile earnings make planning for health and education hard, and low value added limits income growth (Hoang p. 538).',1],
+['Small loans to rural women with no bank account serve which SDG1 target?',['1.1 eradicate extreme poverty','1.3 social protection','1.4 equal access to economic resources and financial services','1.5 resilience to disasters'],2,'Target 1.4 covers ownership of land and access to financial services, including microfinance (Hoang p. 537).',1]];
+const QF=[['State the Brundtland definition of sustainable development.','Development that meets the needs of the present without compromising the ability of future generations to meet their own needs.',0],
+['What are the two key ideas in the Brundtland Report?','Needs: priority for the essential needs of the world’s poor. Limitations: technology and social organisation limit the environment’s ability to meet present and future needs.',0],
+['Name the three pillars of sustainability.','Social, economic and environmental.',0],
+['Give one example of a renewable resource being used unsustainably.','Rainforest in Brazil, or fish stocks, used faster than they regenerate.',0],
+['What is the tragedy of the commons?','Over-use of a common-access resource because each user ignores the effect of their use on others and on the stock.',0],
+['How many SDGs are there, and when are they due?','17 goals with 169 targets, to be met by 2030.',0],
+['Give one difference between the MDGs and the SDGs.','The MDGs had 8 goals mainly for developing countries to 2015; the SDGs have 17 goals for every country to 2030 and add environmental goals.',0],
+['Why are the SDGs interdependent?','Progress on one goal helps others, e.g. ending poverty (SDG1) helps zero hunger (SDG2) and reduced inequality (SDG10); some policies also trade one goal off against another.',0],
+['What international poverty line does the textbook use?','US$1.90 per person per day at 2011 PPP (since revised to $2.15 in 2022 and $3.00 in 2025).',0],
+['Give one reason why China’s growth is not fully sustainable.','Hundreds of millions left extreme poverty, but growth brought heavy air pollution and wider inequality (Hoang p. 528).',0],
+['Why does dependence on the primary sector link to poverty?','Primary products have volatile prices and low value added, so earnings are unstable and low, and resources may be over-exploited.',1],
+['How does access to education affect poverty and sustainability?','Education raises productivity and incomes and breaks the cycle of poverty across generations; losing it, as in the Covid-19 school closures, deepens poverty.',1],
+['Give one way closing the gender gap supports sustainable development.','More women in paid work raises output and household income; educated mothers invest more in their children’s health and schooling.',1],
+['Which SDG1 target does crop insurance serve?','Target 1.5: building the resilience of the poor to shocks and disasters.',1]];
+const MI=[['“Sustainable development means no growth”','It means growth that does not reduce the ability of future generations to meet their needs.'],
+['“Sustainability is only about the environment”','The social and economic pillars matter equally; development must hold all three.'],
+['“The SDGs are separate targets”','They are interdependent: progress on SDG1 supports SDG2 and SDG10, and some policies trade goals off against each other (Hoang, common mistake, p. 535).'],
+['“Economic growth automatically reduces poverty and inequality”','Growth can cut extreme poverty without closing the gender gap or protecting the environment (Hoang, top tip, p. 540).'],
+['“Renewable resources cannot run out”','Fish stocks, forests and groundwater collapse if they are used faster than they regenerate.'],
+['“Poverty only matters in low-income countries”','Relative poverty and social exclusion also threaten social sustainability in rich countries.']];
+const EX=[['Paper 2 · 2 marks','Define the term sustainable development.',['Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (Brundtland, 1987).']],
+['Paper 2 · 4 marks','Using information from the text, explain how a reduction in gender inequality in Rwanda may contribute to sustainable development.',['Define sustainable development.','More women in paid work and education raises output and incomes without depleting resources (economic pillar).','Educated mothers have fewer, healthier children and invest in their children’s schooling, cutting future poverty (social pillar).','Use the text’s data, e.g. poverty falling from 59% to 39% and the Gini from 0.52 to 0.43.']],
+['Paper 1 (a) · HL · 10 marks','Explain the relationship between poverty and dependence on primary sector activities.',['Define the primary sector and poverty.','Volatile commodity prices make export earnings and tax revenue unstable, so spending on health and education is stop-start.','Low value added and low income elasticity of demand limit income growth; capital-intensive mining shares its gains with few people.','Poverty can push farmers and fishers to over-use land and stocks, damaging the resource they depend on.','Non-renewable resources run out; without investing the rents, future generations are poorer. Use an example such as Zambia and copper.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that economic growth is incompatible with environmental sustainability.',['Define economic growth and environmental sustainability.','For the view: growth uses resources and creates pollution; examples such as Amazon deforestation and air pollution in Chinese cities; a negative externality diagram.','Against: growth funds clean technology and regulation; renewable energy, efficiency gains, Bhutan’s growing forest cover; richer societies demand cleaner environments.','It depends on the type of growth, the policies (polluter pays, quotas, payments for ecosystem services) and the time horizon.','Reach a justified judgement.']],
+['Paper 2 · 15 marks','Using information from the text and your knowledge of economics, discuss methods a government could use to achieve sustainable development.',['Define sustainable development and name the three pillars.','Methods: investment in education and health; microfinance and land rights; taxes, regulations or tradable permits on pollution; quotas on common resources; payments for ecosystem services; diversification; social protection.','Use the text’s data and a relevant diagram (externality or PPC).','Evaluate each: cost and opportunity cost, time lags, enforcement, aid dependence, governance and equity.','Conclude with a justified priority for the country in the text.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const press=(id,on)=>$(id).setAttribute('aria-pressed',on), pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length, usd=v=>(v<0?'−$':'$')+f0(Math.abs(v));
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* 02 the lake */
+const FCAP=24,FSEAS=10,FMAX=3,FMSY=8;
+let fsMode='open',fs;
+function fsNew(){fs={s:0,stock:FCAP,hist:[],you:0,all:0,broke:false}}
+function fsSeason(){if(fs.s>=FSEAS)return;const q=fsMode==='quota'?+$('#fsq').value:FMAX,mine=+$('#fsc').value;
+ if(fsMode==='quota'&&mine>q)fs.broke=true;
+ const want=[mine,q,q,q],got=[0,0,0,0];let left=fs.stock,more=true;
+ while(left>0&&more){more=false;for(let b=0;b<4&&left>0;b++)if(got[b]<want[b]){got[b]++;left--;more=true}}
+ const c=got.reduce((a,b)=>a+b,0),next=Math.min(FCAP,left+Math.floor(left/2));
+ fs.hist.push({c,y:got[0],left,next});fs.s++;fs.you+=got[0];fs.all+=c;fs.stock=next}
+function drawFs(){const q=+$('#fsq').value;$('#fsqo').textContent=q;$('#fsco').textContent=$('#fsc').value;$('#fsql').hidden=fsMode!=='quota';
+ press('#fsopen',fsMode==='open');press('#fsquota',fsMode==='quota');
+ const done=fs.s>=FSEAS;$('#fsgo').disabled=done;$('#fsend').disabled=done;
+ const g=Plot({xmax:10.6,ymax:30,xl:'Season',yl:'Fish',h:320});
+ for(let s=1;s<=10;s++)g.xt(s,s);[8,16,24].forEach(y=>g.yt(y,y));
+ g.seg(0,FMSY,10.6,FMSY,'ghost');
+ fs.hist.forEach((h,i)=>g.bar(i+1,.5,h.c,'dim'));
+ const pts=[[0,FCAP],...fs.hist.map((h,i)=>[i+1,h.next])];if(pts.length>1)g.pts(pts,'d');pts.forEach(p=>g.dot(p[0],p[1]));
+ g.text(10.5,FMSY-1.6,'sustainable catch: 8 a season','note','end');
+ g.text(.3,28.4,'— fish left after breeding','ld');g.text(6.4,28.4,'■ total catch','ls');
+ $('#fsfig').innerHTML=g.svg('Fish in the lake and total catch, season by season');
+ const last=fs.hist[fs.s-1];
+ $('#fsread').innerHTML=`<dt>Rule</dt><dd>${fsMode==='open'?'open access: the others take 3 each':'quota of '+q+' a boat'}</dd><dt>Season</dt><dd>${fs.s} of ${FSEAS}</dd><dt>Fish in the lake now</dt><dd>${fs.stock}</dd>`
+  +(last?`<dt>Last season</dt><dd>caught ${last.c}, left ${last.left}, bred to ${last.next}</dd>`:'')
+  +`<dt>Your catch so far</dt><dd>${fs.you}</dd><dt>All four boats so far</dt><dd>${fs.all}</dd><dt>Most the lake could give over ${fs.s||FSEAS} season${(fs.s||FSEAS)>1?'s':''}</dt><dd>${FMSY*(fs.s||FSEAS)}</dd>`;
+ let x;
+ if(!fs.s)x=fsMode==='open'?'With open access the other three skippers each take 3 fish every season, the most a boat can carry. Choose your own catch and press <b>Fish this season</b>.':`All four boats have agreed to take at most ${q} fish a season. The other three keep to the deal; you decide whether you do.`;
+ else if(fs.stock===0)x=`The lake is empty after season ${fs.hist.findIndex(h=>h.next===0)+1}: no fish are left to breed, so every later season catches nothing. The boats landed ${fs.all} fish in all; 8 a season, 2 per boat, would have kept the lake full and landed 80 over ten seasons. `
+  +(fsMode==='open'?`Even if you take nothing, the other three boats alone take 9 a season, more than the lake can replace, so your restraint cannot save it. Each skipper keeps every fish they catch but bears only a quarter of the damage to the stock. That is the <b>tragedy of the commons</b>: a renewable resource destroyed by individually sensible choices. Now try an agreed quota.`
+   :fs.broke?'You broke the quota. One boat taking more than its share can push the total above what the lake replaces, which is why a quota needs monitoring and penalties.'
+   :`A quota of ${q} a boat means ${4*q} fish a season, more than the 8 the lake can replace. A quota protects the stock only if it is set at or below the sustainable yield, which needs good scientific information.`);
+ else if(done)x=`Ten seasons are over. The boats landed ${fs.all} fish and the lake still holds ${fs.stock}. `
+  +(fs.all>=FMSY*FSEAS?'Taking 8 leaves 16, which breed back to 24, so the catch can go on for ever. That is sustainable development in miniature: today’s boats meet their needs without leaving less for the next generation (Brundtland). The price is restraint now, 2 fish a season instead of 3, and the trust or enforcement that makes everyone keep to the deal (the social pillar).'
+   :`The lake is safe, but the boats landed ${FMSY*FSEAS-fs.all} fewer fish than the lake could have given. Too much caution has a cost as well: the economic pillar (fishers’ incomes) matters alongside the environmental one.`);
+ else x=`Season ${fs.s}: the boats landed ${last.c} fish and left ${last.left}, which bred to ${last.next}. `+(last.c>FMSY?'That is more than the lake can replace, so the stock is shrinking.':last.next>=FCAP?'The lake is full again, so this catch can be repeated.':'The stock is growing back.');
+ $('#fsx').innerHTML=x}
+fsNew();
+$('#fsopen').addEventListener('click',()=>{fsMode='open';fsNew();drawFs()});$('#fsquota').addEventListener('click',()=>{fsMode='quota';fsNew();drawFs()});
+$('#fsq').addEventListener('input',()=>{fsNew();drawFs()});$('#fsc').addEventListener('input',drawFs);
+$('#fsgo').addEventListener('click',()=>{fsSeason();drawFs()});$('#fsend').addEventListener('click',()=>{while(fs.s<FSEAS)fsSeason();drawFs()});$('#fsreset').addEventListener('click',()=>{fsNew();drawFs()});
+
+/* 03 pillars sorter */
+const PP=shuffle([['Groundwater in a farming region is pumped out faster than rain refills it.','env','A renewable resource used faster than it is replaced. The damage then spreads: farm incomes fall (economic) and villages lose water (social).'],
+['A government borrows heavily to pay for today’s spending, leaving future taxpayers a large debt.','eco','Future generations inherit the bill without the benefit. Economic sustainability means not shifting today’s costs onto them.'],
+['Girls in rural areas leave school at 12 to work on the family farm.','soc','Lost schooling limits their life chances and their children’s. It becomes an economic threat later, through lower productivity.'],
+['Cod in the North Atlantic is caught faster than the stock can breed.','env','Over-fishing a common resource: the tragedy of the commons. The Newfoundland cod fishery collapsed and was closed in 1992.'],
+['A country spends all its oil revenue on imports and saves none, so incomes will fall when the oil runs out.','eco','Running down a non-renewable resource without investing the rents in other capital leaves later generations poorer.'],
+['A growing group is shut out of good jobs, healthcare and decent housing.','soc','Exclusion and inequality weaken social cohesion; Hoang draws on Amartya Sen’s conditions for social sustainability here (p. 530).'],
+['Rainforest is cleared for cattle faster than it can regrow.','env','Natural capital is run down, as in Brazil in Hoang’s case study (p. 532). Section 06 puts this on a diagram.'],
+['Firms waste energy and raw materials, so their costs are higher than they need to be.','eco','Inefficient use of scarce resources. Using resources efficiently is the core of economic sustainability.'],
+['Local communities have no say in decisions about the land they live on.','soc','A fair voice in decisions is part of social sustainability; without it, conflict and distrust follow.'],
+['Plastic waste piles up because cities have no collection or recycling system.','env','Waste beyond what ecosystems can absorb (Hoang Photo 33.3 shows waste management).'],
+['Banks lend recklessly and a financial crisis wipes out years of growth.','eco','Growth built on unsustainable debt does not last: output and jobs are lost for years.'],
+['Children work long hours in small mines instead of going to school.','soc','Child labour harms health and education and traps the next generation in poverty.']],7);
+const PPL={soc:'Social',eco:'Economic',env:'Environmental'};
+
+/* 04 road to the SDGs */
+const RD=[[1962,'<i>Silent Spring</i>','Silent Spring','Rachel Carson shows how pesticides harm wildlife and people; the modern environmental movement begins.'],
+[1972,'<i>The Limits to Growth</i>','Limits to Growth','A report for the Club of Rome warns that growing population and output will run into the planet’s limits.'],
+[1972,'Polluter-pays principle','Polluter pays','The OECD proposes that those who cause pollution should bear the cost of dealing with it.'],
+[1987,'Brundtland Report','Brundtland','<i>Our Common Future</i> gives the definition of sustainable development used ever since, built on needs and limitations.'],
+[1987,'Montreal Protocol','Montreal Protocol','Countries agree to phase out the chemicals that destroy the ozone layer: proof that a global agreement can work.'],
+[1992,'Earth Summit, Rio','Earth Summit','Agenda 21 and the UN climate convention: sustainable development becomes a world agenda.'],
+[1997,'Kyoto Protocol','Kyoto','The first binding targets for rich countries to cut greenhouse gas emissions.'],
+[2000,'Millennium Development Goals','MDGs','Eight goals to halve extreme poverty and improve health and schooling by 2015.'],
+[2012,'Rio+20','Rio+20','The UN conference that agreed to draw up a new set of Sustainable Development Goals.'],
+[2015,'SDGs and the Paris Agreement','SDGs + Paris','17 goals for every country to 2030, and a pact to hold warming well below 2 °C.']];
+const RDO=shuffle(RD.map((_,i)=>i),3);
+let rd={placed:[],wrong:0,last:null,msg:''};
+function drawRd(){const W=720,H=210,yr=y=>30+(y-1955)*(660/65),ax=110,LV=[42,72,152,182];let s=`<path class="axis" d="M30 ${ax} L690 ${ax}"/>`;
+ [1960,1980,2000,2020].forEach(y=>s+=`<path class="guide" d="M${yr(y)} ${ax-4} L${yr(y)} ${ax+4}"/><text class="tick" x="${yr(y)}" y="${ax+20}" text-anchor="middle">${y}</text>`);
+ rd.placed.slice().sort((a,b)=>a-b).forEach(i=>{const e=RD[i],x=yr(e[0]),ly=LV[i%4];
+  s+=`<path class="guide" d="M${x} ${ax} L${x} ${ly<ax?ly+4:ly-14}"/><circle class="dot" cx="${x}" cy="${ax}" r="5"/><text class="lm" style="font-size:12px" x="${x}" y="${ly}" text-anchor="middle">${e[0]} ${e[2]}</text>`});
+ $('#rdfig').innerHTML=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Timeline of events on the road to the SDGs">${s}</svg>`;
+ $('#rdbtns').innerHTML=RDO.map(i=>`<button class="btn" data-rd="${i}" ${rd.placed.includes(i)?'disabled':''}>${RD[i][1]}</button>`).join('');
+ $$('[data-rd]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rd,next=Math.min(...RD.map((e,k)=>rd.placed.includes(k)?1e9:e[0]));
+  if(RD[i][0]===next){rd.placed.push(i);rd.last=i;rd.msg=''}else{rd.wrong++;rd.msg=`Not yet: something on the list happened before ${RD[i][1]}.`}drawRd()}));
+ const L=rd.last!=null?RD[rd.last]:null;
+ $('#rdread').innerHTML=`<dt>Placed</dt><dd>${rd.placed.length} of ${RD.length}</dd><dt>Wrong clicks</dt><dd>${rd.wrong}</dd>`+(L?`<dt>${L[0]}: ${L[1]}</dt><dd style="font-family:var(--sans);font-weight:500;text-align:right">${L[3]}</dd>`:'');
+ $('#rdx').innerHTML=rd.msg?rd.msg:rd.placed.length===RD.length?'Fifty years from a warning about pesticides to 17 goals for every country. Notice the shift: first the environment on its own (<i>Silent Spring</i>, <i>Limits to Growth</i>); then Brundtland’s idea that the needs of the poor and the limits of the environment must be tackled together; then measurable goals with deadlines (the MDGs, then the SDGs). That is why the SDGs put poverty, health and schooling next to climate, oceans and land.'
+  :'Start with the earliest event. Two pairs of events share a year; either one of a pair counts.'}
+$('#rdreset').addEventListener('click',()=>{rd={placed:[],wrong:0,last:null,msg:''};drawRd()});
+
+/* 05 SDG interdependence */
+const SDG=['No poverty','Zero hunger','Good health and well-being','Quality education','Gender equality','Clean water and sanitation','Affordable and clean energy','Decent work and economic growth','Industry, innovation and infrastructure','Reduced inequalities','Sustainable cities and communities','Responsible consumption and production','Climate action','Life below water','Life on land','Peace, justice and strong institutions','Partnerships for the goals'];
+const POL=[['Free secondary school for girls',{4:[1,'More girls finish school.'],5:[1,'Closes the schooling gap between girls and boys.'],1:[1,'Educated women earn more, lifting households out of poverty over time.'],3:[1,'Educated mothers have healthier children; child mortality falls.'],8:[1,'A more skilled workforce raises productivity.'],10:[1,'Gives poor families a route into better-paid work.']},'Every link is positive and they reinforce each other. The costs are the opportunity cost of the budget and the wait: the gains take a generation to arrive.'],
+['New coal power stations to end blackouts',{7:[1,'More people get reliable electricity, though not clean energy.'],8:[1,'Firms can work without power cuts.'],9:[1,'Reliable power supports industry.'],13:[-1,'Coal is the most carbon-intensive fuel.'],3:[-1,'Air pollution causes lung and heart disease.'],11:[-1,'Smog in nearby cities.']},'A classic trade-off: economic gains now, environmental and health costs that last for decades. Renewable power can meet SDG7 without hurting SDG13, but may cost more up front.'],
+['Clearing rainforest for soya and cattle',{8:[1,'Export earnings and farm jobs.'],2:[1,'More food is produced.'],1:[1,'Higher rural incomes, at least for a while.'],15:[-1,'Habitats and species are lost.'],13:[-1,'Burning and clearing release stored carbon.'],6:[-1,'Forests recycle rainfall; clearing weakens the water cycle.'],10:[-1,'Indigenous communities lose land and livelihoods.']},'The gains are private and immediate; the losses are external and long-lived. This is the Brazil side of Hoang’s case study (p. 532); section 06 puts it on a diagram.'],
+['Fishing quotas at the sustainable yield',{14:[1,'Fish stocks recover.'],12:[1,'Production stays within what nature can replace.'],2:[1,'A lasting food supply instead of a collapse.'],1:[-1,'Fishing families earn less while stocks rebuild.'],8:[-1,'Fewer fishing jobs in the short run.']},'Short-run losses buy long-run gains, as in the lake game. Governments often pair quotas with income support so that poor fishing families do not carry the whole cost.'],
+['Microfinance for rural women',{1:[1,'Small loans let households start or grow a business.'],5:[1,'Women gain income and a say in household decisions.'],8:[1,'More small enterprises and self-employment.'],10:[1,'Financial services reach people that banks ignore.'],2:[1,'Loans for seed and tools raise farm output.']},'Every link is positive on paper. In practice high interest rates can leave some borrowers deeper in debt, so results depend on how a scheme is run. HL: this is SDG target 1.4.'],
+['Solar mini-grids for villages',{7:[1,'Clean, affordable power where the grid does not reach.'],13:[1,'Replaces diesel generators and kerosene.'],3:[1,'No more fumes from kerosene lamps indoors.'],4:[1,'Children can study after dark.'],8:[1,'Small businesses can use electric tools.']},'A policy with no clear trade-off between goals. The constraint is money: SDG17 (partnerships) is about raising finance for projects like this one.'],
+['A carbon tax on fuel',{13:[1,'Emissions fall as fuel use falls.'],3:[1,'Cleaner air.'],12:[1,'Firms and households use energy more efficiently.'],1:[-1,'Poor households spend a larger share of their income on fuel.'],10:[-1,'The tax is regressive unless the revenue is handed back.'],8:[-1,'Energy-intensive firms face higher costs.']},'The polluter pays, but the poor may pay most. Returning the revenue as cash transfers, or cutting other taxes, can turn the red goals green: policy design matters.']];
+let sgP=0,sgSel=null;
+function drawSg(){const P=POL[sgP],E=P[1];
+ $('#sgpol').innerHTML=POL.map((p,i)=>`<button class="btn" data-sg="${i}" aria-pressed="${i===sgP}">${p[0]}</button>`).join('');
+ $$('[data-sg]').forEach(b=>b.addEventListener('click',()=>{sgP=+b.dataset.sg;sgSel=null;drawSg()}));
+ $('#sggrid').innerHTML=SDG.map((n,i)=>{const e=E[i+1];return `<button data-g="${i+1}" class="${e?(e[0]>0?'up':'down'):''} ${sgSel===i+1?'sel':''}" aria-label="SDG ${i+1} ${n}${e?(e[0]>0?', helped':', at risk'):''}"><b>SDG ${i+1}</b>${n}</button>`}).join('');
+ $$('#sggrid button').forEach(b=>b.addEventListener('click',()=>{sgSel=+b.dataset.g;drawSg()}));
+ const up=Object.values(E).filter(e=>e[0]>0).length,dn=Object.values(E).filter(e=>e[0]<0).length,se=sgSel&&E[sgSel];
+ $('#sgread').innerHTML=`<dt>Goals helped</dt><dd>${up}</dd><dt>Goals put at risk</dt><dd>${dn}</dd><dt>${sgSel?'SDG '+sgSel+': '+SDG[sgSel-1]:'Selected goal'}</dt><dd style="font-family:var(--sans);font-weight:500;text-align:right">${sgSel?(se?(se[0]>0?'▲ ':'▼ ')+se[1]:'No direct link.'):'Click a goal'}</dd>`;
+ $('#sgx').innerHTML=P[2]}
+
+/* 06 Amazon externality */
+let amP='none';
+function drawAm(){const E=+$('#ame').value,t=amP==='none'?0:+$('#amt').value;$('#ameo').textContent='$'+E;$('#amto').textContent='$'+t;$('#amtl').hidden=amP==='none';
+ $('#amtn').textContent=amP==='pes'?'Payment for each hectare kept as forest ($ a year)':'Charge for each hectare cleared ($ a year)';
+ $$('[data-am]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.am===amP));
+ const MPB=q=>520-4*q,MPC=q=>100+2*q,MSC=q=>100+2*q+E,PC=q=>100+2*q+t;
+ const qp=(420-t)/6,qo=(420-E)/6,po=MSC(qo),pp=MPB(qp);
+ const g=Plot({xmax:100,ymax:600,xl:'Hectares cleared a year (thousands)',yl:'$ per hectare a year',L:58});[200,400].forEach(y=>g.yt(y,'$'+y));g.xt(100,100);
+ const wl=0.5*Math.abs(qp-qo)*Math.abs(MSC(qp)-MPB(qp));
+ if(Math.abs(qp-qo)>0.3){g.poly([[qo,po],[qp,MPB(qp)],[qp,MSC(qp)]],'dwl');if(Math.abs(qp-qo)>=6)g.text((qo+2*qp)/3,(po+MPB(qp)+MSC(qp))/3-12,'DWL','note','middle')}
+ g.fn(MPB,'d','MPB = MSB',8);g.fn(MPC,'s',E>0?'MPC':'MPC = MSC',86);
+ if(E>0)g.fn(MSC,'s2','MSC',26);
+ if(t>0)g.fn(PC,'sm',amP==='pes'?'MPC + payment lost':'MPC + charge',48);
+ if(Math.abs(qp-qo)<0.3){g.guide(qp,pp,E>0?'Qm = Qopt':'Qm','');g.dot(qp,pp)}
+ else{g.guide(qp,pp,Math.abs(qp-qo)>=7?'Qm':'','');g.dot(qp,pp);g.guide(qo,po,'Qopt','');g.dot(qo,po,'dot2')}
+ $('#amfig').innerHTML=g.svg('Negative externality of clearing rainforest');
+ const over=qp>qo+0.3,under=qp<qo-0.3;
+ $('#amread').innerHTML=`<dt>Hectares cleared a year</dt><dd>${f0(qp*1000)}</dd><dt>Social optimum (MSB = MSC)</dt><dd>${f0(qo*1000)}</dd><dt>Clearing is…</dt><dd>${over?'too high':under?'too low':'at the optimum'}</dd><dt>External cost left out of ranchers’ decisions</dt><dd>$${f0(Math.max(0,E-(amP==='fine'?t:amP==='pes'?t:0))*qp)} thousand</dd><dt><b>Welfare (deadweight) loss</b></dt><dd><b>$${f0(wl)} thousand</b></dd>`
+  +(amP==='fine'?`<dt>Charge revenue</dt><dd>$${f0(t*qp)} thousand</dd>`:amP==='pes'?`<dt>Who pays</dt><dd>taxpayers or donors, $${t} for every hectare kept</dd>`:'');
+ let x;
+ if(E===0)x=t>0?`With no external cost there is nothing to correct, so the $${t} ${amP==='pes'?'payment':'charge'} only cuts clearing below the efficient level. The welfare loss of $${f0(wl)} thousand is caused by the policy: government failure. Raise the external cost.`:'With no external cost, what is best for the rancher is best for society and the market clears the efficient amount. Raise the external cost.';
+ else if(amP==='none')x=`Ranchers clear until MPB = MPC, at 70,000 hectares a year. Each hectare also costs society $${E} a year in lost carbon storage, rainfall and species, so the social optimum, where MSB = MSC, is ${f0(qo*1000)} hectares. Every hectare beyond that costs society more than it earns: the gold triangle is the welfare loss, $${f0(wl)} thousand a year. It also fails the Brundtland test, because future generations inherit less natural capital. Now try a policy.`;
+ else{const fit=Math.abs(t-E)<1e-9?'equal to':t<E?'below':'above';
+  x=(amP==='fine'?`A charge of $${t} a hectare is ${fit} the external cost. Ranchers now pay for the damage: the polluter-pays principle (OECD, 1970s; Hoang p. 529). `:`Paying owners $${t} a year for each hectare left standing means that clearing a hectare now costs them the payment they give up, so on the diagram it works like a charge. The difference is who pays: taxpayers or foreign donors rather than the polluter. Brazil’s Amazon Fund, financed mainly by Norway and Germany, pays for forest protection in this spirit. It is easier to police, because owners want the money, but it needs clear land titles. Here the payment is ${fit} the external cost. `)
+   +(fit==='equal to'?'Clearing falls to the social optimum and the welfare loss disappears. ':fit==='below'?`Clearing falls but stays above the optimum, so a smaller welfare loss remains. `:`Now too little land is cleared: the farm income given up is worth more than the forest saved. Over-correction is a form of government failure. `)
+   +(amP==='fine'?'The hard part is enforcement: the Amazon is vast, much clearing is illegal, and a charge works only if it is collected.':'')}
+ $('#amx').innerHTML=x}
+$('#ame').addEventListener('input',drawAm);$('#amt').addEventListener('input',drawAm);
+$$('[data-am]').forEach(b=>b.addEventListener('click',()=>{amP=b.dataset.am;drawAm()}));
+
+/* 07 SDG1 targets sorter (HL) */
+const S1=shuffle([['A monthly cash grant for every household living below the international poverty line.','12','Aimed directly at ending extreme poverty (target 1.1).'],
+['A government plan to halve, by 2030, the share of people below the country’s own poverty line.','12','Target 1.2 uses national definitions of poverty, not the international line.'],
+['A state pension for everyone over 65.','13','A social protection floor: income support for groups who cannot work.'],
+['Unemployment benefit for workers who lose their jobs.','13','Social protection against losing income.'],
+['A monthly payment to mothers whose children attend school.','13','A conditional cash transfer: social protection that also supports education (compare Hoang ATL 33.6, a stipend for mothers).'],
+['Land titles registered in women’s names as well as men’s.','14','Equal rights to own and control land are part of target 1.4.'],
+['Small loans for street traders who have no bank account.','14','Microfinance: access to financial services for the poor (target 1.4).'],
+['Bank accounts on mobile phones for rural households.','14','Access to financial services and new technology (target 1.4).'],
+['Crop insurance for smallholder farmers, like Ping An’s schemes in China (Hoang p. 540).','15','Insurance protects poor households from shocks that would push them back into poverty.'],
+['Early-warning text messages and cyclone shelters in coastal villages.','15','Builds the resilience of the poor to climate-related disasters.']],5);
+const S1L={'12':'1.1–1.2 Reduce poverty','13':'1.3 Social protection','14':'1.4 Access to resources','15':'1.5 Resilience to shocks'};
+
+/* 08 primary-sector dependence (HL) */
+const CU=[[2004,2866],[2005,3679],[2006,6722],[2007,7118],[2008,6956],[2009,5150],[2010,7535],[2011,8828],[2012,7962],[2013,7332],[2014,6863],[2015,5510],[2016,4868],[2017,6170],[2018,6530],[2019,6010],[2020,6180]];
+const CUAVG=mean(CU.map(c=>c[1]));
+function prSeries(sh,fund){const p0=CU[0][1];return CU.map(([y,p],i)=>{const oth=(1-sh)*100*Math.pow(1.03,i),ex=sh*100*p/p0+oth;return{y,ex,sp:0.2*(fund?sh*100*CUAVG/p0+oth:ex)}})}
+const worst=(s,k)=>{let w={c:0,y:null};for(let i=1;i<s.length;i++){const c=s[i][k]/s[i-1][k]-1;if(c<w.c)w={c,y:s[i].y}}return w};
+const sdc=(s,k)=>{const c=s.slice(1).map((v,i)=>v[k]/s[i][k]-1),m=mean(c);return Math.sqrt(mean(c.map(v=>(v-m)**2)))};
+function drawPr(){const sh=+$('#prs').value/100,fund=pressed('#prfund');$('#prso').textContent=f0(sh*100)+'%';
+ const S=prSeries(sh,fund),D=prSeries(.2,false);
+ const g=Plot({xmax:16.8,ymax:320,xl:'Year',yl:'Export earnings (2004 = 100)',L:58});[2005,2010,2015,2020].forEach(y=>g.xt(y-2004,y));[100,200,300].forEach(y=>g.yt(y,y));
+ g.pts(D.map((d,i)=>[i,d.ex]),'ghost');g.text(16.6,D[16].ex-14,'20% copper','lg','end');
+ g.pts(S.map((d,i)=>[i,d.ex]),'d');S.forEach((d,i)=>g.dot(i,d.ex));
+ if(fund)g.pts(S.map((d,i)=>[i,d.sp*5]),'s2');
+ g.text(.3,306,`— this economy, ${f0(sh*100)}% copper`,'ld');if(fund)g.text(.3,286,'- - spending × 5, with the fund','ls');
+ $('#prfig').innerHTML=g.svg('Export earnings of a copper-dependent economy, 2004 to 2020');
+ const we=worst(S,'ex'),ws=worst(S,'sp'),wd=worst(D,'ex');
+ $('#prread').innerHTML=`<dt>Export earnings, 2004 → 2011</dt><dd>100 → ${f0(S[7].ex)}</dd><dt>Worst one-year fall in export earnings</dt><dd>${f0(-we.c*100)}% (${we.y})</dd><dt>Worst one-year fall in school and clinic spending</dt><dd>${ws.y?f0(-ws.c*100)+'% ('+ws.y+')':'none'}</dd><dt>Typical yearly swing in earnings</dt><dd>±${f0(sdc(S,'ex')*100)}%</dd><dt>Same, with only 20% copper</dt><dd>±${f0(sdc(D,'ex')*100)}% (worst fall ${f0(-wd.c*100)}%)</dd>`;
+ $('#prx').innerHTML=(sh>=.5?`With ${f0(sh*100)}% of exports in copper, the country’s earnings follow the copper price: they rise steeply in the 2000s boom, then fall by ${f0(-we.c*100)}% in ${we.y}. `:`With only ${f0(sh*100)}% of exports in copper, earnings are much steadier. `)
+  +(fund?'With the fund, the government spends as if copper always sold at its long-run average price, saving in booms and drawing down in slumps, so spending on schools and clinics grows steadily. Chile, the world’s largest copper producer, runs a fund like this. It needs discipline and good governance: windfalls are tempting to spend.'
+   :`Because the government spends 20% of earnings on schools and clinics, that spending swings too: in the worst year it is cut by ${f0(-ws.c*100)}%. Stop-start spending on education and health is one way primary-sector dependence keeps poverty high. Add the other links from Hoang p. 538: primary products have low value added, mining employs few people for the value it produces, poor farmers over-use land, and copper is non-renewable, so the income ends unless the rents are invested. Try the stabilisation fund, then cut the copper share: <b>diversification</b> is the long-run answer.`)}
+$('#prs').addEventListener('input',drawPr);$('#prfund').addEventListener('click',()=>{press('#prfund',!pressed('#prfund'));drawPr()});
+
+/* 09 gender gap (HL) */
+const MEN=80,PRODM=10000,YM=10,base=MEN*PRODM+40*PRODM*Math.pow(1.1,6-YM),equal=2*MEN*PRODM;
+function drawGn(){const p=+$('#gnp').value,y=+$('#gny').value;$('#gnpo').textContent=p;$('#gnyo').textContent=y;
+ const pw=PRODM*Math.pow(1.1,y-YM),wo=p*pw,men=MEN*PRODM,gdp=men+wo;
+ const g=Plot({xmax:3,ymax:1000,xl:'',yl:'Output ($ thousand a year)',h:300,L:58});[400,800].forEach(v=>g.yt(v,v));
+ g.bar(1,.7,men/1000,'',f0(men/1000));g.bar(2,.7,wo/1000,'dim',f0(wo/1000));g.xt(1,'Men');g.xt(2,'Women');
+ g.seg(1.5,men/1000,2.5,men/1000,'ghost');g.text(2.5,men/1000+22,'equal','note','end');
+ $('#gnfig').innerHTML=g.svg('Output of men and women in the model economy');
+ $('#gnread').innerHTML=`<dt>Output per working woman</dt><dd>$${f0(pw)}</dd><dt>Women’s share of output</dt><dd>${f0(wo/gdp*100)}%</dd><dt>GDP</dt><dd>$${f0(gdp)}</dd><dt>GDP per person (200 people)</dt><dd>$${f0(gdp/200)}</dd><dt>Change from the start (40 women, 6 years)</dt><dd>${gdp>=base?'+':'−'}${f0(Math.abs(gdp/base-1)*100)}%</dd><dt>Still lost to the gender gap</dt><dd>$${f0(Math.max(0,equal-gdp))}</dd>`;
+ let x=`Each working woman produces $${f0(pw)} a year${y<YM?`, less than a man, only because girls get ${YM-y} fewer year${YM-y>1?'s':''} of school`:y>YM?', more than a man, because girls now get more schooling':''}. `;
+ x+=gdp>=equal-1?'With equal participation and schooling, output reaches its full potential: the whole gap has been closed. ':`The gender gap is costing this economy $${f0(equal-gdp)} a year, ${f0((equal-gdp)/gdp*100)}% of today’s GDP. `;
+ x+='GDP is only part of the story. Educated women tend to have fewer, healthier children and spend more on their children’s schooling, so the gains pass to the next generation: that is the link between the gender gap, education and long-run poverty (Hoang pp. 538–539). Notice that GDP can grow without closing the gap: growth does not guarantee development (Hoang top tip, p. 540).';
+ $('#gnx').innerHTML=x}
+$('#gnp').addEventListener('input',drawGn);$('#gny').addEventListener('input',drawGn);
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+drawFs();sorter('pp',PP,PPL,'data-pp');drawRd();drawSg();drawAm();sorter('s1',S1,S1L,'data-s1');drawPr();drawGn();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 33 · Sustainable development", "intro": "World income grew enormously in the twentieth century, but much of that growth used up forests, fish, soil and a stable climate that future generations will need. Sustainable development asks whether growth can continue without leaving them with less. This chapter explains the Brundtland definition, the three pillars of sustainability and the Sustainable Development Goals; at HL it links poverty to sustainability through SDG1, dependence on the primary sector, education and the gender gap.", "groups": [{"name": "The meaning of sustainable development", "terms": [{"term": "Sustainable development", "level": "SL/HL", "definition": "Development that meets the needs of the present without compromising the ability of future generations to meet their own needs (Brundtland Report, 1987).", "explanation": "The definition is about fairness between generations. It does not mean zero growth: it means growth that does not run down the natural, human and physical capital later generations will depend on. Development that raises incomes today by exhausting resources, polluting heavily or widening inequality fails the test.", "example": "China lifted around 600 million people out of extreme poverty from the 1980s, but with severe air pollution and rising inequality, so its growth is only partly sustainable (Hoang p. 528).", "exam_tip": "Learn the definition word for word: it is a common 2-mark Paper 2 question.", "related": ["Brundtland Report", "Three pillars of sustainability", "Renewable resources"]}, {"term": "Brundtland Report", "level": "SL/HL", "definition": "The 1987 report of the UN World Commission on Environment and Development, Our Common Future, which defined sustainable development around the ideas of needs and limitations.", "explanation": "Needs: the essential needs of the world's poor should come first. Limitations: technology and social organisation limit the environment's ability to meet present and future needs. The report brought together two debates that had been separate, development and the environment.", "example": "It followed earlier warnings such as Rachel Carson's Silent Spring (1962) and the Club of Rome's The Limits to Growth (1972), and led to the 1992 Earth Summit in Rio (Hoang Table 33.1, p. 529).", "exam_tip": "Mention both ideas, needs and limitations, when you explain the definition.", "related": ["Sustainable development", "Sustainable Development Goals"]}, {"term": "Renewable resources", "level": "SL/HL", "definition": "Natural resources that regenerate over time, such as forests, fish stocks, crops and solar energy, as long as they are used no faster than they are replaced.", "explanation": "Renewable does not mean unlimited. If the rate of use exceeds the rate of regeneration, the stock shrinks and can collapse. Sustainable use means harvesting no more than the natural growth of the stock.", "example": "The Newfoundland cod fishery collapsed after decades of over-fishing and was closed in 1992; tropical rainforest is cleared faster than it regrows.", "exam_tip": "Say 'used faster than it regenerates' to explain why a renewable resource is being used unsustainably.", "related": ["Non-renewable resources", "Tragedy of the commons", "Environmental sustainability"]}, {"term": "Non-renewable resources", "level": "SL/HL", "definition": "Natural resources that are finite and cannot be replaced once used, such as oil, gas, coal and minerals.", "explanation": "Every unit used today is unavailable to future generations. Using them can still be consistent with sustainable development if the income they earn is invested in other capital, such as education, infrastructure or new industries, that will keep producing income after the resource runs out.", "example": "Norway saves its oil revenue in a sovereign wealth fund; a copper-dependent country that spends its mining income on consumption leaves future generations poorer.", "exam_tip": "Link non-renewable resources to the need to invest resource income in other forms of capital.", "related": ["Renewable resources", "Economic sustainability", "Primary sector"]}, {"term": "Polluter-pays principle", "level": "SL/HL", "definition": "The principle, proposed by the OECD in the 1970s, that those who cause pollution should bear the costs of managing it.", "explanation": "Making polluters pay internalises a negative externality: the cost of the damage enters the polluter's own decisions, so output falls towards the social optimum. Taxes, charges, fines and tradable permits all apply the principle. Enforcement is the main difficulty.", "example": "A charge on each hectare of rainforest cleared, or a carbon tax on fuel.", "exam_tip": "Connect it to the negative externality diagram from Chapter 11.", "related": ["Tragedy of the commons", "Environmental sustainability"]}]}, {"name": "The three pillars", "terms": [{"term": "Three pillars of sustainability", "level": "SL/HL", "definition": "The social, economic and environmental dimensions that must all be maintained for development to be sustainable.", "explanation": "The pillars depend on each other. Environmental damage eventually lowers incomes and health; poverty and exclusion lead people to over-use resources; a failing economy cannot pay for schools or clean-up. Policies often help one pillar in the short run at the cost of another.", "example": "A fishing quota protects the environmental pillar but cuts fishers' incomes (economic) while stocks rebuild (Hoang Fig 33.2, p. 530).", "exam_tip": "Use the three pillars as a structure for evaluation in any sustainability essay.", "related": ["Social sustainability", "Economic sustainability", "Environmental sustainability"]}, {"term": "Social sustainability", "level": "SL/HL", "definition": "The ability of social structures and processes to support the well-being of current communities while allowing future communities to live well too.", "explanation": "It covers health, education, fairness, safety and people's voice in the decisions that affect them. Large inequality, exclusion and conflict make development fragile, however fast GDP grows. Hoang draws on Amartya Sen's conditions for social sustainability (p. 530).", "example": "Girls taken out of school to work, or communities given no say over the land they live on.", "exam_tip": "Relative poverty and exclusion threaten social sustainability in rich countries too.", "related": ["Three pillars of sustainability", "Gender gap"]}, {"term": "Economic sustainability", "level": "SL/HL", "definition": "Using scarce resources efficiently to support long-run economic growth without disadvantaging future generations.", "explanation": "It rules out growth that depends on running down capital, piling up unpayable debt or depleting non-renewable resources without replacing them. Efficient use of resources, investment and diversification support it.", "example": "A country that spends all its oil revenue and saves none; banks lending recklessly before a financial crisis.", "exam_tip": "Do not confuse economic sustainability with economic growth: growth can be unsustainable.", "related": ["Three pillars of sustainability", "Non-renewable resources"]}, {"term": "Environmental sustainability", "level": "SL/HL", "definition": "Using natural resources responsibly so that ecosystems and resource stocks remain available for future use.", "explanation": "Renewable resources must be used no faster than they regenerate, and waste must stay within what ecosystems can absorb. Because many environmental resources are common-access and unpriced, markets tend to over-use them.", "example": "Brazil's forest area has shrunk as land is cleared for cattle and soya, while Bhutan's has grown (Hoang case study, p. 532).", "exam_tip": "Explain the market failure behind the environmental problem: externality or common-access resource.", "related": ["Tragedy of the commons", "Renewable resources", "Polluter-pays principle"]}, {"term": "Tragedy of the commons", "level": "SL/HL", "definition": "The tendency for common-access resources to be over-used and depleted when individuals act in their own self-interest without regulation.", "explanation": "Each user gains the full benefit of what they take but bears only a small share of the cost of a smaller stock, so everyone takes too much. One user's restraint does not help if others keep taking. Solutions include quotas, property rights, taxes and community agreements, all of which need enforcement.", "example": "Over-fishing of open-access fisheries; over-pumping of groundwater; clearing of rainforest.", "exam_tip": "Link back to common-access resources in Chapter 11.", "related": ["Environmental sustainability", "Renewable resources", "Polluter-pays principle"]}]}, {"name": "The global goals", "terms": [{"term": "Millennium Development Goals", "level": "SL/HL", "definition": "Eight UN goals agreed in 2000 to reduce poverty, hunger, disease, illiteracy, environmental damage and discrimination against women by 2015.", "explanation": "The MDGs focused mainly on developing countries, with rich countries as donors. They helped cut extreme poverty sharply: over a billion people left extreme poverty between 1990 and 2015 (Hoang p. 534). Progress was uneven, especially in sub-Saharan Africa, and environmental concerns had only one goal.", "example": "MDG1 aimed to halve the share of people in extreme poverty between 1990 and 2015, and the target was met early.", "exam_tip": "Compare the MDGs and SDGs on number of goals, who they apply to and their focus.", "related": ["Sustainable Development Goals"]}, {"term": "Sustainable Development Goals", "level": "SL/HL", "definition": "Seventeen interlinked goals with 169 targets, adopted by all UN member states in 2015, to end poverty, protect the planet and promote prosperity by 2030.", "explanation": "Unlike the MDGs, the SDGs apply to every country and give equal weight to environmental goals such as climate, oceans and land. The goals are interdependent: progress on one usually helps others, but some policies trade one goal off against another.", "example": "Educating girls helps SDG4, SDG5, SDG1 and SDG3 at once; new coal power helps SDG7 and SDG8 but harms SDG13 (Hoang Fig 33.6, p. 535).", "exam_tip": "Show that you know the goals are interdependent (Hoang's common mistake, p. 535).", "related": ["Millennium Development Goals", "International poverty line"]}, {"term": "International poverty line", "level": "SL/HL", "definition": "The World Bank's threshold of income per person per day below which a person is counted as living in extreme poverty: US$1.90 at 2011 PPP in the textbook.", "explanation": "The line is set at PPP so that it reflects what the money buys in each country. The World Bank revises it as price data improve: to $2.15 (2017 PPP) in 2022 and $3.00 (2021 PPP) in 2025. Higher lines are used to measure less extreme poverty.", "example": "Hoang Table 33.2 (p. 536) lists the countries with the highest share below $1.90, from Zambia (57.5%) to Madagascar (77.6%).", "exam_tip": "Say which line your data uses: figures change when the line changes.", "related": ["Sustainable Development Goals", "Microfinance"]}]}, {"name": "Sustainability and poverty (HL)", "terms": [{"term": "Primary sector", "level": "HL", "definition": "The part of the economy concerned with extracting and harvesting natural resources: agriculture, forestry, fishing and mining.", "explanation": "Over-reliance on primary products links to poverty in several ways. Prices are volatile, so export earnings and tax revenue swing; value added is low; mining employs few people for the value it produces; and poor farmers and fishers may over-use the resources they depend on. Non-renewable resources also run out.", "example": "Copper makes up around 70% of Zambia's export earnings, and Zambia has one of the highest poverty rates in Table 33.2 (Hoang pp. 536, 538).", "exam_tip": "Explain at least two separate links between primary dependence and poverty.", "related": ["Non-renewable resources", "Economic sustainability"]}, {"term": "Gender gap", "level": "HL", "definition": "Differences between women and men in opportunities, attitudes, participation and outcomes in social, political, cultural and economic life.", "explanation": "When women have less access to education, paid work, land and credit, the economy loses output and households stay poorer. Educated women tend to have fewer, healthier children and spend more on their children's schooling, so closing the gap cuts poverty in the next generation too.", "example": "Hoang cites an estimate that equal opportunities for women could add about $12 trillion to world GDP (p. 539); Rwanda (EPQ 33.1, p. 540).", "exam_tip": "Growth does not automatically close the gender gap (Hoang top tip, p. 540).", "related": ["Social sustainability", "Microfinance"]}, {"term": "Social protection", "level": "HL", "definition": "Policies and programmes such as pensions, unemployment benefits and cash transfers that reduce poverty and people's vulnerability to losing income (SDG target 1.3).", "explanation": "Social protection puts a floor under incomes so that illness, old age or job loss does not push households into extreme poverty. It costs government money and can affect incentives, so design matters, for example making transfers conditional on school attendance.", "example": "State pensions, child benefits, and stipends paid to mothers whose children attend school (compare Hoang ATL 33.6).", "exam_tip": "Pair social protection with resilience to shocks (target 1.5) in a poverty answer.", "related": ["Microfinance", "International poverty line"]}, {"term": "Microfinance", "level": "HL", "definition": "The provision of small loans and other financial services to people on low incomes who cannot use conventional banks (SDG target 1.4).", "explanation": "Small loans let poor households, often women, start or expand a business, buy seed or tools, and smooth their income. Results vary: high interest rates and over-borrowing can leave some borrowers deeper in debt.", "example": "Small loans to rural women traders; mobile-phone bank accounts for rural households.", "exam_tip": "Evaluate: microfinance helps, but it is not a cure for poverty on its own.", "related": ["Gender gap", "Social protection"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('sustainabledevelopmentlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch33.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
