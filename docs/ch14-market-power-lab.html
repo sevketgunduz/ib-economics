@@ -1,0 +1,777 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Power Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Market Power Lab <span>IB Economics 2.11 · Hoang Ch 14 · HL only</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <span class="badge b-hl">HL</span>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 2 · Microeconomics · Chapter 14 · Higher Level</p><h1>When a few firms dominate a market, who wins and who pays?</h1>
+  <p class="lead">Find the profit-maximizing output, move a competitive market from short run to long run, and measure what a monopoly costs society. Then play a pricing game, run a cartel, measure concentration and decide how governments should respond.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 178–216. HL material is marked <span class="badge b-hl">HL</span>. This whole chapter is HL.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="structures"><div class="shead"><span class="num">02</span><h2>Four market structures</h2><p><b>Market power</b> is a firm’s ability to influence price, usually by holding it above the level of a competitive market. Pick a structure and see where it sits, from no market power to the most (Hoang pp. 179–187, Table 14.3).</p></div>
+  <div class="lab"><div class="row" id="msrow" style="margin-bottom:12px"></div><div id="msfig"></div>
+   <dl class="read" id="msread" style="margin-top:14px"></dl><p class="explain" id="msx"></p>
+   <p class="muted" style="font-size:13px;margin-top:10px"><b>BLADE</b>, the barriers to entry (pp. 182–183): <b>B</b>randing · <b>L</b>egal barriers (patents, licences) · <b>A</b>nti-competitive practices (e.g. limit pricing) · <b>D</b>omination of resources · <b>E</b>conomies of scale.</p></div>
+</section>
+
+<section class="step" id="structsort"><div class="shead"><span class="num">03</span><h2>Which market structure? Sort the cards</h2><p>Look for the number of dominant firms, the type of product and the height of barriers to entry.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="mkn"></span><span class="score" id="mksc"></span></div><p id="mkq"></p>
+   <div class="row"><button class="btn" data-mk="pc">Perfect competition</button><button class="btn" data-mk="mc">Monopolistic competition</button><button class="btn" data-mk="ol">Oligopoly</button><button class="btn" data-mk="mo">Monopoly</button></div><p class="fb" id="mkfb"></p><div class="row"><button class="btn pri" id="mknext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="costs"><div class="shead"><span class="num">04</span><h2>Costs, revenues and the MC = MR rule</h2><p>A firm with market power faces a downward-sloping demand curve: to sell more it must cut its price. A price taker sells every unit at the market price. Switch between them, change the fixed cost, and click a row to follow the working. <b>Profit = TR − TC</b>; it is greatest where <b>MC = MR</b> (pp. 187–192).</p></div>
+  <div class="lab"><div class="row" style="margin-bottom:12px"><button class="btn" data-ct="maker">Price maker (monopolist)</button><button class="btn" data-ct="taker">Price taker (lemonade, $5 a cup)</button></div>
+   <label class="ctl" for="ctf" style="max-width:520px"><span>Total fixed cost ($)</span><input type="range" id="ctf" min="0" max="20" step="1" value="6"><output id="ctfo"></output></label>
+   <div class="tblwrap"><table id="cttab"></table></div>
+   <div class="lab2" style="display:grid;margin-top:16px"><div id="ctfig"></div><div><dl class="read" id="ctread"></dl><p class="explain" id="ctx"></p></div></div>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">MC and MR are the change from the previous unit. Monopolist data from the course plan; the lemonade price is Hoang Table 14.2 (p. 192), with invented costs.</p></div>
+</section>
+
+<section class="step" id="perfect"><div class="shead"><span class="num">05</span><h2>Perfect competition: short run to long run</h2><p>The industry sets the price; each of the many firms takes it, so for the firm <b>P = D = AR = MR</b>. Shift market demand to create abnormal profit or a loss. Then let firms enter or leave and watch the long run arrive (Figs 14.11–14.17).</p></div>
+  <div class="lab"><div class="two"><div><p class="muted" style="font-weight:600;font-size:13.5px;margin-bottom:6px">The industry (market)</p><div id="pcind"></div></div><div><p class="muted" style="font-weight:600;font-size:13.5px;margin-bottom:6px">One firm</p><div id="pcfirm"></div></div></div>
+   <div class="lab2" style="display:grid;margin-top:16px"><div>
+    <label class="ctl" for="pcd"><span>Market demand (units wanted at a price of zero)</span><input type="range" id="pcd" min="3400" max="11600" step="100" value="9500"><output id="pcdo"></output></label>
+    <div class="row" style="margin-bottom:10px"><button class="btn pri" id="pclr">Long run: let firms enter or leave</button><button class="btn" id="pcsr">Back to 100 firms</button><button class="btn" id="pcss" aria-pressed="false">Show social surplus</button></div>
+    <p class="explain" id="pcx"></p></div><div><dl class="read" id="pcread"></dl></div></div>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: every firm has TC = 160 + 2q + 0.1q², so AC is lowest at q = 40, where AC = MC = $10.</p></div>
+</section>
+
+<section class="step" id="build"><div class="shead"><span class="num">06</span><h2>Build the monopoly diagram</h2><p>The most used diagram in this chapter, one label at a time (Figs 14.18–14.19). Then draw it yourself from memory.</p></div>
+  <div class="lab lab2"><div id="mbfig"></div><div><h3 id="mbt"></h3><p id="mbx" style="margin-top:8px"></p>
+   <div class="stepper"><button class="btn" id="mbprev">Back</button><button class="btn pri" id="mbnext">Next</button><span class="dots" id="mbdots"></span></div>
+   <p class="muted" style="font-size:13px;margin-top:12px">Checklist: both axes · AR = D · MR below it · MC · AC cut by MC at its lowest point · MC = MR · Qm · Pm read from AR · AC at Qm · shaded profit.</p></div></div>
+</section>
+
+<section class="step" id="monopoly"><div class="shead"><span class="num">07</span><h2>Monopoly: abnormal profit, normal profit or loss?</h2><p>A monopoly is not guaranteed a profit. Change its fixed cost and compare <b>AR</b> with <b>AC</b> at the MC = MR output (Figs 14.19–14.21).</p></div>
+  <div class="lab lab2"><div id="mofig"></div><div>
+   <label class="ctl" for="mof"><span>Total fixed cost ($)</span><input type="range" id="mof" min="500" max="2600" step="20" value="900"><output id="mofo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-mof="900">Abnormal profit</button><button class="btn" data-mof="1620">Normal profit</button><button class="btn" data-mof="2300">Loss</button></div>
+   <dl class="read" id="moread"></dl><p class="explain" id="mox"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: P = 100 − Q and TC = fixed cost + 10Q + 0.25Q². A change in fixed cost moves AC but not MC.</p></div></div>
+</section>
+
+<section class="step" id="welfare"><div class="shead"><span class="num">08</span><h2>Monopoly against perfect competition: the welfare loss</h2><p>Same demand, same constant costs. A competitive industry produces where <b>P = MC</b>; a monopolist where <b>MR = MC</b>. Switch between them and see where the surplus goes (Fig 14.23).</p></div>
+  <div class="lab lab2"><div id="wffig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-wf="pc">Perfect competition</button><button class="btn" data-wf="mo">Monopoly</button></div>
+   <label class="ctl" for="wfc"><span>Marginal cost = average cost ($)</span><input type="range" id="wfc" min="0" max="60" step="5" value="20"><output id="wfco"></output></label>
+   <dl class="read" id="wfread"></dl><p class="explain" id="wfx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative linear model: P = 100 − Q, so MR = 100 − 2Q.</p></div></div>
+</section>
+
+<section class="step" id="natural"><div class="shead"><span class="num">09</span><h2>Natural monopoly: should there be only one firm?</h2><p>Rail, water and metro networks have huge fixed and sunk costs, so <b>LRAC is still falling where it meets market demand</b>. Compare one firm with two, then act as the regulator (Fig 14.24; Paris Métro, p. 200).</p></div>
+  <div class="lab lab2"><div id="nmfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-nm="mo">One firm, unregulated</button><button class="btn" data-nm="two">A rival enters</button><button class="btn" data-nm="ac">Regulator: P = AC</button><button class="btn" data-nm="mc">Regulator: P = MC</button></div>
+   <dl class="read" id="nmread"></dl><p class="explain" id="nmx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: market demand P = 100 − Q, fixed cost $1,400 per network, constant MC $10. With a rival, each firm gets half the market at every price.</p></div></div>
+</section>
+
+<section class="step" id="cartel"><div class="shead"><span class="num">10</span><h2>Collusive oligopoly and the temptation to cheat</h2><p>Firms that collude act like <b>one monopolist</b>: they set industry output where MC = MR and share it, each making Q/n. Now let one member secretly sell more than its quota (Fig 14.26, pp. 200–203).</p></div>
+  <div class="lab lab2"><div id="clfig"></div><div>
+   <label class="ctl" for="cln"><span>Number of equal firms in the cartel</span><input type="range" id="cln" min="2" max="8" step="1" value="4"><output id="clno"></output></label>
+   <label class="ctl" for="clx"><span>Extra units a cheating firm sells above its quota</span><input type="range" id="clx" min="0" max="30" step="1" value="0"><output id="clxo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="clall" aria-pressed="false">Everyone cheats by the same amount</button></div>
+   <dl class="read" id="clread"></dl><p class="explain" id="clex"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: industry demand P = 100 − Q and constant MC = AC = $20.</p></div></div>
+</section>
+
+<section class="step" id="game"><div class="shead"><span class="num">11</span><h2>Game theory: play the pricing game</h2><p>You run <b>Green</b>. Your rival runs <b>Blue</b>. Each secretly chooses a high or a low price, and profits come from Hoang’s payoff matrix (Fig 14.28, p. 204). In each cell Green’s profit is written first.</p></div>
+  <div class="lab lab2"><div><div class="tblwrap"><table id="gmtab"></table></div>
+    <div class="row" style="margin:12px 0"><button class="btn" id="gmbest" aria-pressed="false">Show best responses and Nash equilibrium</button></div><p class="explain" id="gmx"></p></div><div>
+   <label class="ctl" for="gms"><span>Blue’s strategy</span><select id="gms" style="grid-column:1/-1;font:15px var(--sans);padding:8px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)"><option value="tft">Copies your last move (tit-for-tat)</option><option value="low">Always low price</option><option value="high">Always high price</option><option value="grim">High until you cut once, then low for ever</option></select></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn pri" data-gm="H">Charge a high price</button><button class="btn pri" data-gm="L">Charge a low price</button><button class="btn" id="gmreset">New game</button></div>
+   <dl class="read" id="gmread"></dl><p class="explain" id="gmx2"></p></div></div>
+</section>
+
+<section class="step" id="concentration"><div class="shead"><span class="num">12</span><h2>How concentrated is the market?</h2><p>The <b>concentration ratio</b> adds the market shares of the largest n firms. The Herfindahl–Hirschman Index (<b>HHI</b>) squares each share before adding, so a dominant leader counts for more. Choose a market or type your own shares (p. 206).</p></div>
+  <div class="lab lab2"><div id="cofig"></div><div>
+   <div class="row" style="margin-bottom:12px" id="copre"></div>
+   <label class="ctl" for="cos" style="grid-template-columns:1fr"><span>Market shares of the listed firms, % (separate with commas)</span><input type="text" id="cos" style="font:15px var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);width:100%"></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-con="3">CR3</button><button class="btn" data-con="4">CR4</button></div>
+   <dl class="read" id="coread"></dl><p class="explain" id="cox"></p></div></div>
+</section>
+
+<section class="step" id="moncomp"><div class="shead"><span class="num">13</span><h2>Monopolistic competition: profits attract copies</h2><p>Think of one café among many. Its product is a little different, so its demand curve slopes down but is <b>elastic</b>. Add rivals and watch its demand shift left and flatten until only normal profit is left (Figs 14.32–14.34).</p></div>
+  <div class="lab lab2"><div id="mmfig"></div><div>
+   <label class="ctl" for="mme"><span>Entry of rival firms (few → many)</span><input type="range" id="mme" min="0" max="100" step="5" value="0"><output id="mmeo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-mme="0">Short run: profit</button><button class="btn" data-mme="100">Short run: loss</button><button class="btn pri" data-mme="60">Long run</button><button class="btn" id="mmcmp" aria-pressed="false">Compare with a monopoly’s demand</button></div>
+   <dl class="read" id="mmread"></dl><p class="explain" id="mmx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: the firm’s costs are TC = 160 + 2q + 0.1q². The slider’s numbers are only a scale of entry, not a count of firms.</p></div></div>
+</section>
+
+<section class="step" id="scale"><div class="shead"><span class="num">14</span><h2>The case for size: economies of scale</h2><p>In the long run all factors are variable. The <b>LRAC</b> curve touches each short-run average cost (<b>SRAC</b>) curve from below. Grow the firm, then give the whole industry an external economy of scale (Fig 14.36, pp. 209–211).</p></div>
+  <div class="lab lab2"><div id="esfig"></div><div>
+   <label class="ctl" for="esq"><span>Size of the firm’s plant (planned output)</span><input type="range" id="esq" min="30" max="170" step="5" value="40"><output id="esqo"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="esext" aria-pressed="false">External economy: the industry cluster grows</button></div>
+   <dl class="read" id="esread"></dl><p class="explain" id="esx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative curves.</p></div></div>
+</section>
+
+<section class="step" id="response"><div class="shead"><span class="num">15</span><h2>Governments and market power: which response?</h2><p>Large firms can bring benefits (economies of scale, research and development) and risks (less output, higher prices, less choice). Governments respond with <b>legislation and regulation</b>, <b>government ownership</b> or <b>fines</b> (pp. 209–215). Sort each action.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="gvn"></span><span class="score" id="gvsc"></span></div><p id="gvq"></p>
+   <div class="row"><button class="btn" data-gv="reg">Legislation and regulation</button><button class="btn" data-gv="own">Government ownership</button><button class="btn" data-gv="fine">Fines</button></div><p class="fb" id="gvfb"></p><div class="row"><button class="btn pri" id="gvnext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Market Power Lab · based on the IB Economics guide (2.11 Market failure – market power (HL only)) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 14. All numerical models are illustrative and labelled on the page; real market shares are approximate. Errata: Hoang p. 213 says the UK CMA blocked a merger of Asda and Tesco; the 2019 case was Sainsbury’s and Asda. The HHI figures on p. 206 use only the top three firms. Teachers should also check the date of the EU television-tube cartel fine (p. 203 gives 2013; the decision was announced in December 2012).</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='marketpowerlab';
+const GOALS=[['Describe the four market structures and explain barriers to entry',1],['Calculate revenue, cost and profit, and apply the MC = MR rule',1],['Draw perfect competition and monopoly with abnormal profit, normal profit and losses',1],['Explain allocative inefficiency, monopoly welfare loss and natural monopoly',1],['Analyse oligopoly with a collusion diagram, a payoff matrix and concentration ratios',1],['Draw monopolistic competition and evaluate market power and government responses',1]];
+const TERMS=[['Market power','A firm’s ability to influence price, usually raising it above marginal cost.',1],
+['Barriers to entry','Obstacles that stop new firms entering: branding, legal barriers, anti-competitive practices, domination of resources, economies of scale (BLADE).',1],
+['Perfect competition','Very many firms, identical products, perfect information and free entry and exit.',1],
+['Monopoly','A single or dominant firm with high barriers to entry and no close substitutes.',1],
+['Oligopoly','A few large firms dominate; high barriers to entry and interdependence.',1],
+['Monopolistic competition','Many firms selling differentiated products, with free entry.',1],
+['Profit maximization','Producing where marginal cost equals marginal revenue (MC = MR).',1],
+['Normal profit','Zero economic profit, where AR = AC: just enough to keep the firm in the industry.',1],
+['Abnormal profit','Profit above normal profit, where AR > AC.',1],
+['Allocative efficiency','Output where P = MC (MB = MC): social surplus is at its maximum.',1],
+['Natural monopoly','One firm can supply the whole market at lower average cost than two or more.',1],
+['Collusive oligopoly','Firms agree, openly or tacitly, to limit competition and act like a monopolist.',1],
+['Nash equilibrium','Each player’s choice is the best reply to the other’s, so neither wants to change alone.',1],
+['Non-price competition','Competing through branding, quality, service, advertising or loyalty schemes.',1],
+['Concentration ratio','The combined market share of the largest n firms.',1],
+['Economies of scale','Falls in long-run average cost as the scale of production grows.',1]];
+const CASES=[['Wheat farmers after a drought','Thousands of farms sell identical wheat. A drought elsewhere lifts the world price from $250 to $320 a tonne. A typical farm has a minimum AC of $250; at the new price it produces 1,000 tonnes where MC = MR, at an AC of $270 (illustrative scenario).',
+ ['What profit does the typical farm make at $320?','What happens in the long run?','Is the market then efficient?'],
+ ['AR − AC = $320 − $270 = $50 a tonne; × 1,000 tonnes = $50,000 abnormal profit.','With no barriers to entry, new farms switch into wheat. Industry supply shifts right and the price falls until it equals minimum AC ($250): normal profit.','In long-run equilibrium P = MC (allocative efficiency) and production is at minimum AC (productive efficiency). Real farm markets are disturbed by weather, subsidies and slow adjustment.']],
+['A supermarket merger blocked in the UK','In April 2019 the UK Competition and Markets Authority blocked the merger of Sainsbury’s and Asda, which would have created one of the country’s two largest grocers, with roughly 30% of sales. The firms said greater scale would let them cut many prices. (Hoang p. 213 names Asda and Tesco; that is an error.)',
+ ['What benefits might the merger have brought?','What risks did the authority fear?','Was blocking it the right response?'],
+ ['Economies of scale in buying and distribution would lower LRAC and could be passed on as lower prices.','Greater market power: higher prices, lower quality and less choice, especially where the two chains were each other’s main local rivals.','Blocking protects competition before harm happens, but may lose cost savings. Alternatives: approval on condition that stores are sold, or promises on prices that are hard to monitor. Judge by evidence of the public interest.']],
+['Google and the European Commission','In 2017 the European Commission fined Google €2.42 billion for favouring its own shopping service in search results; the EU’s highest court upheld the decision in 2024. A separate €1.49 billion fine of 2019 over online advertising (Hoang p. 214) was annulled by the EU General Court in 2024 (the Commission could appeal; check the current position).',
+ ['Why might a dominant platform harm consumers and rivals?','Are fines an effective response?','What other responses are possible?'],
+ ['Rivals lose visibility, so consumers may see less choice, and innovation by smaller firms is discouraged.','Fines punish and deter, but cases take many years, firms can appeal, and a fine may be small beside the gains. The 2019 decision shows that fines can be overturned.','Rules set in advance for large platforms (the EU Digital Markets Act), orders to change conduct, merger control, or breaking the firm up. Weigh these against the benefits of scale, free services and R&D.']],
+['Tesco’s sale in Thailand','In 2020 Tesco agreed to sell its Thai and Malaysian business, about 2,000 stores, for roughly US$10 billion. The buyer of the Thai stores, CP Group, already owned the 7-Eleven franchise there. Thailand’s competition commission approved the deal with conditions (Hoang p. 215 describes it while the sale was pending).',
+ ['Why did the deal raise concerns?','Who might gain and who might lose?','Evaluate approval with conditions as a response.'],
+ ['It combines large retail chains, raising concentration and the buyer’s power over both shoppers and suppliers.','The seller and buyer expect to gain, including from economies of scale. Small shops, suppliers and consumers may lose through weaker bargaining power, higher prices or less choice.','Conditions (for example limits on further mergers and protection for small suppliers) keep some benefits of scale, but need monitoring and enforcement, and cannot restore a lost competitor.']]];
+const MCQ=[['A profit-maximizing firm produces the output where…',['AC is lowest','TR is highest','MC = MR','P = AC'],2,'Units add to profit while MR exceeds MC; stop where MC = MR (pp. 189, 196).',1],
+['For a perfectly competitive firm…',['MR lies below AR','P = D = AR = MR','demand is inelastic','it sets the market price'],1,'It is a price taker with a horizontal demand curve (Fig 14.11).',1],
+['A firm sells 200 units at $15 each. Its total cost is $2,400. Its abnormal profit is…',['$3,000','$600','$3','$2,400'],1,'TR = $3,000; TR − TC = $600.',1],
+['In long-run equilibrium, a perfectly competitive firm…',['earns abnormal profit','produces where P = MC = minimum AC','has excess capacity','faces high barriers to entry'],1,'Entry and exit leave only normal profit, with both kinds of efficiency (Fig 14.17).',1],
+['A monopolist reads its price from…',['the MR curve at Qm','the AR curve at the output where MC = MR','the point where MC meets AR','the lowest point of AC'],1,'Output from MC = MR, price from demand (AR) (Fig 14.19).',1],
+['With demand P = 100 − Q and constant MC = $20, the monopoly welfare loss is…',['$800','$1,600','$3,200','$400'],0,'Qm = 40, Pm = $60, Qpc = 80; ½ × 40 × $40 = $800.',1],
+['A market is a natural monopoly when…',['the government bans entry','LRAC is still falling where it meets market demand','the firm owns a natural resource','MC is higher than AC'],1,'One firm can supply the market at lower average cost than two (Fig 14.24).',1],
+['In Hoang’s payoff matrix (both high $50m each; one low $60m and $20m; both low $30m each), the Nash equilibrium is…',['both high','Green low, Blue high','Green high, Blue low','both low'],3,'Low is each firm’s best reply whatever the other does (Fig 14.28).',1],
+['The top five market shares are 30%, 20%, 15%, 10% and 5%. The CR4 is…',['65%','75%','80%','55%'],1,'30 + 20 + 15 + 10 = 75%.',1],
+['Compared with a monopolist, a monopolistically competitive firm usually has…',['a less elastic demand curve','a more elastic demand curve','higher barriers to entry','long-run abnormal profit'],1,'Many close substitutes make demand more price elastic.',1]];
+const QF=[['Give the four characteristics of perfect competition.','Very many firms, homogeneous products, perfect information, free entry and exit.',1],
+['What does BLADE stand for?','Branding, Legal barriers, Anti-competitive practices, Domination of resources, Economies of scale.',1],
+['State the profit-maximizing rule.','Produce where MC = MR, with MC rising.',1],
+['TFC = $500 and TVC at 50 units = $1,000. What is AC?','TC = $1,500, so AC = $30.',1],
+['What is the condition for abnormal profit?','AR > AC.',1],
+['Why is demand horizontal for a perfectly competitive firm?','It is a price taker: it can sell any quantity at the market price and nothing above it.',1],
+['What are the long-run conditions under perfect competition?','MR = MC = AR = AC: normal profit, P = MC and minimum AC.',1],
+['Why does a monopoly create a welfare loss?','It restricts output to MC = MR and charges P > MC, so units valued above their cost are not produced.',1],
+['What makes a monopoly “natural”?','Economies of scale so large that LRAC is still falling where it meets market demand.',1],
+['Why do cartel members have an incentive to cheat?','At the high cartel price, price exceeds MC, so secretly selling more raises the cheater’s profit.',1],
+['Calculate the CR3 when the top shares are 40%, 20% and 15%.','75%.',1],
+['Why is monopolistic competition allocatively inefficient in the long run?','P > MC at the MC = MR output, and firms have excess capacity.',1],
+['Name three government responses to abuse of market power.','Legislation and regulation, government ownership, and fines.',1],
+['Give one advantage of large firms with market power.','Economies of scale lower average cost; abnormal profit can fund R&D and innovation.',1]];
+const MI=[['“A monopolist can charge any price it likes”','It can choose price or quantity, not demand. A higher price means fewer sales (Hoang pp. 184, 212).'],
+['“Normal profit means no profit”','It is zero economic profit: revenue covers all costs, including the opportunity cost of the owner’s resources (p. 190).'],
+['“Profit is highest where AC is lowest, or where revenue is highest”','Profit is maximized where MC = MR.'],
+['“The monopoly price is where MC meets MR”','That crossing gives output only. Read the price from the AR curve above it.'],
+['“Economies of scale lower total cost”','They lower long-run average cost. Total cost still rises as output grows (p. 212).'],
+['“The Nash equilibrium is the best result for both firms”','It is each firm’s best reply to the other, and can leave both worse off than cooperating (p. 204).']];
+const EX=[['Paper 1 (a) · HL · 10 marks','Using a diagram, explain why a monopoly results in allocative inefficiency compared with perfect competition.',['Define monopoly and allocative efficiency (P = MC).','Diagram: D = AR, MR, MC; Qm at MC = MR, Pm on AR; competitive Ppc and Qpc where MC meets D.','Shade and label the welfare loss between Qm and Qpc.','Explain: output is restricted and P > MC, so units valued above their cost are not produced.','Separate the transfer from consumers to the monopolist from the loss to society.']],
+['Paper 1 (b) · HL · 15 marks','Using real-world examples, evaluate the view that governments should break up technology firms that have significant market power.',['Define market power; explain the risks for output, price and choice, with a diagram.','Real examples: EU and US cases against large platforms.','Benefits of size: economies of scale, network effects, abnormal profit funding R&D.','Compare breaking up with fines, regulation of conduct and merger control.','Judge using the evidence for a particular market, stakeholders and the short and long run.']],
+['Paper 2 · HL · 4 marks','Using a game theory payoff matrix, explain why oligopolistic firms have an incentive to collude.',['A correctly labelled 2 × 2 matrix with two payoffs in each cell.','Without agreement each firm’s best choice is a low price, giving the lower payoffs.','Agreeing on high prices raises the profit of both.','Note the incentive to cheat on the agreement.']],
+['Paper 2 · HL · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the decision of a competition authority to block the merger of two supermarket chains.',['Define merger, market power and concentration; calculate or quote a concentration ratio if data allow.','Arguments for blocking: higher prices, less choice, weaker bargaining position for suppliers.','Arguments against: economies of scale, lower LRAC, competition from discounters and online sellers.','Alternatives such as selling stores.','Use the data throughout and reach a supported judgement.']],
+['Paper 3 · HL · 4 marks','A monopolist sells 1, 2, 3, 4, 5 units at prices of $10, $9, $8, $7, $6. Its total costs are $9, $11, $14, $18, $24, and TC at zero output is $6. Calculate the profit-maximizing output and the abnormal profit at that output.',['TR: 10, 18, 24, 28, 30. MR: 10, 8, 6, 4, 2.','MC: 3, 2, 3, 4, 6.','MC = MR = 4 at 4 units.','Profit = TR − TC = $28 − $18 = $10 (the same as at 3 units, because the fourth unit adds nothing to profit).']],
+['Paper 3 · HL · 2 marks','Firms in an industry have market shares of 28%, 22%, 18%, 12%, 11% and 9%. Calculate the four-firm concentration ratio.',['28 + 22 + 18 + 12.','CR4 = 80%.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+/* shared helpers */
+const YL='Price, costs, revenue ($)';
+const mark=(sel,attr,v)=>$$(sel).forEach(b=>{const on=b.getAttribute(attr)===String(v);b.classList.toggle('pri',on);b.setAttribute('aria-pressed',on)});
+const rows=a=>a.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const d2=v=>'$'+f2(v);
+const signed=v=>Math.abs(v)<0.5?'$0 (normal profit)':money(v)+(v>0?' abnormal profit':' loss');
+
+/* 02 market structures */
+const MS={pc:['Perfect competition','Very many small firms','Homogeneous (identical)','None','None: price taker','Mango sellers at a wet market; wheat farms','No single firm can change the price. Raise it and buyers go next door; there is no reason to lower it because the firm can already sell all it wants.',0],
+ mc:['Monopolistic competition','Many firms','Differentiated','Low (free entry, though set-up costs remain)','A little','Hairdressers, cafés, shoe repairers','Differentiation gives each firm a few loyal customers, so it has some control over price, but many close substitutes limit it.',1],
+ ol:['Oligopoly','A few large firms dominate','Differentiated or similar','High','Considerable, limited by rivals','Airbus and Boeing; smartphones; supermarkets','Firms are interdependent: each must guess how rivals will react. What matters is the market share of the dominant firms, not the total number of firms.',2],
+ mo:['Monopoly','One firm, or one dominant firm','Unique: no close substitutes','Very high','The most: price maker','A water network; a patented medicine','The firm faces the whole market demand curve. It can choose its price or its quantity, but it cannot choose both, because it does not control demand.',3]};
+let msK='pc';
+$('#msrow').innerHTML=Object.entries(MS).map(([k,m])=>`<button class="btn" data-ms="${k}">${m[0]}</button>`).join('');
+function drawMs(){const m=MS[msK];mark('[data-ms]','data-ms',msK);
+ const W=760,H=110;let s=`<path d="M30 62 L730 62" style="stroke:var(--ink);stroke-width:2"/><text class="tick" x="30" y="100">No market power</text><text class="tick" x="730" y="100" text-anchor="end">Most market power</text>`;
+ Object.values(MS).forEach((x,i)=>{const cx=100+i*187,on=x===m;s+=`<circle cx="${cx}" cy="62" r="${on?13:8}" style="fill:${on?'var(--demand)':'var(--panel)'};stroke:var(--demand);stroke-width:2"/><text x="${cx}" y="32" text-anchor="middle" style="font:${on?700:500} 14px var(--sans);fill:var(--ink)">${x[0]}</text>`});
+ $('#msfig').innerHTML=`<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spectrum of market power">${s}</svg>`;
+ $('#msread').innerHTML=rows([['Number of firms',m[1]],['Product',m[2]],['Barriers to entry',m[3]],['Market power',m[4]],['Examples',m[5]]]);
+ $('#msx').textContent=m[6]}
+$$('[data-ms]').forEach(b=>b.addEventListener('click',()=>{msK=b.dataset.ms;drawMs()}));
+
+/* 03 sorter */
+const MKQ=[['Thousands of farms sell the same grade of wheat on a world exchange.','pc','Very many sellers and an identical product: each farm is a price taker.'],
+['Twenty-five coffee shops near a university, each with its own style and loyalty card.','mc','Many firms, differentiated products, easy entry.'],
+['Two companies make almost all of the world’s large passenger jets.','ol','A few dominant firms, very high barriers and strong interdependence.'],
+['One company owns the only water pipes serving a city.','mo','A single supplier with no close substitute: a natural monopoly.'],
+['A drug firm holds a patent on the only treatment for a disease.','mo','A legal barrier to entry gives monopoly power while the patent lasts.'],
+['Four mobile networks have 90% of a country’s customers.','ol','High concentration and high barriers (licences, masts).'],
+['Hundreds of hairdressers in a large city, each building its own reputation.','mc','Differentiated service and free entry.'],
+['Many vendors at a wet market sell mangoes that buyers cannot tell apart.','pc','Homogeneous product and many sellers (Hoang p. 181). Real markets only come close to the model.'],
+['A national postal service has the sole legal right to deliver ordinary letters.','mo','A legal barrier protects a single firm.'],
+['A handful of large supermarket chains take most grocery spending and watch each other’s prices closely.','ol','Few dominant firms that react to one another.']];
+const MKL={pc:'Perfect competition',mc:'Monopolistic competition',ol:'Oligopoly',mo:'Monopoly'};
+
+/* 04 cost and revenue table */
+const CT={maker:{p:[10,9,8,7,6,5],vc:[3,5,8,12,18,26]},taker:{p:[5,5,5,5,5,5],vc:[3,5,8,12,18,26]}};
+let ctM='maker',ctSel=0;
+function ctRows(){const F=+$('#ctf').value,d=CT[ctM];let ptr=0,ptc=F;
+ return d.p.map((p,i)=>{const q=i+1,tr=p*q,tc=F+d.vc[i],r={q,p,tr,ar:tr/q,mr:tr-ptr,tc,ac:tc/q,mc:tc-ptc,pr:tr-tc};ptr=tr;ptc=tc;return r})}
+function drawCt(){const R=ctRows();mark('[data-ct]','data-ct',ctM);$('#ctfo').textContent='$'+$('#ctf').value;
+ let best=0;R.forEach((r,i)=>{if(r.mr>=r.mc)best=i});
+ if(!ctSel)ctSel=best+1;const cur=R[ctSel-1];
+ const n=v=>(v<0?'−':'')+f2(Math.abs(v));
+ $('#cttab').innerHTML='<tr><th>Q</th><th>Price</th><th>TR</th><th>AR</th><th>MR</th><th>TC</th><th>AC</th><th>MC</th><th>Profit</th></tr>'+R.map(r=>`<tr data-q="${r.q}" class="${r.q===ctSel?'cur':''}" style="cursor:pointer"><td><button class="btn" style="padding:1px 10px">${r.q}</button></td>${[r.p,r.tr,r.ar,r.mr,r.tc,r.ac,r.mc,r.pr].map(v=>`<td>${n(v)}</td>`).join('')}</tr>`).join('');
+ $$('#cttab tr[data-q]').forEach(tr=>tr.addEventListener('click',()=>{ctSel=+tr.dataset.q;drawCt()}));
+ const g=Plot({xmax:7,ymax:14,xl:'Quantity',yl:'$ per unit',h:320});
+ [2,4,6,8,10,12].forEach(v=>g.yt(v,v));R.forEach(r=>g.xt(r.q,r.q));
+ g.pts(R.map(r=>[r.q,r.ar]),'d');g.pts(R.map(r=>[r.q,r.mc]),'s');
+ if(ctM==='maker'){g.pts(R.map(r=>[r.q,r.mr]),'d2');g.text(6.1,R[5].ar,'AR','ld');g.text(6.1,R[5].mr+.1,'MR','ld2')}else g.text(6.1,5.3,'AR = MR','ld');
+ g.text(6.1,R[5].mc,'MC','ls');
+ const b=R[best];g.guide(b.q,b.mr,'','');g.dot(b.q,b.mr);
+ $('#ctfig').innerHTML=g.svg('Average revenue, marginal revenue and marginal cost from the table');
+ const max=Math.max(...R.map(r=>r.pr)),qs=R.filter(r=>r.pr===max).map(r=>r.q);
+ $('#ctread').innerHTML=rows([['Selected output',cur.q],['TR = P × Q',`${cur.p} × ${cur.q} = $${cur.tr}`],['AC = TC ÷ Q',`${cur.tc} ÷ ${cur.q} = ${d2(cur.ac)}`],['MR (change in TR)',money(cur.mr)],['MC (change in TC)',money(cur.mc)],['Profit = TR − TC',`${cur.tr} − ${cur.tc} = ${money(cur.pr)}`],['<b>MC = MR rule gives</b>',`<b>Q = ${b.q}</b>`],['Highest profit',`${money(max)} at Q = ${qs.join(' and ')}`]]);
+ const per=b.ar-b.ac;
+ $('#ctx').innerHTML=`Produce every unit for which MR is at least as large as MC. The last such unit is number <b>${b.q}</b>. There AR = ${d2(b.ar)} and AC = ${d2(b.ac)}, so the firm makes ${Math.abs(per)<0.005?'<b>normal profit</b> (AR = AC)':per>0?`<b>abnormal profit</b> of ${d2(per)} a unit`:`a <b>loss</b> of ${d2(-per)} a unit`}. ${ctM==='maker'?'Notice that MR falls faster than price: cutting the price to sell one more unit also lowers the price of all the earlier units.':'For a price taker every extra cup adds exactly $5, so P = AR = MR.'} Changing the fixed cost changes profit but not MC or MR, so the best output does not move.`}
+$$('[data-ct]').forEach(b=>b.addEventListener('click',()=>{ctM=b.dataset.ct;ctSel=0;drawCt()}));
+$('#ctf').addEventListener('input',drawCt);
+
+/* firm cost curves used in 05 and 13 */
+const FF=160,FV=2,FK=0.1;
+const fAC=q=>FF/q+FV+FK*q,fMC=q=>FV+2*FK*q;
+
+/* 05 perfect competition */
+let pcN=100,pcSS=false,pcRun=0;
+function drawPc(){const D0=+$('#pcd').value;$('#pcdo').textContent=f0(D0);
+ const P=(D0+10*pcN)/(5*pcN+200),Q=D0-200*P,q=(P-FV)/(2*FK),ac=fAC(q),pr=(P-ac)*q;
+ const a=Plot({xmax:12000,ymax:24,xl:'Quantity (Q)',yl:'Price ($)',w:420,h:360,L:58});
+ const dem=x=>(D0-x)/200,sup=n=>x=>FV+x/(5*n);
+ [4,8,12,16,20].forEach(v=>{if(Math.abs(v-P)>1.2)a.yt(v,v)});
+ if(pcSS){a.poly([[0,Math.min(24,D0/200)],...(D0/200>24?[[D0-4800,24]]:[]),[Q,P],[0,P]],'spend');a.poly([[0,FV],[0,P],[Q,P]],'area')}
+ if(Math.abs(pcN-100)>0.5)a.fn(sup(100),'ghost','S1',8200);
+ a.fn(dem,'d',pcSS?'D = MB':'D',Math.max(400,D0-2300));
+ a.fn(sup(pcN),'s',pcSS?'S = MC':Math.abs(pcN-100)>0.5?'S2':'S1',Math.min(10200,5*pcN*17));
+ a.guide(Q,P,f0(Q),'$'+f2(P));a.dot(Q,P);
+ $('#pcind').innerHTML=a.svg('Industry demand and supply');
+ const b=Plot({xmax:100,ymax:24,xl:'Quantity (q)',yl:'Price, costs ($)',w:420,h:360,L:58});
+ [4,8,12,16,20].forEach(v=>{if(Math.abs(v-P)>1.2&&Math.abs(v-ac)>1.2)b.yt(v,v)});
+ const normal=Math.abs(P-ac)<0.06;
+ if(!normal)b.poly([[0,P],[q,P],[q,ac],[0,ac]],pr>0?'spend':'area');
+ b.fn(fAC,'sm','AC',11);b.fn(fMC,'s','MC',90);
+ b.seg(0,P,100,P,'d');b.text(99,P-1.5,'P = D = AR = MR','ld','end');
+ b.guide(q,P,f0(q),'$'+f2(P));b.dot(q,P);
+ if(!normal){b.guide(q,ac,'','$'+f2(ac));b.dot(q,ac,'dot2');b.text(q/2,(P+ac)/2-.3,pr>0?'profit':'loss','lm','middle')}
+ $('#pcfirm').innerHTML=b.svg('A perfectly competitive firm');
+ $('#pcread').innerHTML=rows([['Number of firms',f0(pcN)],['Market price',d2(P)],['Firm’s output (MC = MR)',f1(q)],['AC at that output',d2(ac)],['Total revenue of the firm',money(P*q)],['<b>Result per firm</b>',`<b>${normal?'normal profit':signed(pr)}</b>`]]);
+ $('#pcx').innerHTML=(normal?'<b>Long-run equilibrium.</b> P = MC = minimum AC. The firm is <b>allocatively efficient</b> (P = MC) and <b>productively efficient</b> (lowest AC). It earns normal profit, so nobody wants to enter or leave.'
+  :pr>0?'<b>Short run: abnormal profit</b> (AR &gt; AC). With no barriers to entry and perfect information, new firms will be attracted in, shifting industry supply to the right and pushing the price down.'
+  :'<b>Short run: loss</b> (AR &lt; AC). In the long run some firms leave, industry supply shifts left and the price rises until the survivors earn normal profit.')+(pcSS?' The shaded areas in the market are consumer surplus (blue) and producer surplus (orange). Where D = MB meets S = MC, <b>social surplus is at its maximum</b>.':'')}
+$('#pcd').addEventListener('input',()=>{pcRun++;drawPc()});
+$('#pclr').addEventListener('click',()=>{const to=(+$('#pcd').value-2000)/40,run=++pcRun;tween(pcN,to,1400,v=>{if(run===pcRun){pcN=v;drawPc()}})});
+$('#pcsr').addEventListener('click',()=>{pcRun++;pcN=100;drawPc()});
+$('#pcss').addEventListener('click',()=>{pcSS=!pcSS;$('#pcss').setAttribute('aria-pressed',pcSS);drawPc()});
+
+/* 06 and 07 monopoly: P = 100 − Q, TC = F + 10Q + 0.25Q² */
+const mAR=q=>100-q,mMR=q=>100-2*q,mMC=q=>10+0.5*q,mAC=F=>q=>F/q+10+0.25*q;
+const QM=36,PM=64;
+function monoBase(g,F,k){const ac=mAC(F);
+ if(k>=1)g.fn(mAR,'d','AR = D',84);
+ if(k>=2)g.fn(mMR,'d2','MR',44);
+ if(k>=3)g.fn(mMC,'s','MC',88);
+ if(k>=4)g.fn(ac,'sm','AC',90)}
+const MBS=[['Label the axes','Vertical axis: <b>price, costs and revenue</b>. Horizontal axis: <b>quantity</b>.'],
+['Draw demand: AR = D','The monopolist is the industry, so it faces the downward-sloping <b>market demand</b> curve. Price equals average revenue.'],
+['Add marginal revenue','For a straight-line demand curve, MR starts at the same point and falls <b>twice as steeply</b>. It reaches zero half-way along the quantity axis.'],
+['Add marginal cost','MC rises as output increases.'],
+['Add average cost','AC is U-shaped, and <b>MC cuts it at its lowest point</b>.'],
+['Find output where MC = MR','Drop a line from the crossing of MC and MR to the quantity axis. This is <b>Qm</b>. Do not use the crossing of MC and AR.'],
+['Read the price from AR','Go <b>up</b> from Qm to the demand curve to find <b>Pm</b>. The price is never read from MR. Notice Pm &gt; MC: this is market power.'],
+['Shade abnormal profit','Find AC at Qm. The rectangle (Pm − AC) × Qm is <b>abnormal profit</b>. High barriers to entry let it continue in the long run.']];
+function drawMb(k){const F=900,ac=mAC(F)(QM),g=Plot({xmax:100,ymax:110,xl:'Quantity',yl:YL});
+ if(k>=7)g.poly([[0,PM],[QM,PM],[QM,ac],[0,ac]],'spend');
+ monoBase(g,F,k);
+ if(k>=5){g.guide(QM,mMC(QM),'Qm','');g.dot(QM,mMC(QM))}
+ if(k>=6){g.guide(QM,PM,'','Pm');g.dot(QM,PM)}
+ if(k>=7){g.guide(QM,ac,'','AC');g.dot(QM,ac,'dot2');g.text(QM/2,(PM+ac)/2-1.5,'abnormal profit','lm','middle')}
+ $('#mbfig').innerHTML=g.svg('Monopoly diagram builder')}
+function drawMo(){const F=+$('#mof').value,ac=mAC(F)(QM),pr=(PM-ac)*QM,normal=Math.abs(pr)<1;$('#mofo').textContent=money(F);
+ const g=Plot({xmax:100,ymax:120,xl:'Quantity',yl:YL});
+ [20,40,100].forEach(v=>g.yt(v,v));
+ if(!normal)g.poly([[0,PM],[QM,PM],[QM,ac],[0,ac]],pr>0?'spend':'area');
+ monoBase(g,F,4);
+ g.guide(QM,Math.max(PM,ac),'Qm = 36','');g.seg(0,PM,QM,PM,'guide');g.yt(PM,'Pm 64');g.dot(QM,mMC(QM));g.dot(QM,PM);
+ if(!normal){g.seg(0,ac,QM,ac,'guide');if(Math.abs(ac-PM)>4)g.yt(ac,'AC '+f1(ac));g.dot(QM,ac,'dot2')}
+ $('#mofig').innerHTML=g.svg('Monopoly profit or loss');
+ $('#moread').innerHTML=rows([['Output where MC = MR',QM],['Price on the AR curve',money(PM)],['MC at that output',money(mMC(QM))],['AC at that output',d2(ac)],['AR − AC per unit',(PM-ac<0?'−':'')+d2(Math.abs(PM-ac))],['<b>Total</b>',`<b>${normal?'normal profit':signed(pr)}</b>`]]);
+ $('#mox').innerHTML=normal?'<b>Normal profit.</b> AC just touches AR (a tangent) exactly at Qm. Revenue covers all costs, including opportunity costs.'
+  :pr>0?'<b>Abnormal profit.</b> AR &gt; AC at Qm. Barriers to entry stop rivals competing it away, so it can last into the long run.'
+  :'<b>Loss.</b> AC lies above AR at every output, and MC = MR gives the smallest possible loss. A monopoly may bear this for a short time, for example to build a market or deter entry, but it cannot do so for ever.';
+ mark('[data-mof]','data-mof',F)}
+$$('[data-mof]').forEach(b=>b.addEventListener('click',()=>{$('#mof').value=b.dataset.mof;drawMo()}));
+$('#mof').addEventListener('input',drawMo);
+
+/* 08 welfare loss */
+let wfM='mo';
+function drawWf(){const c=+$('#wfc').value;$('#wfco').textContent='$'+c;mark('[data-wf]','data-wf',wfM);
+ const qc=100-c,qm=qc/2,pm=100-qm,mo=wfM==='mo',Q=mo?qm:qc,P=mo?pm:c;
+ const cs=0.5*Q*(100-P),pr=(P-c)*Q,wl=0.5*(qc-Q)*(P-c);
+ const g=Plot({xmax:110,ymax:110,xl:'Quantity',yl:'Price, costs ($)'});
+ [20,40,60,80,100].forEach(v=>{if(Math.abs(v-P)>7&&Math.abs(v-c)>7)g.yt(v,v)});
+ g.poly([[0,100],[0,P],[Q,P]],'spend');
+ if(mo){g.poly([[0,pm],[qm,pm],[qm,c],[0,c]],'area');g.poly([[qm,pm],[qc,c],[qm,c]],'dwl');
+  g.text(qm/2,(pm+c)/2-2,'profit','lm','middle');g.text(qm+qc/10,c+(pm-c)/4,'welfare loss','lm')}
+ g.text(3,P+(100-P)*0.22,'CS','lm');
+ g.fn(q=>100-q,'d','D = AR',76-c/3);
+ if(mo)g.fn(q=>100-2*q,'d2','MR',Math.max(4,qm-8));
+ g.seg(0,c,110,c,'s');g.text(108,c+3,'MC = AC','ls','end');
+ g.guide(qc,c,'Qpc','');g.dot(qc,c,mo?'dot2':'dot');g.yt(c,'Ppc '+c);
+ if(mo){g.guide(qm,pm,'Qm','Pm '+f1(pm));g.dot(qm,pm);g.dot(qm,c)}
+ $('#wffig').innerHTML=g.svg('Monopoly compared with perfect competition');
+ $('#wfread').innerHTML=rows([['Output',f1(Q)],['Price',d2(P)],['Consumer surplus',money(cs)],['Abnormal profit',money(pr)],['<b>Welfare loss</b>',`<b>${money(wl)}</b>`],['Total: CS + profit',money(cs+pr)]]);
+ $('#wfx').innerHTML=mo?`The monopolist cuts output from ${f1(qc)} to ${f1(qm)} and raises price from $${c} to $${f1(pm)}. Part of the lost consumer surplus becomes <b>profit</b>: a transfer, not a loss to society. The gold triangle, <b>½ × ${f1(qc-qm)} × $${f1(pm-c)} = ${money(wl)}</b>, goes to nobody. At Qm, P &gt; MC, so the market is <b>allocatively inefficient</b>.`
+  :`P = MC, so every unit that buyers value at least as much as it costs is produced. All the surplus (${money(cs)}) goes to consumers, because with constant costs there is no producer surplus or abnormal profit. There is no welfare loss.`}
+$$('[data-wf]').forEach(b=>b.addEventListener('click',()=>{wfM=b.dataset.wf;drawWf()}));
+$('#wfc').addEventListener('input',drawWf);
+
+/* 09 natural monopoly */
+let nmM='mo';
+function drawNm(){mark('[data-nm]','data-nm',nmM);const F=1400,c=10,lrac=q=>F/q+c;
+ const two=nmM==='two',D=two?q=>100-2*q:q=>100-q;
+ let q,p;if(nmM==='mo'){q=45;p=55}else if(two){q=22.5;p=55}else if(nmM==='ac'){q=70;p=30}else{q=90;p=10}
+ const ac=lrac(q),pr=(p-ac)*q;
+ const g=Plot({xmax:110,ymax:110,xl:'Quantity per firm',yl:'Price, costs ($)'});
+ [100].forEach(v=>g.yt(v,v));
+ if(Math.abs(pr)>1)g.poly([[0,p],[q,p],[q,ac],[0,ac]],pr>0?'spend':'area');
+ if(two){g.fn(x=>100-x,'ghost','D1 (whole market)',62);g.fn(D,'d','D2 (half)',30);g.fn(x=>100-4*x,'d2','MR2',18)}
+ else{g.fn(D,'d','D1 = AR',60);if(nmM==='mo')g.fn(x=>100-2*x,'d2','MR',30)}
+ g.fn(lrac,'sm','LRAC',95);g.seg(0,c,110,c,'s');g.text(108,c+3,'LRMC','ls','end');
+ g.guide(q,p,'Q '+f1(q),'P '+f0(p));g.dot(q,p);
+ if(Math.abs(pr)>1){g.guide(q,ac,'','AC '+f1(ac));g.dot(q,ac,'dot2')}
+ $('#nmfig').innerHTML=g.svg('Natural monopoly');
+ const cs=0.5*q*(100-p);
+ $('#nmread').innerHTML=rows([['Output of each firm',f1(q)],['Price',d2(p)],['Average cost',d2(ac)],['<b>Result per firm</b>',`<b>${signed(pr)}</b>`],[two?'Total output of both firms':'Consumer surplus',two?f1(2*q):money(cs)]]);
+ $('#nmx').innerHTML={mo:'One firm produces where MC = MR. It makes abnormal profit, but the price ($55) is far above marginal cost ($10), so output is well below the efficient level.',
+  two:'Each firm now has only half the demand and spreads its own $1,400 fixed cost over fewer units. AC is higher than any price it can charge at its best output, so <b>both lose money</b>. The price is no lower and society has paid for two networks. This is why one firm is the cheapest way to supply the market.',
+  ac:'<b>Average cost pricing.</b> The firm just breaks even (normal profit), output rises from 45 to 70 and the price falls to $30. It is not fully allocatively efficient, because P &gt; MC, but it needs no subsidy. The firm also has weak incentives to cut costs.',
+  mc:'<b>Marginal cost pricing.</b> P = MC gives the allocatively efficient output of 90, but LRAC is above MC, so the firm loses its whole $1,400 fixed cost. It would need a subsidy or government ownership.'}[nmM]}
+$$('[data-nm]').forEach(b=>b.addEventListener('click',()=>{nmM=b.dataset.nm;drawNm()}));
+
+/* 10 cartel */
+let clAll=false;
+function drawCl(){const n=+$('#cln').value,x=+$('#clx').value;$('#clno').textContent=n;$('#clxo').textContent=x;
+ const quota=40/n,extra=clAll?n*x:x,Q=40+extra,P=Math.max(0,100-Q),mine=quota+x,base=(60-20)*quota,me=(P-20)*mine,other=clAll?me:(P-20)*quota;
+ const g=Plot({xmax:110,ymax:110,xl:'Industry quantity',yl:'Price, costs ($)'});
+ [100].forEach(v=>g.yt(v,v));
+ g.poly([[0,60],[40,60],[40,20],[0,20]],'spend');
+ g.fn(q=>100-q,'d','D = AR',74);g.fn(q=>100-2*q,'d2','MR',32);
+ g.seg(0,20,110,20,'s');g.text(108,23,'MC = AC','ls','end');
+ g.guide(40,60,'Q 40','Pc 60');g.dot(40,60);g.dot(40,20);
+ if(quota<36){g.guide(quota,60,'Q/n','')}
+ if(extra>0&&Q<=100){g.guide(Q,P,extra>6?f0(Q):'',Math.abs(P-60)>7&&Math.abs(P-20)>6?'P '+f0(P):'');g.dot(Q,P,'dot2')}
+ $('#clfig').innerHTML=g.svg('Collusive oligopoly acting as a monopoly');
+ $('#clread').innerHTML=rows([['Quota per firm (40 ÷ n)',f2(quota)],['Market price now',d2(P)],[clAll?'Each firm sells':'Cheater sells',f2(mine)],['Profit if everyone keeps quota',money(base)],[`<b>${clAll?'Each firm’s':'Cheater’s'} profit now</b>`,`<b>${money(me)}</b>`],...(clAll?[]:[['Each loyal member’s profit',money(other)]]),['Industry profit now',money((P-20)*Q)]]);
+ $('#clex').innerHTML=x===0?`The ${n} firms act as one monopolist: industry output 40, price $60, each firm making ${f2(quota)} units. The price is far above the marginal cost of $20, so each member is tempted to sell a little more.`
+  :clAll?`When <b>all</b> ${n} firms cheat, output rises to ${f0(Q)} and the price falls to $${f0(P)}. Each firm now earns ${money(me)} instead of ${money(base)}. ${me<base?'Everyone is worse off than if they had kept the agreement.':''}`
+  :me>base?`Cheating pays: the cheater earns ${money(me-base)} more, while each loyal member loses ${money(base-other)}. The temptation is why cartels are unstable. Try “everyone cheats”.`
+  :me===base?'The cheater now earns the same as under the agreement. The extra sales are exactly offset by the lower price.'
+  :'This is too much cheating: the price has fallen so far that even the cheater earns less than under the agreement.'}
+$('#cln').addEventListener('input',drawCl);$('#clx').addEventListener('input',drawCl);
+$('#clall').addEventListener('click',()=>{clAll=!clAll;$('#clall').setAttribute('aria-pressed',clAll);drawCl()});
+
+/* 11 game theory */
+const PAY={HH:[50,50],HL:[20,60],LH:[60,20],LL:[30,30]};
+let gmH=[],gmBest=false;
+function gmBlue(){const s=$('#gms').value;if(s==='low')return'L';if(s==='high')return'H';if(s==='tft')return gmH.length?gmH[gmH.length-1][0]:'H';return gmH.some(h=>h[0]==='L')?'L':'H'}
+function drawGm(){const last=gmH[gmH.length-1];
+ const cell=k=>{const v=PAY[k],g=gmBest&&((k[1]==='H'&&k[0]==='L')||(k==='LL')),b=gmBest&&((k[0]==='H'&&k[1]==='L')||(k==='LL'));
+  const u=(t,on)=>on?`<u style="text-decoration-thickness:3px;text-underline-offset:4px"><b>${t}</b></u>`:t;
+  const sty=['text-align:center','font-size:16px','padding:18px 8px','border:1px solid var(--rule)'];
+  if(last&&last[0]+last[1]===k)sty.push('background:var(--tint)');
+  if(gmBest&&k==='LL')sty.push('outline:3px solid var(--good)','outline-offset:-5px');
+  return `<td style="${sty.join(';')}">${u('$'+v[0]+'m',g)} , ${u('$'+v[1]+'m',b)}</td>`};
+ $('#gmtab').innerHTML=`<tr><th></th><th style="text-align:center">Blue: high price</th><th style="text-align:center">Blue: low price</th></tr><tr><th style="text-align:left">Green: high price</th>${cell('HH')}${cell('HL')}</tr><tr><th style="text-align:left">Green: low price</th>${cell('LH')}${cell('LL')}</tr>`;
+ $('#gmx').innerHTML=gmBest?'Underlined figures are best responses. Whatever Blue does, Green earns more with a low price ($60m &gt; $50m, and $30m &gt; $20m), so <b>low is Green’s dominant strategy</b>, and the same is true for Blue. The <b>Nash equilibrium</b> is low/low: $30m each, although both would earn $50m if both charged high.':'Before you reveal the answer: what should Green do if Blue prices high? And if Blue prices low?';
+ const n=gmH.length,tg=gmH.reduce((s,h)=>s+PAY[h[0]+h[1]][0],0),tb=gmH.reduce((s,h)=>s+PAY[h[0]+h[1]][1],0),w=k=>k==='H'?'high':'low';
+ $('#gmread').innerHTML=rows([['Rounds played',`${n} of 10`],['Last round (you, Blue)',last?`${w(last[0])}, ${w(last[1])}`:'—'],['<b>Your total profit</b>',`<b>$${tg}m</b>`],['Blue’s total profit',`$${tb}m`],['Combined, if both had always priced high',`$${100*n}m`]]);
+ $$('[data-gm]').forEach(b=>b.disabled=n>=10);
+ $('#gmx2').innerHTML=n===0?'In a single round the logic points to a low price. Play ten rounds and see whether repetition changes your choice.':n>=10?`Game over: you made $${tg}m, an average of $${f1(tg/n)}m a round. ${gmH.every(h=>h[0]+h[1]==='HH')?'You both kept prices high throughout: tacit collusion without a word spoken.':'Compare strategies with a partner. Which of Blue’s strategies rewards you for keeping the price high?'}`:last[0]+last[1]==='LL'?'Both low: the price-war cell.':last[0]==='L'?'You undercut a high-priced rival and gained this round. How will Blue answer?':last[1]==='L'?'Blue undercut you.':'Both high: the best joint outcome, but each player is tempted to cut.'}
+$$('[data-gm]').forEach(b=>b.addEventListener('click',()=>{if(gmH.length<10){gmH.push([b.dataset.gm,gmBlue()]);drawGm()}}));
+$('#gmreset').addEventListener('click',()=>{gmH=[];drawGm()});
+$('#gms').addEventListener('change',()=>{gmH=[];drawGm()});
+$('#gmbest').addEventListener('click',()=>{gmBest=!gmBest;$('#gmbest').setAttribute('aria-pressed',gmBest);drawGm()});
+
+/* 12 concentration */
+const COP=[['Industry A','30, 25, 10',3],['Industry B','25, 20, 20',3],['UK grocers (approx.)','27, 15, 15, 10, 8, 6, 6, 5',4],['Four mobile networks','35, 25, 20, 10',4],['Pure monopoly','100',4]];
+let coN=3;
+$('#copre').innerHTML=COP.map((p,i)=>`<button class="btn" data-cop="${i}">${p[0]}</button>`).join('');
+function drawCo(){const sh=$('#cos').value.split(/[,;\s]+/).map(Number).filter(v=>isFinite(v)&&v>0).sort((a,b)=>b-a).slice(0,10),tot=sh.reduce((s,v)=>s+v,0);
+ mark('[data-con]','data-con',coN);
+ const g=Plot({xmax:11,ymax:110,xl:'Firms, largest first',yl:'Market share (%)'});
+ [20,40,60,80,100].forEach(v=>g.yt(v,v));
+ sh.forEach((v,i)=>{if(v<=100){g.bar(i+1,0.75,v,i<coN?'':'dim',f1(v));g.xt(i+1,i+1)}});
+ $('#cofig').innerHTML=g.svg('Market shares');
+ if(!sh.length||tot>100.5){$('#coread').innerHTML=rows([['Check the shares','—']]);$('#cox').textContent=sh.length?`These shares add up to ${f1(tot)}%. They cannot exceed 100%.`:'Type at least one market share.';return}
+ const top=sh.slice(0,coN),cr=top.reduce((s,v)=>s+v,0),h=sh.reduce((s,v)=>s+v*v,0),h3=top.reduce((s,v)=>s+v*v,0);
+ $('#coread').innerHTML=rows([[`<b>CR${coN}</b>`,`<b>${top.map(f1).join(' + ')} = ${f1(cr)}%</b>`],[`Sum of squares, top ${coN}`,f0(h3)],['Sum of squares, all listed firms',f0(h)],['Share held by firms not listed',f1(Math.max(0,100-tot))+'%']]);
+ $('#cox').innerHTML=`${sh.length===1&&sh[0]>99?'One firm has the whole market: HHI = 100² = 10,000, the maximum.':cr>=60?`A CR${coN} of ${f1(cr)}% points to a <b>concentrated market</b>, probably an oligopoly in which firms watch each other closely.`:`A CR${coN} of ${f1(cr)}% suggests a fairly <b>unconcentrated</b> market.`} ${tot<99.5?'Because some firms are not listed, the HHI shown here is only partial: a full HHI squares every firm’s share.':''} A concentration ratio says nothing about how the share is split among the top firms, or about competition from imports and online sellers.`}
+$$('[data-cop]').forEach(b=>b.addEventListener('click',()=>{const p=COP[+b.dataset.cop];$('#cos').value=p[1];coN=p[2];drawCo()}));
+$$('[data-con]').forEach(b=>b.addEventListener('click',()=>{coN=+b.dataset.con;drawCo()}));
+$('#cos').addEventListener('input',drawCo);
+
+/* 13 monopolistic competition */
+let mmC=false;
+const MMLRB=0.15,MMLRA=FV+Math.sqrt(4*FF*(MMLRB+FK));
+function mmDem(e){const mix=(u,v,t)=>u+(v-u)*t;return e<=60?[mix(26,MMLRA,e/60),mix(0.3,MMLRB,e/60)]:[mix(MMLRA,12.4,(e-60)/40),mix(MMLRB,0.12,(e-60)/40)]}
+function drawMm(){const e=+$('#mme').value;$('#mmeo').textContent=e;
+ const [a,b]=mmDem(e),q=(a-FV)/(2*(b+FK)),p=a-b*q,ac=fAC(q),pr=(p-ac)*q,normal=Math.abs(pr)<1;
+ const g=Plot({xmax:80,ymax:28,xl:'Quantity',yl:YL});
+ [4,8,16,20,24].forEach(v=>{if(Math.abs(v-p)>1.4&&Math.abs(v-ac)>1.4)g.yt(v,v)});
+ if(!normal)g.poly([[0,p],[q,p],[q,ac],[0,ac]],pr>0?'spend':'area');
+ if(e>0){const [a0,b0]=mmDem(0);g.fn(x=>a0-b0*x,'ghost','AR1',8)}
+ if(mmC){const bm=b*3,am=p+bm*q;g.fn(x=>am-bm*x,'s2','monopoly-style D',Math.max(2,(am-25)/bm))}
+ g.fn(x=>a-b*x,'d','AR = D',62);g.fn(x=>a-2*b*x,'d2','MR',Math.min(52,(a-4)/(2*b)));
+ g.fn(fAC,'sm','AC',70);g.fn(fMC,'s','MC',72);
+ g.guide(q,p,'q '+f1(q),'P '+f1(p));g.dot(q,p);g.dot(q,fMC(q));
+ if(!normal){g.guide(q,ac,'','AC '+f1(ac));g.dot(q,ac,'dot2')}
+ if(normal){g.guide(40,10,'min AC 40','');g.dot(40,10,'dot2')}
+ $('#mmfig').innerHTML=g.svg('Monopolistic competition');
+ $('#mmread').innerHTML=rows([['Output (MC = MR)',f1(q)],['Price',d2(p)],['AC at that output',d2(ac)],['MC at that output',d2(fMC(q))],['PED at this point',f1(p/(b*q))+' (in size)'],['<b>Result</b>',`<b>${normal?'normal profit':signed(pr)}</b>`]]);
+ $('#mmx').innerHTML=(normal?`<b>Long run.</b> AR is a tangent to AC at the MC = MR output: normal profit. Yet P (${d2(p)}) &gt; MC (${d2(fMC(q))}), so it is <b>allocatively inefficient</b>, and output (${f1(q)}) is below the minimum-AC output of 40: <b>excess capacity</b>. In return, consumers get variety.`
+  :pr>0?'<b>Short run: abnormal profit.</b> There are no significant barriers to entry, so rivals will copy the idea. Each new rival takes some customers: demand shifts left and becomes more elastic.'
+  :'<b>Short run: loss.</b> Too many rivals are chasing the same customers. Some will leave, and demand for those who stay shifts back to the right until losses disappear.')+(mmC?' The dashed red line shows a steeper, monopoly-style demand curve through the same point. With many close substitutes, this firm’s demand is much flatter, so its market power and welfare loss are smaller.':'')}
+$$('[data-mme]').forEach(b=>b.addEventListener('click',()=>{$('#mme').value=b.dataset.mme;drawMm()}));
+$('#mme').addEventListener('input',drawMm);
+$('#mmcmp').addEventListener('click',()=>{mmC=!mmC;$('#mmcmp').setAttribute('aria-pressed',mmC);drawMm()});
+
+/* 14 economies of scale */
+let esE=false;
+function drawEs(){const s=+$('#esq').value,shift=esE?6:0;$('#esqo').textContent=s;
+ const L=q=>20-shift+0.002*(q-100)*(q-100),dL=q=>0.004*(q-100),SR=k=>q=>L(k)+dL(k)*(q-k)+0.012*(q-k)*(q-k);
+ const g=Plot({xmax:200,ymax:60,xl:'Output',yl:'Average cost ($)'});
+ [10,20,30,40,50].forEach(v=>g.yt(v,v));[50,150].forEach(v=>g.xt(v,v));
+ if(esE){g.fn(q=>20+0.002*(q-100)*(q-100),'ghost','LRAC1',178)}
+ [40,100,160].filter(k=>Math.abs(k-s)>12).forEach(k=>g.fn(q=>Math.abs(q-k)<40?SR(k)(q):NaN,'ghost'));
+ g.fn(q=>Math.abs(q-s)<48?SR(s)(q):NaN,'s','SRAC',Math.min(185,s+30));
+ g.fn(L,'sm',esE?'LRAC2':'LRAC',186);
+ g.guide(100,L(100),'MES 100','');g.dot(100,L(100),'dot2');g.dot(s,L(s));
+ g.text(36,6,'economies of scale','note','middle');g.text(164,6,'diseconomies of scale','note','middle');
+ $('#esfig').innerHTML=g.svg('Long-run average cost curve');
+ $('#esread').innerHTML=rows([['Planned output',s],['Long-run average cost',d2(L(s))],['Total cost (AC × Q)',money(L(s)*s)],['Region',s<100?'Economies of scale':s>100?'Diseconomies of scale':'Minimum efficient scale']]);
+ $('#esx').innerHTML=(s<100?'Growing lowers the cost <b>per unit</b>: bulk buying, specialist managers and machines, cheaper finance and marketing. <b>Total</b> cost still rises.':s>100?'The firm is now too big to run well: slow communication, weak coordination and low morale push average cost up.':'This is the <b>minimum efficient scale</b>, the lowest point of the LRAC.')+(esE?' The external economy (skilled workers, specialist suppliers, better transport near an industry cluster) <b>shifts the whole LRAC down</b>. Internal economies are a movement along it.':'')}
+$('#esq').addEventListener('input',drawEs);
+$('#esext').addEventListener('click',()=>{esE=!esE;$('#esext').setAttribute('aria-pressed',esE);drawEs()});
+
+/* 15 sorter */
+const GVQ=[['A competition authority blocks a merger between two large supermarket chains.','reg','Merger control under competition law prevents market power before it can be abused (UK CMA, Sainsbury’s and Asda, 2019).'],
+['A car-maker group is ordered to pay about €100 million for coordinating on steel purchasing.','fine','A financial penalty for breaking competition law (Germany, 2019; Hoang p. 201).'],
+['A regulator caps the price a private water company may charge.','reg','Price regulation limits the abuse of a natural monopoly.'],
+['The government buys a private rail operator and runs it in the public interest.','own','Nationalization: government ownership (p. 214).'],
+['A city’s metro is built and operated by a state-owned company.','own','The state owns the natural monopoly directly.'],
+['The European Commission penalises a technology firm for favouring its own shopping service.','fine','Google Shopping: €2.42 billion, 2017, upheld by the EU’s top court in 2024.'],
+['A law bans agreements between firms to fix prices.','reg','Legislation makes collusion illegal; fines may then enforce it.'],
+['A telecoms regulator requires the owner of the network to let rivals use it at a set charge.','reg','Regulation opens an essential network to competition.']];
+const GVL={reg:'Legislation and regulation',own:'Government ownership',fine:'Fines'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+stepper('mb',MBS,drawMb);sorter('mk',MKQ,MKL,'data-mk');sorter('gv',GVQ,GVL,'data-gv');
+drawMs();drawCt();drawPc();drawMo();drawWf();drawNm();drawCl();drawGm();$('#cos').value=COP[0][1];drawCo();drawMm();drawEs();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 14 · Market failure: market power (HL)", "intro": "Firms differ greatly in their power over price. This chapter builds from costs and revenues to the four market structures, shows why market power leads to allocative inefficiency, and asks when large firms help consumers and how governments should respond when they do not.", "groups": [{"name": "Market structures", "terms": [{"term": "Market power", "level": "HL", "definition": "The ability of a firm to influence the price of its product, usually by restricting output so that price is above marginal cost.", "explanation": "A firm has market power when raising its price does not lose it all of its customers. The degree of power depends on the number and size of rivals, how different the product is and how hard it is to enter. Market power is a source of market failure because P > MC means too little is produced.", "example": "A water company can raise its price without losing households to a rival; a single wheat farmer cannot raise the price at all.", "exam_tip": "Link market power to P > MC and allocative inefficiency.", "related": ["Barriers to entry", "Monopoly", "Allocative efficiency"]}, {"term": "Barriers to entry", "level": "HL", "definition": "Obstacles that prevent or discourage new firms from entering a market.", "explanation": "Hoang groups them as BLADE: branding, legal barriers, anti-competitive practices, domination of resources and economies of scale. High barriers protect abnormal profit in the long run. Where barriers are low, entry competes abnormal profit away.", "example": "Patents on medicines; De Beers’ historical control of diamond supplies.", "exam_tip": "Name the specific barrier and explain how it stops entry.", "related": ["Monopoly", "Oligopoly", "Economies of scale"]}, {"term": "Perfect competition", "level": "HL", "definition": "A market structure with very many small firms, homogeneous products, perfect information and no barriers to entry or exit.", "explanation": "No firm can affect the market price, so each is a price taker. Short-run abnormal profits or losses disappear in the long run through entry and exit. It is a theoretical benchmark: few real markets meet all the conditions.", "example": "Wheat traded on commodity exchanges and wet-market fruit sellers come close.", "exam_tip": "Use it as the efficiency benchmark, and say that it is a model.", "related": ["Price taker", "Allocative efficiency", "Productive efficiency"]}, {"term": "Monopoly", "level": "HL", "definition": "A market with a single or dominant firm, high barriers to entry and no close substitutes.", "explanation": "The firm faces the market demand curve, so it is a price maker. It maximizes profit where MC = MR and charges the price on the demand curve. It may earn abnormal profit in the long run.", "example": "A city’s only water network; a firm with a patent on a drug.", "exam_tip": "A monopolist can set price or quantity, not both.", "related": ["Barriers to entry", "Welfare loss", "Natural monopoly"]}, {"term": "Oligopoly", "level": "HL", "definition": "A market dominated by a few large firms with high barriers to entry, in which firms are interdependent.", "explanation": "Each firm must predict how rivals will react before changing price or strategy. Firms may collude or compete. Prices often stay rigid, and competition moves to branding and quality.", "example": "Airbus and Boeing in large passenger aircraft.", "exam_tip": "The word to use is interdependence.", "related": ["Collusive oligopoly", "Game theory", "Concentration ratio"]}, {"term": "Monopolistic competition", "level": "HL", "definition": "A market structure with many firms selling differentiated products and free entry.", "explanation": "Differentiation gives each firm a downward-sloping but elastic demand curve. Abnormal profit in the short run attracts entry, leaving normal profit in the long run. It is allocatively inefficient but offers variety.", "example": "Cafés, hairdressers and shoe repairers in a city.", "exam_tip": "In the long run draw AR tangent to AC, to the left of minimum AC.", "related": ["Non-price competition", "Normal profit", "Perfect competition"]}]}, {"name": "Costs, revenues and profit", "terms": [{"term": "Average and marginal revenue", "level": "HL", "definition": "Average revenue is total revenue per unit (AR = TR/Q); marginal revenue is the change in total revenue from selling one more unit.", "explanation": "AR equals price, so the AR curve is the firm’s demand curve. For a price taker MR equals AR. For a price maker MR is below AR, because lowering the price applies to all units sold.", "example": "A cinema earning $60,000 from 7,500 tickets has AR = $8.", "exam_tip": "Label the demand curve D = AR.", "related": ["Price taker", "Profit maximization"]}, {"term": "Average and marginal cost", "level": "HL", "definition": "Average cost is total cost per unit (AC = TC/Q); marginal cost is the change in total cost from producing one more unit.", "explanation": "Total cost is fixed cost plus variable cost. AC is typically U-shaped, and MC cuts it at its lowest point: while MC is below AC the average falls, and when MC is above it the average rises. Fixed costs affect AC but not MC.", "example": "With FC of $4,800, AVC of $1.50 and 4,000 units, AC = $2.70.", "exam_tip": "Always draw MC through the minimum of AC.", "related": ["Profit maximization", "Productive efficiency"]}, {"term": "Profit maximization", "level": "HL", "definition": "Producing the output at which marginal cost equals marginal revenue, with MC rising.", "explanation": "While MR exceeds MC, another unit adds to profit; beyond the crossing it subtracts. Profit itself is TR − TC, or (AR − AC) × Q. The rule holds in every market structure.", "example": "In the lab’s monopoly table MC = MR = $4 at 4 units, where profit is $10.", "exam_tip": "Find output from MC = MR first, then read price and cost.", "related": ["Average and marginal revenue", "Abnormal profit"]}, {"term": "Normal profit", "level": "HL", "definition": "The level of profit just sufficient to keep a firm in the industry, where AR = AC.", "explanation": "Economic cost includes explicit payments and the implicit opportunity cost of the owner’s resources. Zero economic profit therefore still rewards the owner as well as the next best use would. It is the long-run outcome when entry is free.", "example": "An owner whose accounting profit only equals the salary given up earns normal profit.", "exam_tip": "Never call it “no profit”.", "related": ["Abnormal profit", "Perfect competition"]}, {"term": "Abnormal profit", "level": "HL", "definition": "Profit above normal profit, earned when AR > AC; a loss occurs when AR < AC.", "explanation": "It is shown as a rectangle between AR and AC at the profit-maximizing output. With free entry it attracts new firms; with high barriers it can persist. It can also pay for research and development.", "example": "A wheat farm selling 1,000 tonnes at $320 with AC of $270 earns $50,000 of abnormal profit.", "exam_tip": "Measure AC at the MC = MR output, not at its minimum.", "related": ["Normal profit", "Barriers to entry"]}]}, {"name": "Efficiency, perfect competition and monopoly", "terms": [{"term": "Price taker", "level": "HL", "definition": "A firm with no market power that must accept the market price, so P = D = AR = MR.", "explanation": "Industry demand and supply set the price. The firm can sell all it wants at that price and nothing above it. Its demand curve is horizontal.", "example": "A single grain farmer on a world market.", "exam_tip": "Draw industry and firm diagrams side by side.", "related": ["Perfect competition"]}, {"term": "Allocative efficiency", "level": "HL", "definition": "The output at which P = MC (MB = MC), so that social surplus is at its maximum.", "explanation": "Price shows the value buyers put on the last unit and MC shows the cost of the resources to make it. If P > MC, too little is produced. Firms with market power produce where P > MC.", "example": "A competitive market in long-run equilibrium.", "exam_tip": "Say what P > MC means: society wants more of the good.", "related": ["Welfare loss", "Market power"]}, {"term": "Productive efficiency", "level": "HL", "definition": "Producing at the lowest possible average cost, where MC = AC.", "explanation": "No resources are wasted per unit. Perfectly competitive firms achieve it in the long run. Monopolists and monopolistically competitive firms usually do not.", "example": "A firm producing at the bottom of its AC curve.", "exam_tip": "Keep it distinct from allocative efficiency.", "related": ["Allocative efficiency", "Average and marginal cost"]}, {"term": "Welfare loss", "level": "HL", "definition": "The social surplus lost because a firm with market power produces less than the allocatively efficient output.", "explanation": "Compared with perfect competition, a monopoly produces less at a higher price. Some consumer surplus turns into profit, which is a transfer. The rest is lost to everyone.", "example": "With P = 100 − Q and MC = $20, the loss is ½ × 40 × $40 = $800.", "exam_tip": "Shade only the triangle between the two outputs.", "related": ["Monopoly", "Allocative efficiency"]}, {"term": "Natural monopoly", "level": "HL", "definition": "A market in which one firm can supply the whole of demand at a lower average cost than two or more firms.", "explanation": "Huge fixed and sunk costs mean LRAC is still falling where it meets demand. Competition would duplicate networks. Regulators face a choice between P = MC, which causes losses, and P = AC, which gives normal profit.", "example": "Metro, rail track and water networks, such as the Paris Métro.", "exam_tip": "Show LRAC falling where demand crosses it.", "related": ["Economies of scale", "Regulation"]}]}, {"name": "Oligopoly and competition", "terms": [{"term": "Collusive oligopoly", "level": "HL", "definition": "Oligopolists agree, formally in a cartel or tacitly, to limit competition and so act like a single monopolist.", "explanation": "Joint output is set where industry MC = MR and shared among members. Each member can gain by secretly selling more, so agreements are unstable. Formal price fixing is illegal in many countries.", "example": "OPEC output quotas; the EU fine on television-tube makers.", "exam_tip": "Draw the monopoly diagram and show each firm’s share Q/n.", "related": ["Game theory", "Fines"]}, {"term": "Game theory", "level": "HL", "definition": "The study of strategic decisions in which each player’s result depends on what others choose.", "explanation": "A payoff matrix shows the results of each pair of choices. In the prisoner’s dilemma, each firm’s dominant strategy leads to an outcome worse for both than cooperation. Repeated play can make cooperation more likely.", "example": "Two firms choosing a high or low price.", "exam_tip": "State which firm’s payoff comes first in each cell.", "related": ["Nash equilibrium", "Oligopoly"]}, {"term": "Nash equilibrium", "level": "HL", "definition": "A set of choices in which each player is doing the best it can given the other’s choice.", "explanation": "Neither player gains by changing alone. It need not be the best joint result. This explains both the temptation to collude and the temptation to cheat.", "example": "Both firms pricing low and earning $30m, although $50m each was possible.", "exam_tip": "Show best responses before naming the equilibrium.", "related": ["Game theory", "Collusive oligopoly"]}, {"term": "Non-price competition", "level": "HL", "definition": "Competing through differentiation, quality, advertising, service or loyalty schemes instead of price.", "explanation": "It lets firms win customers without starting a price war. It can inform consumers and improve products. It can also raise costs and barriers to entry.", "example": "Supermarket loyalty cards and distinctive packaging such as Toblerone’s.", "exam_tip": "Evaluate: useful information or costly persuasion?", "related": ["Oligopoly", "Monopolistic competition"]}, {"term": "Concentration ratio", "level": "HL", "definition": "The combined market share of the largest n firms in an industry.", "explanation": "A high CR4 suggests oligopoly or monopoly. It hides how the share is divided; the Herfindahl–Hirschman Index squares each share to show this. Results depend on how the market is defined.", "example": "Shares of 30, 25 and 10 and of 25, 20 and 20 both give CR3 = 65%.", "exam_tip": "Show the addition and add the % sign.", "related": ["Oligopoly", "Market power"]}]}, {"name": "Size, risks and government responses", "terms": [{"term": "Economies of scale", "level": "HL", "definition": "Falls in long-run average cost as the scale of production increases.", "explanation": "Internal economies come from the growth of the firm and are a movement along LRAC. External economies come from the growth of the industry and shift LRAC down. Beyond a point, diseconomies raise average cost.", "example": "Bulk buying by large retailers; skilled labour in Silicon Valley.", "exam_tip": "They lower average cost, not total cost.", "related": ["Natural monopoly", "Research and development"]}, {"term": "Research and development", "level": "HL", "definition": "Spending to create new or better products and processes, which abnormal profit can help to finance.", "explanation": "Large firms with secure profits can bear risky, long projects, which may bring dynamic gains to consumers. But a firm with little competition may also have weak reasons to innovate.", "example": "Pharmaceutical firms funding new medicines from patent-protected sales.", "exam_tip": "Use both sides in a 15-mark evaluation.", "related": ["Abnormal profit", "Barriers to entry"]}, {"term": "Regulation", "level": "HL", "definition": "Laws and agency rules that control firms’ behaviour, such as merger control, bans on price fixing and price caps.", "explanation": "It can prevent abuse before it happens. Regulators know less about costs than the firm does and may be influenced by it. Rules also have enforcement and compliance costs.", "example": "The UK competition authority blocking the Sainsbury’s and Asda merger in 2019.", "exam_tip": "Include a limitation such as asymmetric information.", "related": ["Natural monopoly", "Fines", "Nationalization"]}, {"term": "Nationalization", "level": "HL", "definition": "The transfer of a private firm or industry into government ownership.", "explanation": "The state can set prices in the public interest, which is attractive for natural monopolies. Without a profit motive, costs may drift up, and losses fall on taxpayers.", "example": "State-owned rail and water operators.", "exam_tip": "Compare with private ownership under price regulation.", "related": ["Natural monopoly", "Regulation"]}, {"term": "Fines", "level": "HL", "definition": "Financial penalties imposed on firms that break competition law.", "explanation": "They punish and deter abuse such as collusion. Their effect depends on size relative to the gains and on the chance of being caught. Appeals can take years.", "example": "The EU’s €2.42 billion Google Shopping fine, upheld in 2024.", "exam_tip": "Ask whether the fine changes behaviour.", "related": ["Collusive oligopoly", "Regulation"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('marketpowerlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch14.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
