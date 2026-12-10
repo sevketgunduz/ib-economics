@@ -1,0 +1,561 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Development Strategies Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.mfgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 4px} .mfgrid span{border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-size:12px;line-height:1.3} .mfgrid span.ok{border-color:var(--good);color:var(--good)} .mfgrid span.no{border-color:var(--bad);color:var(--bad)} .mfgrid span.out{opacity:.45}
+.mfrow{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Development Strategies Lab <span>IB Economics 4.10 · Hoang Ch 36</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 4 · The global economy · Chapter 36</p><h1>Which strategies actually help a country grow and develop?</h1>
+  <p class="lead">Sort the strategies, build the export-promotion diagram, and test three policies with numbers: a tariff to protect an infant industry, a minimum wage where most work is informal, and a foreign investment project. Then play a micro-loan round and weigh market-based against interventionist approaches.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 590–635. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="kinds"><div class="shead"><span class="num">02</span><h2>Ten strategies, five families</h2><p>The syllabus lists ten strategies (Hoang p. 591). They fall into five families: trade strategies, market-based policies, interventionist policies (including merit goods), foreign aid and multilateral assistance (including FDI as outside finance), and institutional change. Social enterprise, run by firms and NGOs such as Oxfam rather than by governments, sits alongside them (pp. 596–598). Sort each example.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="kdn"></span><span class="score" id="kdsc"></span></div><p id="kdq"></p>
+   <div class="row"><button class="btn" data-kd="trd">Trade strategy</button><button class="btn" data-kd="mkt">Market-based policy</button><button class="btn" data-kd="int">Interventionist policy</button><button class="btn" data-kd="ext">Outside finance: FDI, aid, World Bank, IMF</button><button class="btn" data-kd="ins">Institutional change</button></div><p class="fb" id="kdfb"></p><div class="row"><button class="btn pri" id="kdnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="adas"><div class="shead"><span class="num">03</span><h2>Diagram builder: export promotion</h2><p>Hoang Fig 36.2 (p. 594) shows how an outward-looking strategy can raise output without inflation. Both SL and HL students are expected to use AD–AS, PPC and market-failure diagrams from other units to show the effects of strategies (p. 591). Build it step by step.</p></div>
+  <div class="lab lab2"><div id="asfig"></div>
+   <div><h3 id="ast"></h3><p id="asx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="asprev">← Back</button><button class="btn pri" id="asnext">Next step →</button><div class="dots" id="asdots"></div></div></div></div>
+</section>
+
+<section class="step" id="tariff"><div class="shead"><span class="num">04</span><h2>Import substitution: protecting an infant industry</h2><p>An inward-looking strategy replaces imports with home production behind tariffs (Hoang p. 593). Set a tariff on imported clothing and see who gains and who pays. The world price is the price at which the rest of the world will supply any quantity.</p></div>
+  <div class="lab lab2"><div id="tffig"></div><div>
+   <label class="ctl" for="tfw"><span>World price ($ per unit)</span><input type="range" id="tfw" min="10" max="40" step="1" value="20"><output id="tfwo"></output></label>
+   <label class="ctl" for="tft"><span>Tariff ($ per unit)</span><input type="range" id="tft" min="0" max="35" step="1" value="10"><output id="tfto"></output></label>
+   <dl class="read" id="tfread"></dl><p class="explain" id="tfx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative market: domestic demand Q = 100 − P and domestic supply Q = P, in thousand units. The diagram is the tariff diagram from Chapter 28.</p></div></div>
+</section>
+
+<section class="step" id="minwage"><div class="shead"><span class="num">05</span><h2>A minimum wage where most work is informal</h2><p>An interventionist policy to raise the incomes of the poor (Hoang p. 603). It applies only to the <b>formal</b> sector. Workers who cannot get a formal job do not disappear: they move into informal work, where pay is lower and unprotected. Set the minimum wage.</p></div>
+  <div class="lab lab2"><div id="mwfig"></div><div>
+   <label class="ctl" for="mww"><span>Minimum wage ($ a day)</span><input type="range" id="mww" min="4" max="11" step="0.5" value="7"><output id="mwwo"></output></label>
+   <label class="ctl" for="mwi"><span>Pay in informal work ($ a day)</span><input type="range" id="mwi" min="1" max="5" step="0.5" value="3"><output id="mwio"></output></label>
+   <dl class="read" id="mwread"></dl><p class="explain" id="mwx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative formal labour market for 100 workers: demand W = 12 − 0.1L, supply W = 2 + 0.1L, so the market wage is $7 a day with 50 formal jobs. Those who want formal work but cannot get it earn the informal wage.</p></div></div>
+</section>
+
+<section class="step" id="fdi"><div class="shead"><span class="num">06</span><h2>Inward FDI: how much stays in the country?</h2><p>MNCs invest for profit, not to develop the host country (Hoang top tip, p. 610). Whether a project helps development depends on how much of its revenue stays as local wages, payments to local suppliers, taxes and reinvested profit. Pick a project, then change the policy levers.</p></div>
+  <div class="lab lab2"><div id="fdfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-fd="0">Offshore gas field</button><button class="btn" data-fd="1">Garment factory</button><button class="btn" data-fd="2">Car assembly plant</button></div>
+   <label class="ctl" for="fdl"><span>Inputs bought from local suppliers (%)</span><input type="range" id="fdl" min="0" max="80" step="5" value="20"><output id="fdlo"></output></label>
+   <label class="ctl" for="fdt"><span>Tax rate on profit (%)</span><input type="range" id="fdt" min="0" max="35" step="1" value="22"><output id="fdto"></output></label>
+   <label class="ctl" for="fdr"><span>Profit after tax reinvested in the country (%)</span><input type="range" id="fdr" min="0" max="60" step="5" value="10"><output id="fdro"></output></label>
+   <dl class="read" id="fdread"></dl><p class="explain" id="fdx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative projects with $1 bn of sales a year. The project type sets how sales split between wages, inputs and profit, and how many jobs each creates.</p></div></div>
+</section>
+
+<section class="step hlonly" id="micro"><div class="shead"><span class="num">07</span><h2>The micro-loan game <span class="badge b-hl">HL</span></h2><p>Microfinance lends small sums to people banks will not serve (Hoang pp. 620–622). Five borrowers each take a $50 loan and must repay $60. A successful business earns $100; a roll of 1 on a die means the business fails and earns nothing. Under <b>joint liability</b> the group repays for any member who fails, as in the Grameen model. A conventional bank lends only to those with collateral.</p></div>
+  <div class="lab lab2"><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn pri" id="mfgo">Play a round</button><button class="btn" id="mf20">Play 20 rounds</button><button class="btn" id="mfreset">Reset</button></div>
+   <label class="ctl" for="mfp"><span>Chance a business fails (%)</span><input type="range" id="mfp" min="5" max="60" step="5" value="15"><output id="mfpo"></output></label>
+   <p class="mfrow">Last round. Joint-liability group:</p><div class="mfgrid" id="mfjl"></div>
+   <p class="mfrow">Conventional bank (only borrower 1 has collateral):</p><div class="mfgrid" id="mfbk"></div></div>
+   <div><dl class="read" id="mfread"></dl><p class="explain" id="mfx"></p></div></div>
+</section>
+
+<section class="step hlonly" id="weigh"><div class="shead"><span class="num">08</span><h2>Market-based or interventionist? <span class="badge b-hl">HL</span></h2><p>Paper 1 (b) often asks you to weigh the two approaches (Hoang pp. 628–630). Sort each point as a strength or a limitation of one approach. Hoang’s conclusion: a complementary mix suited to the country works best; neither extreme succeeds.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="mvn"></span><span class="score" id="mvsc"></span></div><p id="mvq"></p>
+   <div class="row"><button class="btn" data-mv="ms">Market-based: strength</button><button class="btn" data-mv="ml">Market-based: limitation</button><button class="btn" data-mv="is">Interventionist: strength</button><button class="btn" data-mv="il">Interventionist: limitation</button></div><p class="fb" id="mvfb"></p><div class="row"><button class="btn pri" id="mvnext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Development Strategies Lab · based on the IB Economics guide (4.10 Economic growth and/or economic development strategies) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 36: Fig 36.2 (export promotion), Table 36.3 and EPQ 36.4 (Egypt), the M-Pesa case study (p. 622) and EPQ 36.6 (Mozambique). The tariff, minimum-wage, FDI and micro-loan models are illustrative. Updates to the book: the IMF had 190 members by 2020 (191 since 2024), and progress on the SDGs should be checked in the latest UN SDG Report.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='strategieslab';
+const GOALS=[['Classify and explain the ten strategies in the syllabus, with real-world examples',0],['Draw an AD–AS diagram to show the effect of export promotion (Fig 36.2)',0],['Use tariff, labour-market and market-failure diagrams from other units to analyse strategies',0],['Evaluate inward FDI, foreign aid, debt relief and multilateral assistance',0],['Explain how institutional change (microfinance, mobile banking, property and land rights, reducing corruption) promotes development',1],['Evaluate interventionist versus market-oriented approaches, and progress towards selected SDGs in two or more countries',1]];
+const TERMS=[['Import substitution','An inward-looking strategy: protect domestic industries with tariffs, quotas and subsidies so that home-produced goods replace imports.',0],
+['Export promotion','An outward-looking strategy that encourages firms to produce for world markets, for export-led growth.',0],
+['Economic integration','Countries reducing trade barriers and coordinating policies, through FTAs, customs unions and common markets.',0],
+['Diversification','Broadening the range of goods and services a country produces and exports, reducing dependence on a few products.',0],
+['Social enterprise','An organization that trades mainly to achieve social or environmental objectives, reinvesting surpluses rather than maximizing profit.',0],
+['Trade liberalization','Reducing or removing trade barriers such as tariffs and quotas to increase competition and efficiency.',0],
+['Privatization','Transferring ownership of state-owned assets or firms to the private sector.',0],
+['Deregulation','Reducing or removing government rules in an industry to encourage competition and new entry.',0],
+['Transfer payments','Payments from government to individuals with nothing produced in return, such as pensions, unemployment benefits and child allowances.',0],
+['Minimum wage','The lowest wage per hour that employers may legally pay workers.',0],
+['Merit goods','Goods such as education and healthcare with positive externalities (MSB > MPB) that are under-consumed in a free market.',0],
+['Foreign direct investment (FDI)','Long-term investment by a firm, usually an MNC, in productive assets in another country, with a lasting controlling interest.',0],
+['Foreign aid','Concessional (non-commercial) flows of money, goods or services from donors to ELDCs.',0],
+['Humanitarian aid','Short-term emergency help, such as food, shelter and medical care, after disasters or conflict.',0],
+['Development aid','Longer-term help, such as grants, soft loans and project aid, to improve infrastructure, health, education and institutions.',0],
+['Tied aid','Aid that must be spent on goods and services from the donor country.',0],
+['Debt relief','Partial or total cancellation, or rescheduling, of a country’s external debt, as under the HIPC initiative.',0],
+['Official Development Assistance (ODA)','Government aid to promote the development and welfare of developing countries; UN target 0.7% of donor GNI.',0],
+['Non-governmental organization (NGO)','A non-profit organization independent of government, such as Oxfam or Médecins Sans Frontières, that delivers aid and campaigns.',0],
+['World Bank','A development lender made of the IBRD (loans to middle-income countries) and the IDA (interest-free loans and grants to the poorest).',0],
+['International Monetary Fund (IMF)','Oversees the international monetary system and lends short term to countries with balance of payments problems, usually with conditions.',0],
+['Microfinance','Financial services, especially small loans, for people on low incomes who cannot use conventional banks.',1],
+['Mobile banking','Carrying out financial transactions on a mobile phone, such as M-Pesa in Kenya.',1],
+['Land rights','The ability to obtain, use and hold land securely, and to use it as collateral.',1],
+['Dual economy','An economy with two sectors at very different levels of development, such as subsistence farming and a modern export sector.',0]];
+const CASES=[['Ethiopia and Vietnam: which trade strategy?','Vietnam moved from a closed economy to export promotion after the 1986 Doi Moi reforms, attracting FDI in electronics and clothing; exports now exceed 90% of GDP. Ethiopia, landlocked and mainly agricultural, tried export incentives with limited success (Hoang p. 626) but has since built industrial parks and a railway to Djibouti.',
+ ['Explain how export promotion can raise growth.','Why may it be harder for Ethiopia than for Vietnam?','When might import substitution be justified?'],
+ ['Higher net exports shift AD right; investment, economies of scale and technology transfer through FDI shift LRAS right (Fig 36.2).','Higher transport costs (landlocked), weaker infrastructure and less human capital: barriers from Chapter 35.','To protect an infant industry while it gains scale, but protection risks inefficiency, higher prices and retaliation if it is never removed.']],
+['Brazil’s Bolsa Família','Brazil’s Bolsa Família pays monthly cash transfers to poor families on condition that children attend school and are vaccinated. It has reached more than 13 million households at a cost of about 0.5% of GDP. Brazil also raised its real minimum wage substantially in the 2000s.',
+ ['How does a conditional cash transfer promote development?','Compare it with a minimum wage.','What does the transfer need to work?'],
+ ['It raises the incomes of the poorest, who have a high MPC, and the conditions build human capital, breaking the poverty cycle for the next generation.','A minimum wage helps formal workers but not the informal or unemployed, and set above equilibrium it can cut formal jobs; it costs the government nothing.','Administrative capacity to identify families and check conditions, and funding through taxes.']],
+['Egypt: FDI and the Zohr gas field','Egypt is Africa’s largest FDI recipient, with an FDI stock of about $116.4 bn and the UK as the biggest investor (Hoang p. 611). FDI inflows rose from $6,798m to $8,107m in 2016–18 (Table 36.3), driven by energy projects such as the Zohr gas field developed by Italy’s Eni.',
+ ['How does FDI affect AD and LRAS?','Give two benefits and two costs for Egypt.','What decides whether FDI brings development?'],
+ ['Investment spending raises AD; extra capital, technology and skills shift LRAS right.','Benefits: foreign exchange, lower energy imports, tax revenue, skills. Costs: capital-intensive gas creates few jobs; profits are repatriated; environmental risks.','Whether revenue is spent on health, education and infrastructure, and how many local linkages (suppliers, jobs) the project creates.']],
+['Mozambique: debt relief and hidden loans','Mozambique’s GDP (PPP) grew from about $4 bn in 1993 to $37 bn in 2017 and it received HIPC debt relief. Around 74% of its labour force works in agriculture (Table 36.6, p. 630). In 2016 it emerged that about $2 bn of state-guaranteed loans had been hidden from the IMF (2012–14); donors suspended support and the currency fell.',
+ ['How can debt relief promote development?','How did weak governance undermine it?','What does this suggest about strategies?'],
+ ['It frees revenue from interest for health, education and infrastructure, and IMF and World Bank support adds credibility.','Hidden debts led to suspended aid, a currency collapse and higher inflation, hurting the poorest.','Outside finance works best alongside institutional change (transparency, anti-corruption): a complementary mix.']],
+['Vietnam and Nigeria: SDG1 and SDG7','Vietnam cut extreme poverty from over 50% in the early 1990s to under 2%, and nearly all households now have electricity. Nigeria, Africa’s most populous country, has one of the largest numbers of people in extreme poverty in the world, and over 40% of its people lack electricity despite large oil reserves.',
+ ['Compare progress towards SDG1 (no poverty) and SDG7 (affordable and clean energy).','Which strategies explain Vietnam’s progress?','Which barriers explain Nigeria’s slower progress?'],
+ ['Vietnam is on track on both goals; Nigeria is stagnating on SDG1 and progressing slowly on SDG7.','Export promotion, FDI, rural electrification, education and stable governance.','Oil dependence and price volatility, corruption, weak infrastructure, insecurity and rapid population growth. The composition of growth and the quality of institutions matter, not growth alone.']]];
+const MCQ=[['Which is an outward-looking strategy?',['Import substitution','Export promotion','Nationalization','Import quotas'],1,'Export promotion produces for world markets; import substitution protects the home market.',0],
+['In Fig 36.2, export promotion raises output with a stable price level because…',['only AD shifts right','AD and LRAS both shift right','SRAS shifts left','AD shifts left'],1,'Net exports raise AD; investment, scale and technology raise LRAS.',0],
+['Which is a market-based strategy?',['A minimum wage','Privatization of the state telephone company','Free state schools','Progressive income tax'],1,'The three market-based policies are trade liberalization, privatization and deregulation.',0],
+['Tied aid is aid that…',['must be repaid with interest','must be spent on goods from the donor country','is given only after disasters','comes from NGOs'],1,'It is criticized as a hidden subsidy to the donor’s firms.',0],
+['The UN target for Official Development Assistance is…',['0.07% of donor GNI','0.7% of donor GNI','7% of donor GNI','1% of donor GDP'],1,'Few donors meet it; Sweden gave 1.40% (Table 36.4).',0],
+['The IDA, part of the World Bank, mainly…',['lends to middle-income countries at near-market rates','gives interest-free loans and grants to the poorest countries','oversees exchange rates','regulates world trade'],1,'The IBRD lends to middle-income countries; the IDA serves the poorest.',0],
+['A cost of inward FDI for the host country is that…',['wages are always lower than in local firms','profits may be repatriated to the MNC’s home country','it reduces AD','it lowers the capital stock'],1,'Repatriated profits are a debit on the current account.',0],
+['A minimum wage in an economy with a large informal sector may…',['help all low-paid workers','reduce formal jobs and push workers into informal work','have no effect on employment','raise the informal wage by law'],1,'It covers only the formal sector; set above equilibrium it causes excess supply of labour.',0],
+['Joint liability in microfinance raises repayment rates because…',['the government guarantees the loans','group members cover for any member who cannot repay, and monitor each other','loans need large collateral','interest is zero'],1,'Peer support and peer pressure replace collateral.',1],
+['Hoang’s conclusion on intervention versus market-based approaches is that…',['markets alone work best','governments alone work best','a complementary mix suited to the country works best','neither has any effect'],2,'Neither extreme succeeds (p. 630).',1]];
+const QF=[['Distinguish import substitution and export promotion.','Import substitution protects domestic industry to replace imports (inward-looking); export promotion encourages production for world markets (outward-looking).',0],
+['Which curves shift in Fig 36.2 and why?','AD shifts right from higher net exports; LRAS shifts right from investment, economies of scale and technology.',0],
+['Why does diversification reduce risk?','Export earnings are spread over more products, so a price fall in one commodity matters less.',0],
+['Define social enterprise and give an example.','An organization trading mainly for social objectives rather than profit, e.g. Oxfam or a social-enterprise MOOC provider.',0],
+['Name the three market-based policies in the syllabus.','Trade liberalization, privatization and deregulation.',0],
+['How do progressive taxes and transfers promote development?','They redistribute income to the poor, who have a higher MPC and spend on basic needs, health and education.',0],
+['Why are merit goods under-provided by the market?','Consumers ignore the external benefits (MSB > MPB) or lack information, so consumption is below the social optimum.',0],
+['Give two benefits and one cost of inward FDI.','Benefits: jobs, skills and technology transfer, tax revenue. Cost: repatriated profits (or environmental damage, crowding out local firms).',0],
+['What is tied aid and why is it criticized?','Aid that must be spent on the donor’s goods; a hidden subsidy to donor firms that may not suit the recipient’s needs.',0],
+['What is the UN target for ODA?','0.7% of donor GNI.',0],
+['What is the difference between the IBRD and the IDA?','The IBRD lends to middle-income countries at near-market rates; the IDA gives interest-free loans and grants to the poorest.',0],
+['What does the IMF do?','It oversees the international monetary system and lends short term to countries with balance of payments problems, usually with conditions.',0],
+['How has mobile banking promoted development in Kenya?','M-Pesa lets people without bank accounts send, save and receive money cheaply, widening financial inclusion and supporting small businesses.',1],
+['Why do secure land rights encourage investment?','Owners keep the returns from improving land and can use it as collateral for loans.',1],
+['What is the usual conclusion on intervention versus market-oriented approaches?','Neither extreme works; a complementary mix suited to the country’s context is most effective.',1]];
+const MI=[['“Merit goods are provided only by the government”','The private sector also provides education and healthcare (Hoang, p. 604).'],
+['“MNCs always exploit workers with low wages”','They often pay more than local firms, although conditions vary (p. 611).'],
+['“All debt is harmful”','Debt is a problem only when it is unaffordable or badly managed (p. 616).'],
+['“The World Bank is one institution”','It is two: the IBRD and the IDA (p. 619).'],
+['“Development requires eradicating corruption”','Reducing it is the realistic aim (p. 624).'],
+['“All ELDCs are the same”','They differ widely in resources, institutions and history, and contain rich individuals and regions (p. 628).'],
+['“Either the market or the state must lead”','A complementary mix of interventionist and market-based policies works best (p. 630).'],
+['“Aid always increases development”','Its effect depends on its type, motive, conditions and the recipient’s governance (p. 617).']];
+const EX=[['Paper 1 (a) · 10 marks','Explain two trade strategies that could be used to achieve economic growth and/or economic development.',['Define the strategies, e.g. export promotion and import substitution (or diversification, economic integration).','Export promotion: AD–AS with AD and LRAS shifting right (Fig 36.2); comparative advantage, scale economies, technology transfer.','Import substitution: tariff diagram; protects infant industries and jobs.','Real-world examples (Vietnam, South Korea; Latin America’s import substitution).','Link each to growth and to development.']],
+['Paper 1 (a) · 10 marks','Explain how the provision of merit goods can improve economic growth and/or economic development.',['Define merit goods (MSB > MPB).','Market-failure diagram: under-consumption at Qm, welfare loss; provision or a subsidy moves to Qopt.','Education and health raise human capital and productivity: LRAS shifts right.','Development: life expectancy, literacy, SDGs 3 and 4.','Examples from Tables 36.1–36.2 or Cuba.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, discuss the strengths and limitations of government intervention versus market-oriented approaches to achieving economic development.',['Define both approaches.','Market-based: efficiency, competition, FDI (Vietnam, SEAT privatization) but inequality, market failure and neglect of merit goods.','Interventionist: merit goods, redistribution, infrastructure (Bolsa Família) but government failure, corruption, cost and disincentives.','Context: institutions, stage of development, dual economy.','Judgement: a complementary mix suited to the country works best.']],
+['Paper 2 · 4 marks','Using a poverty cycle diagram, explain how a fall in inward FDI could hinder economic development in Egypt.',['A poverty cycle: low income → low savings → low investment → low productivity → low income.','FDI fills the gap between domestic savings and investment; less FDI means less capital, technology and jobs.','So productivity and incomes stay low, and development (health, education spending) suffers.']],
+['Paper 2 · 15 marks','Using information from the text and your knowledge of economics, discuss methods that Mozambique could use to achieve economic growth and/or economic development.',['Use the data: 74% of the labour force in agriculture, HIPC debt relief, the hidden-loans scandal.','Diversification and export promotion; FDI with local linkages (AD–AS).','Merit goods: education and health (market-failure diagram); microfinance and mobile banking.','Institutional change: transparency to restore donor trust.','Judgement: which methods suit Mozambique’s barriers, and in what order.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the effectiveness of foreign aid in promoting progress towards the Sustainable Development Goals.',['Define humanitarian and development aid, ODA, tied aid and NGOs.','Strengths: fills the savings gap, funds health and education (SDGs 3, 4, 6), emergency relief.','Limitations: tied aid, donor motives, corruption, dependency, crowding out local producers.','Compare with trade, FDI and institutional change (“give a man a fish…”).','Judgement: depends on type, conditions and governance in the recipient.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+
+/* 02 strategy families */
+const KD=shuffle([['Vietnam offers tax breaks to firms that produce electronics for export.','trd','Export promotion: an outward-looking trade strategy.'],
+['A country puts a 40% tariff on imported cars to build up its own car industry.','trd','Import substitution: an inward-looking trade strategy.'],
+['Azerbaijan invests oil revenue in tourism and farming to depend less on oil.','trd','Diversification (Hoang case study, p. 596).'],
+['The state-owned airline is sold to private investors.','mkt','Privatization, as with SEAT in Spain in 1990 (p. 599).'],
+['Rules that limit the number of private bus operators are scrapped.','mkt','Deregulation: removing rules to increase competition.'],
+['A country cuts its average tariff from 30% to 5%.','mkt','Trade liberalization: a market-based policy.'],
+['Families receive cash if their children attend school.','int','A transfer payment: an interventionist, redistributive policy.'],
+['The government builds rural clinics and pays for vaccinations.','int','Provision of merit goods: health programmes.'],
+['A national minimum wage is introduced.','int','An interventionist policy (p. 603).'],
+['Eni, an Italian firm, develops a gas field in Egypt.','ext','Inward foreign direct investment (p. 611).'],
+['The IMF lends to a country with a balance of payments crisis, on conditions.','ext','Multilateral development assistance.'],
+['Creditors cancel part of Mozambique’s debts under the HIPC initiative.','ext','Debt relief, a form of foreign aid.'],
+['M-Pesa lets people without a bank account send money by phone.','ins','Institutional change: mobile banking (p. 622).'],
+['Farmers receive legal title to the land they have farmed for decades.','ins','Institutional change: land rights (pp. 625–626).'],
+['A new law requires girls to stay in school until 16 and bans child marriage.','ins','Institutional change: women’s empowerment.'],
+['Primary school fees are abolished and textbooks are provided free.','int','Provision of merit goods: education programmes (p. 604).']],4);
+const KDL={trd:'Trade strategy',mkt:'Market-based policy',int:'Interventionist policy',ext:'Outside finance: FDI, aid, World Bank, IMF',ins:'Institutional change'};
+
+/* 03 AD-AS export promotion */
+const ASS=[['The starting point','Draw AD₁, SRAS₁ and a vertical LRAS₁ at full-employment output Yf₁. The economy is in long-run equilibrium at price level P₁.'],
+['Exports rise: AD shifts right','Export promotion raises net exports (X − M), a component of AD, so AD shifts to AD₂. If productive capacity did not change, output could rise only above Yf₁ for a while and the price level would rise to P₂: an inflationary gap. Showing only an AD shift is a common error (Hoang p. 594).'],
+['Capacity grows: LRAS shifts right','Export industries invest in new capital, gain economies of scale, and learn technology and skills from foreign buyers and FDI. LRAS shifts to LRAS₂ (and SRAS with it). Output rises from Yf₁ to Yf₂ with a broadly stable price level: export-led growth (Fig 36.2).'],
+['Evaluate','Export promotion depends on market access (tariffs and farm subsidies in rich countries), a competitive exchange rate, infrastructure and skills. It can create a dual economy, with a modern export sector beside subsistence farming, and leaves the country exposed to world recessions. East Asian economies such as South Korea and Vietnam are the success stories; landlocked Ethiopia found it harder (p. 626).']];
+function drawAs(k){const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ G.fn(x=>90-.8*x,k>=1?'ghost':'d','AD₁',82);if(k>=1)G.fn(x=>106-.8*x,'d','AD₂',88);
+ G.fn(x=>.8*x+10,k>=2?'ghost':'s','SRAS₁',80);if(k>=2)G.fn(x=>.8*x-6,'s','SRAS₂',88);
+ G.seg(50,0,50,92,k>=2?'ghost':'s2');G.text(50,94,'LRAS₁','ls','middle');if(k>=2){G.seg(70,0,70,92,'s2');G.text(70,94,'LRAS₂','ls','middle')}
+ if(k===0){G.guide(50,50,'Yf₁','P₁');G.dot(50,50)}
+ else if(k===1){G.guide(60,58,'','P₂');G.yt(50,'P₁');G.xt(50,'Yf₁');G.dot(60,58)}
+ else{G.guide(70,50,'Yf₂','P₁');G.xt(50,'Yf₁');G.dot(70,50);G.arrow(52,10,68,10)}
+ $('#asfig').innerHTML=G.svg('AD–AS diagram of export promotion')}
+
+/* 04 tariff */
+function drawTf(){const pw=num('#tfw'),t=num('#tft');$('#tfwo').textContent='$'+pw;$('#tfto').textContent='$'+t;
+ const pt=Math.min(pw+t,50),dt=pt-pw,qs0=pw,qd0=100-pw,qs1=pt,qd1=100-pt,m0=qd0-qs0,m1=qd1-qs1;
+ const rev=dt*m1,dwp=.5*dt*(qs1-qs0),dwc=.5*dt*(qd0-qd1),csl=dt*(qd0+qd1)/2,psg=dt*(qs0+qs1)/2;
+ const G=Plot({xmax:100,ymax:100,xl:'Quantity (thousand units)',yl:'Price ($)'});
+ if(dt>0){G.poly([[qs1,pw],[qd1,pw],[qd1,pt],[qs1,pt]],'spend');G.poly([[qs0,pw],[qs1,pt],[qs1,pw]],'dwl');G.poly([[qd1,pw],[qd1,pt],[qd0,pw]],'dwl')}
+ G.fn(x=>100-x,'d','D',6);G.fn(x=>x,'s','S domestic',80);
+ G.seg(0,pw,100,pw,'ghost');G.text(99,pw-4.5,'world supply','note','end');G.yt(pw,'Pw');
+ if(dt>0){G.seg(0,pt,100,pt,'sm');G.text(99,pt+2,pt<pw+t?'tariff is prohibitive':'Pw + tariff','lm','end');G.yt(pt,'P');}
+ if(m1>0){G.gap(qs1,qd1,dt>0?pt:pw);}
+ $('#tffig').innerHTML=G.svg('Tariff diagram for an import-substituting industry');
+ $('#tfread').innerHTML=`<dt>Domestic production</dt><dd>${f0(qs0)}k → ${f0(qs1)}k units</dd><dt>Imports</dt><dd>${f0(m0)}k → ${f0(m1)}k units</dd><dt>Consumers lose</dt><dd>$${f0(csl)}k</dd><dt>Domestic producers gain</dt><dd>$${f0(psg)}k</dd><dt>Government tariff revenue (blue)</dt><dd>$${f0(rev)}k</dd><dt>Deadweight loss (gold)</dt><dd>$${f0(dwp+dwc)}k</dd>`;
+ let x=dt===0?'No tariff: consumers buy at the world price and most clothing is imported. ':`The tariff raises the domestic price from $${pw} to $${pt}. Home producers expand from ${f0(qs0)}k to ${f0(qs1)}k units, so jobs are created in the protected industry, and imports fall from ${f0(m0)}k to ${f0(m1)}k. But consumers lose $${f0(csl)}k, more than producers and the government gain together: $${f0(dwp+dwc)}k is deadweight loss, from inefficient home production and from consumers who buy less. `;
+ if(pt<pw+t)x+='The tariff is so high that imports stop altogether: the industry is fully protected from competition. ';
+ x+=dt>0?'The <b>infant industry</b> argument says this is worth it only if the industry grows efficient and the tariff is later removed. In Latin America in the 1950s–80s many protected industries never became competitive, and the strategy was largely abandoned for export promotion.':'Try a tariff to see the infant-industry trade-off.';
+ $('#tfx').innerHTML=x}
+['#tfw','#tft'].forEach(id=>$(id).addEventListener('input',drawTf));
+
+/* 05 minimum wage */
+function drawMw(){const m=num('#mww'),wi=num('#mwi');$('#mwwo').textContent='$'+f1(m);$('#mwio').textContent='$'+f1(wi);
+ const bind=m>7,ld=bind?(12-m)/.1:50,ls=bind?(m-2)/.1:50,inf=100-ld,inc=ld*(bind?m:7)+inf*wi,inc0=50*7+50*wi;
+ const G=Plot({xmax:100,ymax:14,xl:'Formal workers employed (of 100)',yl:'Wage ($ a day)'});[2,4,6,8,10,12].forEach(y=>G.yt(y,y));
+ G.fn(x=>12-.1*x,'d','D labour',80);G.fn(x=>2+.1*x,'s','S labour',22);
+ if(bind){G.seg(0,m,100,m,'sm');G.text(99,m+.35,'minimum wage','lm','end');G.gap(ld,ls,m);G.text((ld+ls)/2,m-.7,'excess supply','note','middle');G.dot(ld,m);G.guide(ld,m,f0(ld),'')}
+ else{G.guide(50,7,'50','');G.dot(50,7);if(m>0){G.seg(0,m,100,m,'ghost');G.text(99,m-.6,'minimum wage (not binding)','note','end')}}
+ $('#mwfig').innerHTML=G.svg('Labour market with a minimum wage');
+ $('#mwread').innerHTML=`<dt>Formal jobs</dt><dd>${f0(ld)} (was 50)</dd><dt>Formal wage</dt><dd>$${f1(bind?m:7)} a day</dd><dt>Want formal work but cannot get it</dt><dd>${f0(ls-ld)}</dd><dt>Workers in the informal sector</dt><dd>${f0(inf)} of 100</dd><dt>Total daily pay of all 100 workers</dt><dd>$${f0(inc)} (was $${f0(inc0)})</dd>`;
+ let x=!bind?'Below the market wage of $7 the minimum wage has no effect: employers already pay more. ':`Formal workers who keep their jobs earn $${f1(m)} instead of $7, but formal employment falls from 50 to ${f0(ld)}. ${f0(50-ld)} workers lose formal jobs and join the informal sector at $${f1(wi)} a day, while ${f0(ls-ld)} people now want formal jobs that do not exist. Total pay ${inc>=inc0?'rises':'falls'} from $${f0(inc0)} to $${f0(inc)}. `;
+ x+=bind?'Those helped are the formal workers who were not the poorest; the informal majority gains nothing. This is why Hoang notes that minimum wages are poorly targeted where most work is informal, and why targeted transfers such as Bolsa Família are often preferred. If firms have monopsony power, a modest minimum wage could even raise employment.':'Raise it above $7 to see the trade-off.';
+ $('#mwx').innerHTML=x}
+['#mww','#mwi'].forEach(id=>$(id).addEventListener('input',drawMw));
+
+/* 06 FDI */
+const FDP=[['offshore gas field',5,35,60,800,20],['garment factory',30,50,20,25000,30],['car assembly plant',15,65,20,6000,35]];
+let fdI=0;
+function drawFd(){const p=FDP[fdI],l=num('#fdl')/100,t=num('#fdt')/100,r=num('#fdr')/100;$('#fdlo').textContent=f0(l*100)+'%';$('#fdto').textContent=f0(t*100)+'%';$('#fdro').textContent=f0(r*100)+'%';
+ const W=p[1]*10,IN=p[2]*10,PR=p[3]*10,loc=IN*l,imp=IN-loc,tax=PR*t,re=PR*(1-t)*r,rep=PR*(1-t)-re,stay=W+loc+tax+re;
+ const B=[['Local wages',W,1],['Local suppliers',loc,1],['Taxes',tax,1],['Reinvested',re,1],['Imported inputs',imp,0],['Profit sent home',rep,0]];
+ const ymax=Math.max(400,Math.ceil(Math.max(...B.map(b=>b[1]))*1.15/100)*100);
+ const G=Plot({xmax:7,ymax,xl:'',yl:'$ million a year',h:330,L:58});for(let y=100;y<ymax;y+=100)G.yt(y,y);
+ B.forEach((b,i)=>{G.bar(i+1,.66,b[1],b[2]?'':'dim',f0(b[1]))});
+ const lab=['Wages','Suppliers','Tax','Reinvest','Imports','Profit out'];lab.forEach((s,i)=>G.xt(i+1,s));
+ $('#fdfig').innerHTML=G.svg('Where $1 billion of the project’s sales goes');
+ $('#fdread').innerHTML=`<dt>Project</dt><dd>${p[0]}</dd><dt>Jobs created</dt><dd>${f0(p[4])}</dd><dt>Stays in the country (blue)</dt><dd>$${f0(stay)}m of $1,000m (${f0(stay/10)}%)</dd><dt>Leaves the country (orange)</dt><dd>$${f0(1000-stay)}m</dd><dt>Profit sent home: current account debit</dt><dd>$${f0(rep)}m a year</dd>`;
+ let x=`Of every $1 bn of sales, $${f0(stay)}m stays in the host economy as wages, local purchases, tax and reinvestment. `;
+ x+=fdI===0?'A gas field is capital-intensive: it brings foreign exchange and tax revenue but few jobs, and most profit is repatriated, so its contribution to development depends on what the government does with the tax revenue (Egypt, Zohr). ':fdI===1?'A garment factory creates many jobs for low-skilled workers, often women, but little tax revenue or technology; low wages and poor conditions are a risk, although MNCs often pay more than local firms (p. 611). ':'An assembly plant brings skills and technology and can build a network of local suppliers, the “linkages” that spread development beyond the factory. ';
+ x+=t<0.1?'A very low tax rate or tax holiday attracts investors but leaves little revenue for schools and clinics: countries can end up in a “race to the bottom”. ':'';
+ x+=l<0.3?'Few local suppliers means few linkages: governments use local-content rules or supplier training to raise this share.':'A high local-content share spreads the benefits to local firms and their workers.';
+ $('#fdx').innerHTML=x}
+['#fdl','#fdt','#fdr'].forEach(id=>$(id).addEventListener('input',drawFd));
+$$('[data-fd]').forEach(b=>b.addEventListener('click',()=>{fdI=+b.dataset.fd;setv('#fdl',FDP[fdI][5]);pressOnly('[data-fd]',b);drawFd()}));
+
+/* 07 HL micro-loan game */
+let MF;const mfZero=()=>({rounds:0,jrep:0,irep:0,loans:0,jinc:0,last:null});
+function mfRound(){const p=num('#mfp')/100,ok=[0,1,2,3,4].map(()=>Math.random()>=p),s=ok.filter(Boolean).length;
+ const jr=Math.min(300,100*s);MF.rounds++;MF.loans+=300;MF.jrep+=jr;MF.irep+=60*s;MF.jinc+=100*s-jr;MF.last=ok}
+function drawMf(){$('#mfpo').textContent=f0(num('#mfp'))+'%';const L=MF.last;
+ $('#mfjl').innerHTML=[0,1,2,3,4].map(i=>L?`<span class="${L[i]?'ok':'no'}">Borrower ${i+1}<br>${L[i]?'earns $100':'fails'}</span>`:`<span>Borrower ${i+1}<br>—</span>`).join('');
+ $('#mfbk').innerHTML=[0,1,2,3,4].map(i=>i?`<span class="out">Borrower ${i+1}<br>no loan</span>`:L?`<span class="${L[0]?'ok':'no'}">Borrower 1<br>${L[0]?'earns $100':'fails'}</span>`:'<span>Borrower 1<br>—</span>').join('');
+ const R=MF.rounds;
+ $('#mfread').innerHTML=R?`<dt>Rounds played</dt><dd>${R}</dd><dt>Repayment rate, joint liability</dt><dd>${f0(MF.jrep/MF.loans*100)}%</dd><dt>Repayment rate if each repays only for themselves</dt><dd>${f0(MF.irep/MF.loans*100)}%</dd><dt>Group’s income after repaying</dt><dd>$${f0(MF.jinc)} (5 borrowers)</dd><dt>People who got a loan from the bank</dt><dd>1 of 5</dd>`:'<dt>Rounds played</dt><dd>0</dd>';
+ $('#mfx').innerHTML=!R?'Play a round: each borrower rolls a die.':`Under joint liability the group repaid ${f0(MF.jrep/MF.loans*100)}% of what it owed, against ${f0(MF.irep/MF.loans*100)}% if each borrower repaid only for themselves. Members who succeed cover those who fail, and because they are liable for each other they choose reliable partners and check on each other’s businesses. That peer pressure replaces the collateral that banks demand, which is why the bank lent to only one person in five. `+(num('#mfp')>=40?'With failure this common, though, the successful members end up paying for everyone and keep little: microfinance cannot rescue businesses that are not viable, and borrowers can be pushed into debt stress (Hoang common mistake, p. 581).':'Raise the failure rate (a drought, say) and see what happens to the members who succeed.')}
+$('#mfgo').addEventListener('click',()=>{mfRound();drawMf()});$('#mf20').addEventListener('click',()=>{for(let i=0;i<20;i++)mfRound();drawMf()});
+$('#mfreset').addEventListener('click',()=>{MF=mfZero();drawMf()});$('#mfp').addEventListener('input',()=>{MF=mfZero();drawMf()});MF=mfZero();
+
+/* 08 HL market vs intervention */
+const MV=shuffle([['Competition forces firms to cut costs and innovate.','ms','Efficiency is the main case for market-based policies.'],
+['Privatized SEAT became profitable within two years of being sold to VW (p. 599).','ms','Private owners have a profit incentive to run firms efficiently.'],
+['Liberalization attracts FDI, bringing capital and technology.','ms','Openness raises investment and LRAS.'],
+['Markets under-provide education and healthcare.','ml','Merit goods have positive externalities, so markets fail.'],
+['Gains from growth may go mainly to those who own capital, widening inequality.','ml','Markets do not distribute income equitably.'],
+['Deregulated banks took excessive risks before the global financial crisis.','ml','Deregulation can increase instability.'],
+['Governments can build roads, power and water systems that no private firm would fund.','is','Infrastructure has public-good features.'],
+['Conditional cash transfers reach the poorest and build human capital.','is','Redistribution and merit goods support development directly.'],
+['State provision can guarantee basic healthcare to everyone, as in Cuba.','is','Health outcomes can be high even at low income.'],
+['Officials may divert public money, as in Mozambique’s hidden-loans scandal.','il','Government failure: corruption and weak accountability.'],
+['High taxes to fund spending may reduce incentives to work and invest.','il','Interventionist policies have opportunity costs and disincentive effects.'],
+['State-owned firms protected from competition often become inefficient.','il','Government failure: lack of the profit incentive.']],6);
+const MVL={ms:'Market-based: strength',ml:'Market-based: limitation',is:'Interventionist: strength',il:'Interventionist: limitation'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('kd',KD,KDL,'data-kd');stepper('as',ASS,drawAs);drawTf();drawMw();pressOnly('[data-fd]',$$('[data-fd]')[0]);drawFd();drawMf();sorter('mv',MV,MVL,'data-mv');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 36 · Economic growth and/or economic development strategies", "intro": "Countries try many strategies to grow and develop: trading with the world or protecting home industries, relying on markets or on government intervention, attracting foreign investment and aid, and changing institutions so that more people can save, borrow, own land and trust the state. No single strategy works everywhere. In an exam you must explain a strategy with a diagram from another unit, give a real-world example and weigh its strengths and limitations in context.", "groups": [{"name": "Trade strategies and social enterprise", "terms": [{"term": "Import substitution", "level": "SL/HL", "definition": "An inward-looking strategy in which a country protects domestic industries with tariffs, quotas and subsidies so that domestically produced goods replace imports.", "explanation": "It aims to build infant industries, create jobs and save foreign exchange. The costs are higher prices for consumers, inefficient firms sheltered from competition, deadweight loss and possible retaliation.", "example": "Many Latin American countries used import substitution from the 1950s to the 1980s before turning to export promotion.", "exam_tip": "Use a tariff diagram from Chapter 28 to show the gains and losses.", "related": ["Export promotion", "Trade liberalization"]}, {"term": "Export promotion", "level": "SL/HL", "definition": "An outward-looking strategy that encourages firms to produce for world markets, using export incentives, a competitive exchange rate and investment incentives.", "explanation": "Higher net exports raise AD, and investment, economies of scale and technology transfer raise LRAS, so output can rise with a stable price level (Fig 36.2). It depends on market access and leaves the country exposed to world demand.", "example": "Vietnam after the 1986 Doi Moi reforms; South Korea and Taiwan earlier.", "exam_tip": "Shift both AD and LRAS; showing only AD implies inflation.", "related": ["Import substitution", "Economic integration"]}, {"term": "Economic integration", "level": "SL/HL", "definition": "The process by which countries reduce trade barriers and coordinate policies, becoming more interdependent, through agreements such as FTAs, customs unions and common markets.", "explanation": "Integration widens markets, allowing specialization and economies of scale, and attracts FDI. Trade creation can be offset by trade diversion.", "example": "The African Continental Free Trade Area aims to raise trade between African countries.", "exam_tip": "Link to the types of trading bloc in Chapter 29.", "related": ["Export promotion", "Trade liberalization"]}, {"term": "Diversification", "level": "SL/HL", "definition": "Broadening the range of goods and services a country produces and exports, reducing dependence on a few products.", "explanation": "Spreading export earnings over more products reduces the impact of a price fall in any one commodity and can move the economy towards higher value-added production.", "example": "Azerbaijan, where oil and gas are about 90% of exports, grew 26.4% in 2005 but −0.3% in 2017; it now promotes tourism and agriculture (Hoang p. 596).", "exam_tip": "Pair it with the barrier of primary-sector dependence (Chapter 35).", "related": ["Export promotion"]}, {"term": "Social enterprise", "level": "SL/HL", "definition": "An organization that trades goods or services mainly to achieve social or environmental objectives, reinvesting surpluses rather than maximizing profit for owners.", "explanation": "Social enterprises combine business methods with social aims, filling gaps left by both markets and governments. They are often small and depend on funding and good management.", "example": "Oxfam International (20 organizations in over 90 countries) and social-enterprise online courses (MOOCs) (Hoang pp. 596–598).", "exam_tip": "Distinguish a social enterprise from a charity: it earns most of its income by trading.", "related": ["Non-governmental organization (NGO)"]}]}, {"name": "Market-based and interventionist policies", "terms": [{"term": "Trade liberalization", "level": "SL/HL", "definition": "The reduction or removal of trade barriers such as tariffs and quotas to increase competition and efficiency.", "explanation": "Cheaper imports and competition raise efficiency and consumer welfare, and openness attracts FDI. Infant industries and jobs in protected sectors may be lost.", "example": "India's reforms after 1991 cut average tariffs sharply.", "exam_tip": "Show it as the reverse of a tariff diagram.", "related": ["Privatization", "Deregulation"]}, {"term": "Privatization", "level": "SL/HL", "definition": "The transfer of ownership of state-owned assets or firms to the private sector.", "explanation": "The profit motive can raise efficiency and raise revenue for the government. Risks include private monopolies, job losses and higher prices for essential services.", "example": "SEAT was privatized to VW in 1990 and was profitable two years later (Hoang p. 599).", "exam_tip": "Evaluate: a private monopoly may need regulation.", "related": ["Deregulation", "Trade liberalization"]}, {"term": "Deregulation", "level": "SL/HL", "definition": "The reduction or removal of government rules in an industry to encourage competition and new entry.", "explanation": "Lower barriers to entry raise competition and efficiency. Too little regulation can lead to risky behaviour, as with financial deregulation before the global financial crisis.", "example": "Financial deregulation in the 1990s (Hoang p. 600).", "exam_tip": "Give a limitation as well as a benefit.", "related": ["Privatization"]}, {"term": "Transfer payments", "level": "SL/HL", "definition": "Payments from the government to individuals for which no good or service is provided in return, such as pensions, unemployment benefits and child allowances.", "explanation": "Transfers redistribute income to the poor, who have a high MPC, so they raise AD and meet basic needs. Conditional transfers can also build human capital.", "example": "Brazil's Bolsa Família pays families if children attend school and are vaccinated, reaching over 13 million households for about 0.5% of GDP.", "exam_tip": "Show the effect on a Lorenz curve or on the poverty cycle.", "related": ["Minimum wage", "Merit goods"]}, {"term": "Minimum wage", "level": "SL/HL", "definition": "The lowest wage per hour that employers may legally pay workers.", "explanation": "It raises pay for formal workers at no cost to the government, but set above equilibrium it causes excess supply of labour, and it does not reach informal workers.", "example": "Minimum wages range from above $12 an hour (Australia, Luxembourg) to below $0.10 an hour (Bangladesh, Tanzania) (Hoang p. 603).", "exam_tip": "Use a labour-market price-floor diagram and mention the informal sector.", "related": ["Transfer payments", "Dual economy"]}, {"term": "Merit goods", "level": "SL/HL", "definition": "Goods and services such as education and healthcare that generate positive externalities (MSB > MPB) and are under-consumed if left to the market.", "explanation": "Government provision or subsidies move consumption towards the social optimum, raising human capital and productivity (LRAS shifts right) and improving development indicators. The private sector also provides merit goods.", "example": "Education spending of 12.8% of GDP in Cuba (Table 36.1, p. 604); clean water and sanitation programmes.", "exam_tip": "Draw a positive consumption externality diagram (TT, p. 604).", "related": ["Transfer payments"]}, {"term": "Dual economy", "level": "SL/HL", "definition": "An economy with two sectors at very different levels of development, such as subsistence farming and a modern export sector.", "explanation": "Growth in the modern sector may not spread to the traditional one, so national averages hide large gaps. Strategies must reach both sectors.", "example": "Mozambique: around 74% of the labour force works in agriculture while gas and aluminium exports grow (Table 36.6).", "exam_tip": "Use it to evaluate export promotion and FDI.", "related": ["Minimum wage", "Foreign direct investment (FDI)"]}]}, {"name": "Foreign investment, aid and multilateral assistance", "terms": [{"term": "Foreign direct investment (FDI)", "level": "SL/HL", "definition": "Long-term investment by a firm, usually an MNC, in productive assets in another country, giving it a lasting controlling interest.", "explanation": "FDI adds to investment (AD) and to capital, technology and skills (LRAS), and brings jobs and tax revenue. Costs include repatriated profits, few jobs in capital-intensive projects, crowding out of local firms and environmental damage. MNCs invest for profit, not to develop the host.", "example": "Egypt is Africa's largest FDI recipient (stock about $116.4 bn); inflows rose from $6,798m to $8,107m in 2016–18 (Table 36.3).", "exam_tip": "Evaluate with local linkages and what happens to the profits.", "related": ["Foreign aid", "Dual economy"]}, {"term": "Foreign aid", "level": "SL/HL", "definition": "Concessional (non-commercial) flows of money, goods or services from donors to ELDCs to promote development or relieve emergencies.", "explanation": "Aid can fill the savings gap and fund health, education and infrastructure. Its effect depends on its type, the donor's motives, any conditions and the recipient's governance.", "example": "UK and French aid to former colonies; Japan's aid linked to whaling votes (Hoang p. 613).", "exam_tip": "Evaluate aid by type and motive, and compare it with trade.", "related": ["Humanitarian aid", "Development aid", "Tied aid"]}, {"term": "Humanitarian aid", "level": "SL/HL", "definition": "Short-term emergency assistance, such as food, shelter and medical care, in response to disasters or conflict.", "explanation": "It saves lives but does not by itself build long-term capacity, and it can disrupt local markets if it lasts too long.", "example": "Live Aid raised about £150m for the Ethiopian famine in 1985 (Hoang p. 566).", "exam_tip": "Distinguish it from development aid.", "related": ["Development aid", "Foreign aid"]}, {"term": "Development aid", "level": "SL/HL", "definition": "Longer-term assistance, such as grants, soft loans and project or programme aid, aimed at improving infrastructure, health, education and institutions.", "explanation": "It aims to raise productive capacity and break the poverty cycle. Soft loans must be repaid, adding to debt.", "example": "Donor-funded vaccination and clean-water programmes.", "exam_tip": "Name the form: grant, soft loan, project or programme aid.", "related": ["Humanitarian aid", "Official Development Assistance (ODA)"]}, {"term": "Tied aid", "level": "SL/HL", "definition": "Aid that must be spent on goods and services from the donor country.", "explanation": "It is criticized as a hidden subsidy to donor firms and may not suit the recipient's needs or be the cheapest option, but it does ensure the money is spent as intended (TT, p. 614).", "example": "A loan that must be used to buy machinery from the donor's firms.", "exam_tip": "Give both the criticism and the defence.", "related": ["Foreign aid"]}, {"term": "Debt relief", "level": "SL/HL", "definition": "The partial or total cancellation, or rescheduling, of a country's external debt.", "explanation": "It frees revenue from interest payments for health, education and infrastructure. The HIPC initiative of the IMF and World Bank covered 39 heavily indebted poor countries. Relief can encourage further borrowing if governance is weak.", "example": "Mozambique received HIPC relief, but later hid about $2 bn of loans, and donors suspended support (Hoang p. 630).", "exam_tip": "Not all debt is harmful: explain when it becomes a problem.", "related": ["International Monetary Fund (IMF)", "World Bank"]}, {"term": "Official Development Assistance (ODA)", "level": "SL/HL", "definition": "Government aid designed to promote the economic development and welfare of developing countries.", "explanation": "The UN target is 0.7% of donor GNI, which only a few donors meet.", "example": "The USA is the largest donor by value ($31.08 bn); Sweden gave 1.40% of GDP (Hoang Table 36.4, p. 617).", "exam_tip": "Compare value with share of GNI.", "related": ["Foreign aid", "Non-governmental organization (NGO)"]}, {"term": "Non-governmental organization (NGO)", "level": "SL/HL", "definition": "A non-profit organization independent of government that delivers aid, runs development projects and campaigns.", "explanation": "NGOs often work closely with local communities and can reach people governments miss, but they depend on donations and may be poorly coordinated.", "example": "World Vision, Oxfam, Save the Children, Médecins Sans Frontières, CARE (Hoang p. 617).", "exam_tip": "Use NGOs as an example of non-government strategies.", "related": ["Social enterprise", "Foreign aid"]}, {"term": "World Bank", "level": "SL/HL", "definition": "A development lender founded in 1944, made up of the IBRD, which lends to middle-income countries, and the IDA, which gives interest-free loans of up to 30 years and grants to the poorest.", "explanation": "It funds infrastructure, health, education and institutional reform. Critics point to conditions attached to loans and to projects that suit lenders more than borrowers.", "example": "World Bank loans in 2018 included $859m to India (Hoang p. 618).", "exam_tip": "Remember it is two institutions (CM, p. 619).", "related": ["International Monetary Fund (IMF)", "Debt relief"]}, {"term": "International Monetary Fund (IMF)", "level": "SL/HL", "definition": "An international organization that oversees the international monetary system and lends short term to countries with balance of payments problems, usually with conditions.", "explanation": "IMF loans stabilize economies in crisis, but conditions such as spending cuts can hurt the poor in the short run.", "example": "IMF lending to Portugal, Ireland and Greece after 2008. The book gives 188 members; there were 190 by 2020 and 191 after 2024.", "exam_tip": "Distinguish its short-term role from the World Bank's long-term development lending.", "related": ["World Bank", "Debt relief"]}]}, {"name": "Institutional change", "terms": [{"term": "Microfinance", "level": "HL", "definition": "Financial services, especially small loans, for people on low incomes who cannot use conventional banks.", "explanation": "Joint liability replaces collateral: group members cover for each other, so repayment rates are high. Microfinance cannot rescue businesses that are not viable, and borrowers can fall into debt stress.", "example": "Muhammad Yunus's Grameen Bank in Bangladesh (Nobel Peace Prize 2006).", "exam_tip": "Show it as a break point in the poverty cycle.", "related": ["Mobile banking", "Land rights"]}, {"term": "Mobile banking", "level": "HL", "definition": "Carrying out financial transactions remotely on a mobile phone.", "explanation": "It brings saving, payments and transfers to people without a bank branch nearby, cutting costs and supporting small businesses.", "example": "M-Pesa, launched in Kenya in 2007, had around 17 million Kenyan and 7 million Tanzanian accounts within five years (Hoang p. 622).", "exam_tip": "Link it to financial inclusion and SDG 8.", "related": ["Microfinance"]}, {"term": "Land rights", "level": "HL", "definition": "The ability to obtain, use and hold land securely.", "explanation": "Secure title lets farmers keep the returns from improving land and use it as collateral for loans. Women are often denied land rights, which limits their access to credit.", "example": "Land-titling programmes that give farmers legal ownership of land they have long farmed.", "exam_tip": "Connect land rights to property rights as a barrier in Chapter 35.", "related": ["Microfinance"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('strategieslab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch36.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

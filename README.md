@@ -35,6 +35,8 @@ aligned to the IB Economics guide.
   - [Chapter 32: Balance of payments](https://sevketgunduz.github.io/ib-economics/ch32-balance-of-payments-lab.html)
   - [Chapter 33: Sustainable development](https://sevketgunduz.github.io/ib-economics/ch33-sustainable-development-lab.html)
   - [Chapter 34: Measuring development](https://sevketgunduz.github.io/ib-economics/ch34-measuring-development-lab.html)
+  - [Chapter 35: Barriers to economic growth and/or economic development](https://sevketgunduz.github.io/ib-economics/ch35-barriers-lab.html)
+  - [Chapter 36: Economic growth and/or economic development strategies](https://sevketgunduz.github.io/ib-economics/ch36-strategies-lab.html)
 
 The [site's front page](https://sevketgunduz.github.io/ib-economics/) shows the whole course
 map, so the labs already written and those still to come are both visible.
