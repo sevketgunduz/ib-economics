@@ -1,0 +1,573 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equity Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+svg .cfbox{fill:var(--panel2);stroke:var(--ink);stroke-width:1.5} svg .cfsec{fill:var(--panel);stroke:var(--muted);stroke-width:1.2}
+svg .cft{fill:var(--ink);font:700 13px var(--sans)} svg .cfs{fill:var(--ink);font:600 11.5px var(--sans)} svg .cfl{font:700 12px var(--mono)}
+.cflegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px} .cflegend span::before{content:"";display:inline-block;width:18px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:5px}
+#txtab td,#txtab th{padding:4px 6px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Equity Lab <span>IB Economics 2.12 · Hoang Ch 15 · HL only</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <span class="badge b-hl">HL</span>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 2 · Microeconomics · Chapter 15 · Higher Level</p><h1>If markets reward productivity, why do some people start the race so far ahead?</h1>
+  <p class="lead">Build the circular flow of income and see where inequality enters it: who owns the factors, who can save, how taxes and transfers are designed, and what a country exports. Then run the numbers: an inheritance that compounds, a tax system you design, and a coffee economy that pays for imported tablets.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 217–224. HL material is marked <span class="badge b-hl">HL</span>. This whole chapter is HL.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="flowstock"><div class="shead"><span class="num">02</span><h2>Income or wealth?</h2><p><b>Income</b> is a <i>flow</i>: money received over a period, such as wages, rent, interest and profit. <b>Wealth</b> is a <i>stock</i>: the value of assets owned at a point in time, such as property, land, shares and savings (Hoang pp. 217–218). A useful test: does it need “per month” or “per year” to make sense? Then it is income.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="fwn"></span><span class="score" id="fwsc"></span></div><p id="fwq"></p>
+   <div class="row"><button class="btn" data-fw="inc">Income (a flow)</button><button class="btn" data-fw="wea">Wealth (a stock)</button></div><p class="fb" id="fwfb"></p><div class="row"><button class="btn pri" id="fwnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="build"><div class="shead"><span class="num">03</span><h2>Diagram builder: the circular flow and inequality</h2><p>The circular flow of income model is required in three parts of the syllabus (1.1, 2.12 and 3.1), so learn to draw it accurately (Hoang top tip, p. 223). Here it is built one flow at a time (Fig 15.2, p. 219), with the way each flow can widen inequality.</p></div>
+  <div class="lab lab2"><div><div id="cffig"></div><div class="cflegend"><span style="color:var(--demand)">money flow</span><span style="color:var(--muted)">real flow (dashed)</span><span style="color:var(--bad)">leakage</span><span style="color:var(--good)">injection</span></div></div>
+   <div><h3 id="cft"></h3><p id="cfx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="cfprev">← Back</button><button class="btn pri" id="cfnext">Next step →</button><div class="dots" id="cfdots"></div></div></div></div>
+</section>
+
+<section class="step" id="balance"><div class="shead"><span class="num">04</span><h2>Leakages against injections</h2><p>Saving, taxes and imports leave the flow; investment, government spending and exports enter it. If leakages are larger than injections, national income, output and jobs fall, and Hoang links this to growing inequality (p. 223). Set the flows; arrow widths follow your numbers.</p></div>
+  <div class="lab lab2"><div id="bafig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-ba="0">Course plan example</button><button class="btn" data-ba="1">Coffee prices collapse (X falls)</button><button class="btn" data-ba="2">Stimulus (G rises)</button></div>
+   <div class="two" style="gap:4px 14px">
+    <label class="ctl" for="baS"><span>Saving S ($ bn)</span><input type="range" id="baS" min="0" max="400" step="10" value="200"><output id="baSo"></output></label>
+    <label class="ctl" for="baI"><span>Investment I ($ bn)</span><input type="range" id="baI" min="0" max="400" step="10" value="180"><output id="baIo"></output></label>
+    <label class="ctl" for="baT"><span>Taxes T ($ bn)</span><input type="range" id="baT" min="0" max="400" step="10" value="300"><output id="baTo"></output></label>
+    <label class="ctl" for="baG"><span>Government spending G ($ bn)</span><input type="range" id="baG" min="0" max="400" step="10" value="280"><output id="baGo"></output></label>
+    <label class="ctl" for="baM"><span>Imports M ($ bn)</span><input type="range" id="baM" min="0" max="400" step="10" value="250"><output id="baMo"></output></label>
+    <label class="ctl" for="baX"><span>Exports X ($ bn)</span><input type="range" id="baX" min="0" max="400" step="10" value="220"><output id="baXo"></output></label></div>
+   <dl class="read" id="baread"></dl><p class="explain" id="bax"></p></div></div>
+</section>
+
+<section class="step" id="wealth"><div class="shead"><span class="num">05</span><h2>Two graduates, two inheritances</h2><p>Ana and Ben graduate with the same grades and go on to earn the same salary. Ana’s parents give her $150,000 towards a flat; Ben starts with $40,000 of student debt and pays rent. Both save the same amount from their salary each year, and Ana also keeps the rent she does not have to pay. Wealth earns a return; debt costs the same rate.</p></div>
+  <div class="lab lab2"><div id="wtfig"></div><div>
+   <label class="ctl" for="wtr"><span>Return on wealth, and interest on debt (% a year)</span><input type="range" id="wtr" min="0" max="8" step="0.5" value="5"><output id="wtro"></output></label>
+   <label class="ctl" for="wts"><span>Each saves from salary ($ a year)</span><input type="range" id="wts" min="0" max="20000" step="1000" value="5000"><output id="wtso"></output></label>
+   <label class="ctl" for="wtrent"><span>Ben’s rent, which Ana does not pay ($ a year)</span><input type="range" id="wtrent" min="0" max="20000" step="1000" value="10000"><output id="wtrento"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="wttax" aria-pressed="false">Inheritance tax: 40% above $50,000</button></div>
+   <dl class="read" id="wtread"></dl><p class="explain" id="wtx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">The course plan’s scenario, extended to 30 years. Salaries, saving and rent are held constant for simplicity.</p></div></div>
+</section>
+
+<section class="step" id="tax"><div class="shead"><span class="num">06</span><h2>Design a tax and transfer system</h2><p>In the circular flow, taxes are a leakage and government spending an injection, and their design decides who pays and who gains (Hoang pp. 220–221). Five households each stand for a fifth of the population. Income tax is 0% on the first $10,000, a basic rate up to $60,000 and a top rate above that. Try the presets, then design your own.</p></div>
+  <div class="lab lab2"><div id="txfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-tx="0">Narrow (like Hong Kong)</button><button class="btn" data-tx="1">Wide (like Sweden)</button><button class="btn" data-tx="2">No income tax (like Saudi Arabia)</button></div>
+   <label class="ctl" for="txb"><span>Basic rate, $10,000–$60,000 (%)</span><input type="range" id="txb" min="0" max="40" step="1" value="10"><output id="txbo"></output></label>
+   <label class="ctl" for="txt"><span>Top rate, above $60,000 (%)</span><input type="range" id="txt" min="0" max="60" step="1" value="17"><output id="txto"></output></label>
+   <label class="ctl" for="txr"><span>Transfer to each of the two poorest households ($ a year)</span><input type="range" id="txr" min="0" max="12000" step="500" value="0"><output id="txro"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="txvat" aria-pressed="false">Add a 10% sales tax</button></div>
+   <dl class="read" id="txread"></dl><p class="explain" id="txx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative incomes and simplified bands. Top rates in the presets follow Hoang Table 15.2 (p. 221): Hong Kong 17%, Sweden 57.2% (rounded to 57%), Saudi Arabia 0%. Poorer households spend a larger share of their income, so they pay more sales tax as a share of income.</p></div>
+   <div style="grid-column:1/-1;overflow-x:auto"><table id="txtab"></table></div></div>
+</section>
+
+<section class="step" id="trade"><div class="shead"><span class="num">07</span><h2>Coffee for tablets: inequality between countries</h2><p>Honduras, with GDP per capita of about $2,200, depends heavily on coffee exports, and world coffee prices swing widely (Hoang Fig 15.4, pp. 222–223). It sells raw beans with little value added and imports high value-added goods such as tablets. Move the coffee price and see what happens to exports (an injection) against imports (a leakage).</p></div>
+  <div class="lab lab2"><div id="trfig"></div><div>
+   <label class="ctl" for="trp"><span>World coffee price (index, 2015 = 100)</span><input type="range" id="trp" min="50" max="160" step="5" value="100"><output id="trpo"></output></label>
+   <label class="ctl" for="trv"><span>Share of the crop roasted and branded at home (%)</span><input type="range" id="trv" min="0" max="50" step="5" value="0"><output id="trvo"></output></label>
+   <dl class="read" id="trread"></dl><p class="explain" id="trx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model: 420,000 tonnes of coffee a year, green beans at $3.10 a kg when the index is 100, roasted and branded coffee worth three times as much, and $1.6 bn of manufactured imports. A $400 tablet stands for those imports.</p></div></div>
+</section>
+
+<section class="step" id="causes"><div class="shead"><span class="num">08</span><h2>Where does the inequality come from?</h2><p>For a Paper 1 (a) answer you need several causes, each tied to the circular flow (Hoang P1 Q15.1, p. 223). Sort each example by its main cause.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="csn"></span><span class="score" id="cssc"></span></div><p id="csq"></p>
+   <div class="row"><button class="btn" data-cs="fac">Ownership of wealth (S and I)</button><button class="btn" data-cs="hum">Human capital and discrimination</button><button class="btn" data-cs="tax">Taxes and transfers (T and G)</button><button class="btn" data-cs="trd">Trade (X and M)</button></div><p class="fb" id="csfb"></p><div class="row"><button class="btn pri" id="csnext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Equity Lab · based on the IB Economics guide (2.12 The market's inability to achieve equity (HL only)) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 15: Fig 15.2 and Fig 15.6 (circular flow, withdrawals and injections), Fig 15.4 (coffee price index), Table 15.1 (PRIO Women, Peace and Security Index) and Table 15.2 (tax rates, 2020). The inheritance, tax and coffee models are illustrative and labelled on the page. Measuring inequality with the Lorenz curve and Gini coefficient is covered in Unit 3.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='equitylab';
+const GOALS=[['Distinguish income (a flow) from wealth (a stock), and income inequality from wealth inequality',1],['Draw the circular flow of income model with leakages (S, T, M) and injections (I, G, X)',1],['Explain how factor ownership, human capital, inheritance and discrimination lead to unequal incomes in a free market',1],['Explain how the design of taxes, government spending and transfers affects inequality',1],['Explain how dependence on low value-added primary exports widens inequality between countries',1],['Write a Paper 1 (a) answer on why the free market may lead to inequality',1]];
+const TERMS=[['Income','A flow of money received over a period as payment for factors of production: wages, rent, interest and profit, plus transfers.',1],
+['Wealth','A stock of assets owned at a point in time, such as property, land, shares and savings, minus debts.',1],
+['Income inequality','An uneven distribution of income among individuals or households, or between countries.',1],
+['Wealth inequality','An uneven distribution of assets; usually much greater than income inequality, because wealth builds up and is passed on.',1],
+['Equity','Fairness in the distribution of income and wealth: a normative idea, not the same as equality.',1],
+['Circular flow of income model','Money flowing between households and firms (factor incomes and spending), with leakages (S, T, M) and injections (I, G, X).',1],
+['Leakages (withdrawals)','Income that leaves the circular flow and is not spent on domestic output: saving, taxation and imports.',1],
+['Injections','Spending that enters the circular flow from outside the household–firm loop: investment, government spending and exports.',1],
+['Human capital','The skills, knowledge, qualifications and experience of workers; more of it usually means higher productivity and pay.',1],
+['Inheritance','Wealth passed from one generation to the next, which lets inequality persist regardless of effort.',1],
+['Disposable income','Household income after direct taxes and after transfers are received; a better guide to living standards than gross income.',1],
+['Progressive tax','A tax where the share of income paid rises as income rises; it reduces income inequality.',1],
+['Narrow tax structure','A small gap between the highest and lowest tax rates and few taxes (e.g. Hong Kong); it does little to redistribute.',1],
+['Marginal tax rate','The percentage of an extra dollar of income paid in tax.',1],
+['Transfer payments','Payments from government to individuals, such as unemployment benefit, pensions and child benefit, with no output in return.',1],
+['Value added','The increase in a product’s value at each stage of production; raw commodities have low value added.',1]];
+const CASES=[['Coffee farmers in Honduras','Honduras, with GDP per capita of about $2,200, relies heavily on coffee exports (Hoang pp. 222–223). World coffee prices fell sharply between 2016 and 2019 to their lowest level in over a decade (Fig 15.4). Farmers sell raw beans for a small share of the retail price, while roasting, branding and café sales, most of the value added, happen in high-income countries. Honduras imports high value-added goods such as smartphones and tablets.',
+ ['How does the circular flow explain lower incomes in Honduras?','Why does primary-sector dependence widen the gap between countries?','What could reduce this inequality?'],
+ ['Exports are an injection: lower coffee prices reduce export revenue and so the income flowing to Honduran households. Imports of high-value goods are a leakage; if M > X there is a net leakage, so national income and employment fall.','Low value added in primary production means low factor incomes for farmers, while the value added, and the profit, go to firms in richer countries. Prices are also volatile, so incomes are unstable.','Diversification, Fairtrade premiums, roasting and branding at home, and investment in human capital (developed further in Unit 4).']],
+['Hong Kong’s narrow tax structure','Hong Kong has a top salaries tax rate of 17%, no sales tax and a corporate tax of 16.5% (Hoang Table 15.2). Its Gini coefficient is one of the highest among high-income economies (about 0.47 after taxes and transfers in 2016), while Sweden, with a top rate of 57.2%, has a Gini of about 0.28. Hong Kong property prices are among the highest in the world.',
+ ['How does the tax system affect the distribution of income?','Why is wealth inequality even larger than income inequality?','What are the trade-offs of a more progressive system?'],
+ ['In the circular flow T is a leakage and G an injection; a narrow structure with a low top rate takes a small share from high earners, so post-tax incomes stay very unequal, and little is available for transfers.','Rising property prices raise the wealth of existing owners (a stock), which earns further income (rent) and compounds; renters fall further behind.','Higher marginal rates and transfers reduce inequality, but very high rates may weaken incentives to work and invest, and Hong Kong’s low taxes are part of its competitiveness.']],
+['Two graduates, two inheritances','Ana and Ben graduate from the same university with the same grades. Ana’s parents give her $150,000 towards a flat; Ben starts with $40,000 of student debt and rents. After ten years their salaries are similar, but Ana owns an asset worth $400,000 while Ben has savings of $20,000.',
+ ['Why do their wealth positions differ so much?','How does the circular flow (S and I) explain this?','Should the government intervene?'],
+ ['Their incomes (flows) are similar but their wealth (stocks) is very different because of inheritance.','Ana’s wealth earns returns and saves her rent, so she can save and invest more; Ben’s rent goes to property owners and his debt repayments cut his saving. The gap compounds.','Possible interventions: inheritance and property taxes, support for first-time buyers, free higher education. Each has trade-offs between incentives and fairness.']],
+['Gender and the cocoa farm','Fairtrade reported in 2020 that the average female cocoa farmer earns about $0.30 a day, against the World Bank’s extreme poverty line of $1.90 (Hoang p. 219). The PRIO Women, Peace and Security Index ranks Norway first and Yemen last of 167 countries (Table 15.1, p. 220).',
+ ['Why might women in a free market earn less than men?','Link your answer to the circular flow.','What can governments do?'],
+ ['Less access to education and training (human capital), to land and credit, and discrimination in pay and hiring lower women’s factor incomes.','Women supply labour (a factor service) but receive smaller factor incomes; with little income they cannot save, so they cannot build wealth.','Anti-discrimination laws, equal-pay rules, girls’ education, land rights and access to credit.']]];
+const MCQ=[['Which of the following is wealth rather than income?',['A monthly salary','Rent received each month','A portfolio of shares','Interest paid each year'],2,'Shares are a stock of assets held at a point in time; the others are flows over a period.',1],
+['The three leakages from the circular flow are…',['investment, government spending and exports','saving, taxation and imports','consumption, saving and investment','wages, rent and interest'],1,'S, T and M leave the flow; I, G and X are the injections.',1],
+['In a free market, a person’s income depends mainly on…',['how hard they work','the quantity, productivity and scarcity of the factors they own','the government’s view of fairness','their consumption'],1,'Market incomes reward factor ownership and scarcity, which depend on inheritance, education and discrimination as well as effort.',1],
+['Why is wealth inequality usually greater than income inequality?',['Wealth is taxed more heavily','Wealth accumulates, earns further income and is inherited','Wealth is measured per month','Income includes transfers'],1,'Gaps in a stock compound over time and pass between generations.',1],
+['A progressive tax is one where…',['everyone pays the same amount','the share of income paid in tax rises as income rises','the share of income paid falls as income rises','only firms pay'],1,'Higher marginal rates on higher income bands mean the rich pay a larger share.',1],
+['A narrow tax structure, as in Hong Kong, tends to…',['reduce inequality strongly','do little to redistribute income','raise the top marginal rate','remove all indirect taxes'],1,'With a small gap between top and bottom rates, post-tax incomes stay unequal (Hoang pp. 220–221).',1],
+['If S + T + M > I + G + X, national income will tend to…',['rise','fall','stay the same','double'],1,'More leaves the flow than enters it, so output and employment fall (Hoang p. 223).',1],
+['Why does dependence on coffee exports widen inequality between countries?',['Coffee has high value added','Coffee has low value added and volatile prices, while high value-added goods are imported','Coffee is an import','Coffee is a public good'],1,'Low and unstable export earnings against expensive imports mean a net leakage (Hoang pp. 222–223).',1],
+['Disposable income is…',['gross income before tax','income after direct taxes and transfers','total wealth','income from exports'],1,'It is what households can actually spend or save.',1]];
+const QF=[['Is income a stock or a flow?','A flow: money received over a period of time.',1],
+['Name the four factor incomes.','Wages (labour), rent (land), interest (capital) and profit (enterprise).',1],
+['What are the three leakages from the circular flow?','Saving, taxation and imports (S, T, M).',1],
+['What are the three injections?','Investment, government spending and exports (I, G, X).',1],
+['Give two reasons a free market produces unequal incomes.','Unequal ownership of factors (wealth and inheritance), and differences in human capital, bargaining power and discrimination.',1],
+['Why is wealth inequality usually greater than income inequality?','Wealth accumulates, earns further income and is inherited, so gaps compound across generations.',1],
+['What is a progressive tax?','A tax where the proportion of income paid rises as income rises.',1],
+['How do transfer payments reduce inequality?','They raise the disposable incomes of low-income groups, such as the unemployed and pensioners, funded by taxes.',1],
+['Why does dependence on primary exports widen inequality between countries?','Primary goods have low value added and volatile prices, while high value-added goods are imported, so there is a net leakage of income.',1],
+['What happens to national income if S + T + M > I + G + X?','It falls, reducing output and employment.',1],
+['How can gender discrimination lead to income inequality?','Women may be paid less, have less access to education and credit, or be kept out of high-paid jobs, which lowers their factor incomes.',1]];
+const MI=[['“Income and wealth are the same thing”','Income is a flow over time; wealth is a stock of assets at a point in time (Hoang pp. 217–218).'],
+['“Equity means equality”','Equity is about fairness, a value judgement; an equitable distribution need not be equal.'],
+['“Inequality is only about individuals”','It also exists between regions and countries, so write in context (Hoang top tip, p. 218).'],
+['“A higher top tax rate always reduces inequality”','It depends on the whole system: bands, avoidance, indirect taxes, transfers and spending.'],
+['“The circular flow is only a macro tool”','It appears in 1.1, 2.12 and 3.1, and can show how the pattern of flows causes inequality (Hoang p. 223).'],
+['“Free markets pay people what they deserve”','Market incomes reflect the productivity and scarcity of the factors people own, which depend on inheritance, education and discrimination as well as effort.']];
+const EX=[['Paper 1 (a) · HL · 10 marks','Using the circular flow of income model, explain why the free market may lead to an unequal distribution of income and wealth.',['Define income, wealth and the circular flow; draw the full model with S, T, M and I, G, X, clearly labelled.','Factor incomes depend on the factors owned: unequal ownership and inheritance mean unequal incomes.','S and I: only high earners can save; savings become wealth, which earns interest and profit, so gaps compound.','Human capital and discrimination lower some groups’ factor incomes (e.g. female cocoa farmers at $0.30 a day).','T and G: a narrow tax structure redistributes little; M and X: low value-added exports and a net leakage between countries. Use real examples.']],
+['Paper 1 (b) · HL · 15 marks','Using real-world examples, evaluate the view that a free market economy cannot achieve equity without government intervention.',['Define equity, a free market and the role of government.','Why markets fail: factor ownership, inheritance, discrimination, unequal bargaining power (examples: Hong Kong, gender pay gaps).','Interventions: progressive taxes, transfers, merit goods such as education and health, anti-discrimination laws.','Counter-arguments: incentives, government failure, private charity and Fairtrade, growth that lifts incomes.','Judgement: equity is normative; some intervention is usually needed, but its design matters.']],
+['Paper 2 · HL · 2 marks','Distinguish between income and wealth.',['Income is a flow of money received over a period (wages, rent, interest, profit); wealth is a stock of assets owned at a point in time (property, shares, savings).']],
+['Paper 2 · HL · 4 marks','Using the circular flow model, explain how a narrow tax structure may contribute to income inequality.',['A circular flow diagram showing T as a leakage and G (including transfers) as an injection.','A narrow structure has a small gap between top and bottom rates, so high earners pay a similar share to low earners.','Post-tax incomes stay unequal, and less revenue is available for transfers to low-income households.','Example: Hong Kong’s 17% top rate (Table 15.2).']],
+['Paper 2 · HL · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the extent to which dependence on coffee exports explains inequality between Honduras and high-income countries.',['Explain X as an injection and M as a leakage; falling coffee prices and M > X reduce national income.','Low value added in raw coffee; value added and profit captured in high-income countries; price volatility.','Other causes: human capital, institutions, gender inequality, land ownership within Honduras.','Use the data (GDP per capita about $2,200, the coffee price index).','Judgement on how far coffee dependence is the main cause.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const press=(id,on)=>$(id).setAttribute('aria-pressed',on), pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+const usd=v=>(v<0?'−$':'$')+f0(Math.abs(v)), big=v=>(v<0?'−':'')+(Math.abs(v)>=1e6?'$'+f2(Math.abs(v)/1e6)+'m':'$'+f0(Math.abs(v)/1000)+'k');
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const giniOf=v=>{const T=v.reduce((s,x)=>s+x,0),n=v.length;let c=0,sum=0;v.slice().sort((a,b)=>a-b).forEach(x=>{const p=c;c+=x/T;sum+=(p+c)/n});return 1-sum};
+
+/* 02 income or wealth */
+const FW=shuffle([['A teacher’s salary of $3,000 a month.','inc','Wages: a flow paid for labour.'],
+['A house worth $350,000.','wea','An asset valued at a point in time. If it is rented out, the rent it earns is income.'],
+['Rent of $1,200 a month received from a tenant.','inc','Rent: the factor income from land and property.'],
+['Shares in a company worth $20,000.','wea','A financial asset, part of the owner’s wealth.'],
+['Dividends of $800 a year paid on those shares.','inc','Profit paid out to owners: a flow that wealth generates.'],
+['Savings of $15,000 in a bank account.','wea','Saving (a flow) builds up into savings (a stock).'],
+['Interest of $300 a year on those savings.','inc','Interest: the factor income from capital.'],
+['Farmland inherited from a grandparent.','wea','Inheritance passes wealth across generations; the land can then earn rent.'],
+['A government pension of $900 a month.','inc','A transfer payment: income, though not a factor income.'],
+['A $40,000 student loan.','wea','A debt: it reduces net wealth (assets minus debts).']],3);
+const FWL={inc:'Income (a flow)',wea:'Wealth (a stock)'};
+
+/* 03–04 circular flow */
+const CFC={m:'var(--demand)',r:'var(--muted)',l:'var(--bad)',j:'var(--good)'};
+const SEC=[['Financial sector','S','I',140,180],['Government','T','G',200,200],['Rest of the world','M','X',260,220]];
+function cfSVG(pre,k,val){const W=640,H=372;
+ const mk=Object.keys(CFC).map(c=>`<marker id="${pre}${c}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0 L10 5 L0 10z" style="fill:${CFC[c]}"/></marker>`).join('');
+ const ln=(d,c,w,dash)=>`<path d="${d}" style="fill:none;stroke:${CFC[c]};stroke-width:${w||2.4}${dash?';stroke-dasharray:6 5':''}" marker-end="url(#${pre}${c})"/>`;
+ const tx=(x,y,t,cls,a,col)=>`<text class="${cls||'cfs'}" x="${x}" y="${y}" text-anchor="${a||'middle'}"${col?` style="fill:${col}"`:''}>${t}</text>`;
+ const wd=v=>val?1.5+v/40:2.4;
+ let s=`<defs>${mk}</defs>`;
+ if(k>=1){s+=ln('M80 165 V50 H560 V161','r',2,1)+tx(320,43,'Factor services: land, labour, capital, enterprise');
+  s+=ln('M560 235 V336 H80 V239','r',2,1)+tx(320,354,'Goods and services')}
+ if(k>=2){s+=ln('M520 165 V96 H120 V161','m')+tx(320,113,'Factor incomes: wages, rent, interest, profit');
+  s+=ln('M120 235 V296 H520 V239','m')+tx(320,289,'Consumer spending (C)')}
+ SEC.forEach(([name,L,J,sy,hy],i)=>{if(k<3+i)return;
+  s+=ln(`M180 ${hy} H212 V${sy} H241`,'l',wd(val&&val[L]))+ln(`M395 ${sy} H428 V${hy} H456`,'j',wd(val&&val[J]));
+  s+=`<rect class="cfsec" x="245" y="${sy-14}" width="150" height="28" rx="6"/>`+tx(320,sy+4,name);
+  s+=tx(228,sy-7,val?L+' '+val[L]:L,'cfl','middle',CFC.l)+tx(412,sy-7,val?J+' '+val[J]:J,'cfl','middle',CFC.j)});
+ s+=`<rect class="cfbox" x="30" y="165" width="150" height="70" rx="8"/>`+tx(105,196,'Households','cft')+tx(105,214,'own the factors')
+  +`<rect class="cfbox" x="460" y="165" width="150" height="70" rx="8"/>`+tx(535,196,'Firms','cft')+tx(535,214,'produce output');
+ return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="Circular flow of income model">${s}</svg>`}
+const CFS=[['Households and firms','Households own the factors of production: land, labour, capital and enterprise. Firms hire them to produce goods and services. Start with these two boxes.'],
+['The real flows','Households supply <b>factor services</b> to firms, and firms supply <b>goods and services</b> to households. Draw these as dashed arrows; they move the opposite way to the money.'],
+['The money flows','Firms pay <b>factor incomes</b>: wages, rent, interest and profit. Households spend them on output (<b>consumption, C</b>). <b>Inequality enters here:</b> each household’s income depends on the factors it owns and how productive and scarce they are. A landowner, a shareholder and a cleaner receive very different incomes.'],
+['The financial sector: S out, I in','<b>Saving</b> leaves the flow; banks lend it to firms for <b>investment</b>. Only households with spare income can save, and savings become wealth that earns interest and profit, so the gap compounds. Large firms and multinationals can invest far more than small firms (Hoang pp. 219–220).'],
+['The government: T out, G in','<b>Taxes</b> leave the flow; <b>government spending</b>, including transfer payments, returns to it. Their design decides who pays and who benefits: a progressive system with transfers narrows the gap, a narrow structure such as Hong Kong’s does little (pp. 220–221).'],
+['The rest of the world: M out, X in','<b>Imports</b> leave the flow; <b>exports</b> enter it. A country that exports low value-added commodities, such as coffee, and imports high value-added goods earns little and may run M > X, a net leakage that widens the gap between countries (pp. 222–223).'],
+['Leakages against injections','In equilibrium S + T + M = I + G + X. If leakages exceed injections, national income, output and jobs fall, and Hoang links this to rising inequality (p. 223). Your diagram is complete: in an exam, label every flow and say how it creates inequality, not just what it is.']];
+function drawCf(k){$('#cffig').innerHTML=cfSVG('cf',Math.min(k,5))}
+const BAP=[[200,300,250,180,280,220],[200,300,250,180,280,120],[200,300,250,180,360,220]],BAK=['S','T','M','I','G','X'];
+function drawBa(){const v={};BAK.forEach(k=>{v[k]=num('#ba'+k);$('#ba'+k+'o').textContent=v[k]});
+ $('#bafig').innerHTML=cfSVG('ba',5,v);
+ const L=v.S+v.T+v.M,J=v.I+v.G+v.X,d=J-L;
+ $('#baread').innerHTML=`<dt>Leakages S + T + M</dt><dd>$${L} bn</dd><dt>Injections I + G + X</dt><dd>$${J} bn</dd><dt>Injections − leakages</dt><dd>${d>0?'+':d<0?'−':''}$${Math.abs(d)} bn</dd><dt>National income will tend to…</dt><dd>${d>0?'rise':d<0?'fall':'stay the same'}</dd>`;
+ $('#bax').innerHTML=d<0?`$${-d} bn more leaves the flow than enters it, so spending on domestic output falls: firms cut output and jobs and national income falls until leakages shrink to match injections. Job losses tend to hit low-skilled and low-paid workers first, which widens inequality.`+(v.M>v.X?` Imports exceed exports by $${v.M-v.X} bn, a net leakage abroad.`:'')
+  :d>0?`Injections exceed leakages by $${d} bn, so spending, output and employment rise until leakages, which grow with income, catch up. Higher employment raises low incomes most, but in an overheating economy asset prices may rise too, helping those who already own wealth.`
+  :'Leakages equal injections: national income is in equilibrium and has no tendency to change.'}
+BAK.forEach(k=>$('#ba'+k).addEventListener('input',()=>{$$('[data-ba]').forEach(x=>x.setAttribute('aria-pressed',false));drawBa()}));
+$$('[data-ba]').forEach(b=>b.addEventListener('click',()=>{BAP[+b.dataset.ba].forEach((v,i)=>setv('#ba'+BAK[i],v));$$('[data-ba]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBa()}));
+
+/* 05 inheritance */
+const wtPath=(w0,save,r)=>{const a=[w0];for(let t=1;t<=30;t++)a.push(a[t-1]*(1+r)+save);return a};
+function drawWt(){const r=num('#wtr')/100,s=num('#wts'),rent=num('#wtrent'),tax=pressed('#wttax');$('#wtro').textContent=f1(r*100)+'%';$('#wtso').textContent=usd(s);$('#wtrento').textContent=usd(rent);
+ const gift=tax?150000-0.4*100000:150000,A=wtPath(gift,s+rent,r),B=wtPath(-40000,s,r);
+ const top=Math.max(A[30],B[30],200000),step=top>4e6?1e6:top>2e6?5e5:top>8e5?2e5:1e5,ymax=Math.ceil(top*1.08/step)*step;
+ const g=Plot({xmax:30,ymax,xl:'Years after graduating',yl:'Net wealth ($)',L:62});
+ for(let y=step;y<ymax;y+=step)g.yt(y,big(y));[10,20,30].forEach(t=>g.xt(t,t));
+ g.pts(A.map((w,t)=>[t,w]),'d');
+ const bp=B.map((w,t)=>[t,w]).filter(p=>p[1]>=0);if(bp.length>1)g.pts(bp,'s');
+ g.text(20,A[20]+ymax*.04,'Ana','ld','end');if(B[30]>0)g.text(29.5,B[30]+ymax*.04,'Ben','ls','end');
+ $('#wtfig').innerHTML=g.svg('Net wealth of Ana and Ben over 30 years');
+ const debt=B.findIndex(w=>w>=0);
+ $('#wtread').innerHTML=`<dt>Ana starts with</dt><dd>${usd(gift)}${tax?' (after $40,000 tax)':''}</dd><dt>After 10 years: Ana / Ben</dt><dd>${big(A[10])} / ${big(B[10])}</dd><dt>After 30 years: Ana / Ben</dt><dd>${big(A[30])} / ${big(B[30])}</dd><dt>Gap: at the start → after 30 years</dt><dd>${big(gift+40000)} → ${big(A[30]-B[30])}</dd><dt>Income from wealth in year 30: Ana / Ben</dt><dd>${usd(r*A[30])} / ${usd(Math.max(0,r*B[30]))} a year</dd><dt>Ben in debt for</dt><dd>${debt<0?'all 30 years':debt===0?'no years':debt+' year'+(debt>1?'s':'')}</dd>`;
+ $('#wtx').innerHTML=`Their salaries, a <b>flow</b>, are identical, yet the gap in their <b>stock</b> of wealth ${Math.abs(A[30]-B[30]-gift-40000)<1?'stays at '+big(gift+40000):'grows from '+big(gift+40000)+' to '+big(A[30]-B[30])}. `+(r?`Ana’s gift earns a return, which compounds; she keeps the ${usd(rent)} a year that Ben pays in rent to a property owner; and Ben’s debt costs him interest before he can save. By year 30 Ana’s wealth pays her ${usd(r*A[30])} a year without working: wealth inequality turns into income inequality. `
+   :rent?`With no return on wealth, the gap still grows because Ana keeps the ${usd(rent)} a year that Ben pays in rent to a property owner. Raise the return to see wealth earning income of its own. `
+   :'With no return on wealth and no rent, the starting gap simply stays the same: it is the return on wealth and the rent that make it grow. ')
+  +(tax?'The inheritance tax narrows the starting gap, but the rent and compounding effects remain, so most of the gap still opens up. ':'Try the inheritance tax. ')
+  +'The free market rewards owning assets, so advantage passes from one generation to the next whatever the effort (Hoang p. 219).'}
+['#wtr','#wts','#wtrent'].forEach(id=>$(id).addEventListener('input',drawWt));$('#wttax').addEventListener('click',()=>{press('#wttax',!pressed('#wttax'));drawWt()});
+
+/* 06 tax and transfers */
+const HH=[12000,25000,40000,70000,180000],CONS=[1,.95,.85,.75,.55],HHN=['Poorest','2nd','Middle','4th','Richest'];
+const TXP=[[10,17,0,false],[32,57,6000,true],[0,0,0,true]];
+const itax=(y,b,t)=>Math.max(0,Math.min(y,60000)-10000)*b+Math.max(0,y-60000)*t;
+function drawTx(){const b=num('#txb')/100,t=num('#txt')/100,tr=num('#txr'),vat=pressed('#txvat');$('#txbo').textContent=f0(b*100)+'%';$('#txto').textContent=f0(t*100)+'%';$('#txro').textContent=usd(tr);
+ const R=HH.map((y,i)=>{const it=itax(y,b,t),gt=i<2?tr:0,d0=y-it+gt,vt=vat?0.1*CONS[i]*d0:0;return{y,it,gt,vt,d:d0-vt,net:(it+vt-gt)/y}});
+ const g=Plot({xmax:6,ymax:200000,xl:'',yl:'Income a year ($)',h:300,L:62});[50000,100000,150000].forEach(v=>g.yt(v,big(v)));
+ R.forEach((h,i)=>{g.bar(i+1-.17,.32,h.y,'dim');g.bar(i+1+.17,.32,h.d,'');g.xt(i+1,HHN[i])});
+ g.text(.3,192000,'■ gross income','ls');g.text(2.6,192000,'■ disposable income','ld');
+ $('#txfig').innerHTML=g.svg('Gross and disposable income of five households');
+ $('#txtab').innerHTML=`<thead><tr><th>Household</th><th>Gross</th><th>Income tax</th><th>Transfer</th>${vat?'<th>Sales tax</th>':''}<th>Disposable</th><th>Net tax rate</th></tr></thead><tbody>${R.map((h,i)=>`<tr><td>${HHN[i]}</td><td>${usd(h.y)}</td><td>${usd(h.it)}</td><td>${h.gt?usd(h.gt):'—'}</td>${vat?`<td>${usd(h.vt)}</td>`:''}<td>${usd(h.d)}</td><td>${h.net<0?'−':''}${f1(Math.abs(h.net)*100)}%</td></tr>`).join('')}</tbody>`;
+ const g0=giniOf(HH),g1=giniOf(R.map(h=>h.d)),rev=R.reduce((s,h)=>s+h.it+h.vt,0),paid=2*tr;
+ $('#txread').innerHTML=`<dt>Gini, gross income (five groups)</dt><dd>${f2(g0)}</dd><dt>Gini, disposable income</dt><dd>${f2(g1)}</dd><dt>Richest ÷ poorest: gross → disposable</dt><dd>${f1(HH[4]/HH[0])} × → ${f1(R[4].d/R[0].d)} ×</dd><dt>Tax revenue / spent on transfers</dt><dd>${usd(rev)} / ${usd(paid)}</dd><dt>Left for other spending</dt><dd>${usd(rev-paid)}</dd>`;
+ const prog=R[4].net>R[0].net+0.005,regr=R[4].net<R[0].net-0.005;
+ let x=prog?`The system is <b>progressive</b>: the richest household pays ${f1(R[4].net*100)}% of its income, net of transfers, against ${R[0].net<0?'a net gain of '+f1(-R[0].net*100)+'% for the poorest, which receives more in transfers than it pays in tax':f1(R[0].net*100)+'% for the poorest'}, so the Gini falls from ${f2(g0)} to ${f2(g1)}. `
+  :regr?`The system is <b>regressive</b>: the poorest household pays ${f1(R[0].net*100)}% of its income in tax and the richest only ${f1(R[4].net*100)}%. `:'Every household pays about the same share of its income: a proportional system that leaves the distribution unchanged. ';
+ if(vat)x+='The sales tax is regressive on its own, because poorer households spend almost all their income while the richest save much of theirs. ';
+ if(t>=0.5)x+='A top rate this high raises a lot to fund transfers, but critics argue it weakens the incentive to work, invest or stay in the country, and encourages avoidance. ';
+ else if(t<=0.2&&!tr)x+='This is a <b>narrow tax structure</b>: high earners pay a similar share to everyone else and nothing is transferred, so post-tax incomes stay almost as unequal as market incomes, as in Hong Kong. ';
+ if(rev<paid)x+='The transfers cost more than the taxes raise: the government would have to borrow. ';
+ $('#txx').innerHTML=x+'Whether a distribution is <i>equitable</i> is a value judgement, so economists can show the trade-offs but cannot settle it.'}
+['#txb','#txt','#txr'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-tx]').forEach(x=>x.setAttribute('aria-pressed',false));drawTx()}));
+$('#txvat').addEventListener('click',()=>{press('#txvat',!pressed('#txvat'));$$('[data-tx]').forEach(x=>x.setAttribute('aria-pressed',false));drawTx()});
+$$('[data-tx]').forEach(b=>b.addEventListener('click',()=>{const p=TXP[+b.dataset.tx];setv('#txb',p[0]);setv('#txt',p[1]);setv('#txr',p[2]);press('#txvat',p[3]);$$('[data-tx]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTx()}));
+
+/* 07 coffee for tablets */
+const CQ=420e6,CP=3.10,MIMP=1.6e9,TAB=400;
+function drawTr(){const p=num('#trp'),v=num('#trv')/100;$('#trpo').textContent=p;$('#trvo').textContent=f0(v*100)+'%';
+ const kg=CP*p/100,X=CQ*kg*((1-v)+3*v),net=X-MIMP;
+ const g=Plot({xmax:3,ymax:4.5,xl:'',yl:'$ billion a year',h:300,L:54});[1,2,3,4].forEach(y=>g.yt(y,y));
+ g.bar(1,.7,X/1e9,'','$'+f2(X/1e9)+' bn');g.bar(2,.7,MIMP/1e9,'dim','$'+f2(MIMP/1e9)+' bn');g.xt(1,'Exports X (coffee)');g.xt(2,'Imports M');
+ $('#trfig').innerHTML=g.svg('Coffee exports against manufactured imports');
+ $('#trread').innerHTML=`<dt>Price of green coffee</dt><dd>$${kg.toFixed(2)} a kg</dd><dt>Coffee needed to buy one $400 tablet</dt><dd>${f0(TAB/kg)} kg of green beans</dd><dt>Export earnings X</dt><dd>$${f2(X/1e9)} bn</dd><dt>Imports M</dt><dd>$${f2(MIMP/1e9)} bn</dd><dt>X − M</dt><dd>${net>=0?'+':'−'}$${f2(Math.abs(net)/1e9)} bn (${net>=0?'net injection':'net leakage'})</dd>`;
+ let x=net<0?`Exports earn $${f2(X/1e9)} bn but imports cost $${f2(MIMP/1e9)} bn: a net <b>leakage</b> of $${f2(-net/1e9)} bn, so less income flows round the Honduran economy and farm incomes fall. `:`At this price exports cover imports, a net injection. But coffee prices swing widely (Fig 15.4), so this income is unstable. `;
+ x+=`One $400 tablet costs ${f0(TAB/kg)} kg of beans${p<100?', far more than when prices were higher':''}. `;
+ x+=v>0?`Roasting and branding ${f0(v*100)}% of the crop at home keeps more of the value added in Honduras, raising X to $${f2(X/1e9)} bn. In practice, processed goods often face higher tariffs in rich countries (tariff escalation, Chapter 28), and building brands takes capital and skills.`
+  :'Raw beans carry little value added: roasting, branding and café sales, where most of the retail price is made, happen in high-income countries. Try keeping some processing at home.';
+ $('#trx').innerHTML=x}
+['#trp','#trv'].forEach(id=>$(id).addEventListener('input',drawTr));
+
+/* 08 causes sorter */
+const CS=shuffle([['A landlord earns rent from ten flats inherited from a parent.','fac','Inherited wealth earns factor income (rent) without work.'],
+['A surgeon earns ten times a cleaner’s wage because few people have the skills.','hum','Scarce, highly productive human capital is paid more in a free market.'],
+['The average female cocoa farmer earns about $0.30 a day (Fairtrade, Hoang p. 219).','hum','Gender discrimination and lack of access to land, credit and training lower women’s factor incomes.'],
+['Only high earners can afford to save, and their savings earn interest.','fac','S: saving becomes wealth, which earns more income.'],
+['Multinationals can afford investment that small local firms cannot.','fac','I: large firms invest more and grow faster, concentrating profit (Hoang p. 220).'],
+['A country taxes high and low incomes at almost the same low rate.','tax','T: a narrow tax structure does little to redistribute income.'],
+['Unemployment benefit is cut, so jobless households have less to live on.','tax','G: fewer transfer payments lower the disposable incomes of the poorest.'],
+['A country exports raw coffee and imports smartphones.','trd','X and M: low value-added exports and high value-added imports.'],
+['World coffee prices fall and export earnings shrink.','trd','X: a smaller injection reduces national income in the exporting country.'],
+['Women are paid less than men for the same work.','hum','Discrimination lowers factor incomes; anti-discrimination laws aim to correct it.'],
+['Rising house prices make homeowners richer while renters fall behind.','fac','Wealth (a stock) grows for those who already own assets.'],
+['Workers without secondary education are stuck in low-paid jobs.','hum','Low human capital means low productivity and low wages.']],8);
+const CSL={fac:'Ownership of wealth (S and I)',hum:'Human capital and discrimination',tax:'Taxes and transfers (T and G)',trd:'Trade (X and M)'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('fw',FW,FWL,'data-fw');stepper('cf',CFS,drawCf);drawBa();drawWt();drawTx();drawTr();sorter('cs',CS,CSL,'data-cs');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 15 · The market's inability to achieve equity (HL)", "intro": "A free market pays people according to the factors of production they own and how productive and scarce those factors are. Because ownership, education and opportunity are unequal to start with, market incomes are unequal too, and wealth gaps compound across generations. This chapter uses the circular flow of income model to show where inequality enters the economy, within countries and between them.", "groups": [{"name": "Income, wealth and equity", "terms": [{"term": "Income", "level": "HL", "definition": "A flow of money received over a period, as payment for factors of production: wages (labour), rent (land), interest (capital) and profit (enterprise), plus transfer payments.", "explanation": "Income is measured per week, month or year. In a free market each person's income depends on the quantity and value of the factors they supply, so people who own more land or capital, or have scarce skills, earn more.", "example": "A household earning $4,000 a month in wages, $500 in rent from a flat and $300 in interest has a gross income of $4,800 a month.", "exam_tip": "Name all four factor incomes when you explain the top loop of the circular flow.", "related": ["Wealth", "Income inequality", "Circular flow of income model"]}, {"term": "Wealth", "level": "HL", "definition": "A stock of assets owned at a point in time, such as property, land, shares and savings, minus debts.", "explanation": "Wealth is built up from saved income and inheritance, and it generates further income: rent, interest, dividends and capital gains. That is why wealth gaps tend to grow over time.", "example": "A flat worth $400,000, shares worth $20,000 and a $40,000 student loan give a net wealth of $380,000.", "exam_tip": "Income is a flow, wealth a stock: never use the words interchangeably (Hoang pp. 217–218).", "related": ["Income", "Wealth inequality", "Inheritance"]}, {"term": "Income inequality", "level": "HL", "definition": "An uneven distribution of income among individuals or households in an economy, or between countries.", "explanation": "It arises from differences in factor ownership, human capital, bargaining power and discrimination. Inequality exists both at the micro level, between individuals, and at the macro level, between countries.", "example": "Hong Kong's Gini coefficient after taxes and transfers was about 0.47 in 2016, against about 0.28 in Sweden.", "exam_tip": "Say whether you mean inequality within a country or between countries (Hoang top tip, p. 218).", "related": ["Wealth inequality", "Equity"]}, {"term": "Wealth inequality", "level": "HL", "definition": "An uneven distribution of assets among the population, usually much greater than income inequality.", "explanation": "Wealth accumulates, earns returns and is passed on, so small differences in starting wealth grow into large gaps. Rising property prices widen the gap between owners and renters.", "example": "Two graduates on the same salary end up far apart if one receives $150,000 from her parents towards a flat and the other starts with $40,000 of debt.", "exam_tip": "Explain the compounding: wealth earns income, which is saved, which adds to wealth.", "related": ["Wealth", "Inheritance", "Income inequality"]}, {"term": "Equity", "level": "HL", "definition": "Fairness in the distribution of income and wealth. It is a normative idea and is not the same as equality.", "explanation": "People disagree about what is fair: equal outcomes, equal opportunities, or rewards in line with effort. Economists can show how policies change the distribution and what they cost, but deciding what is equitable is a value judgement.", "example": "A progressive income tax may be seen as fair because those who can pay more do, or unfair because it takes a larger share from those who earn more.", "exam_tip": "Show that you know equity is normative in any evaluation of redistribution.", "related": ["Income inequality", "Progressive tax"]}]}, {"name": "The circular flow of income", "terms": [{"term": "Circular flow of income model", "level": "HL", "definition": "A model showing how money flows between households and firms as factor incomes and consumer spending, with leakages (S, T, M) and injections (I, G, X).", "explanation": "Real flows (factor services, goods and services) move one way and money flows the other. Adding the financial sector, government and the rest of the world shows the leakages and injections. For this chapter, each flow is annotated with how it can create or reduce inequality.", "example": "Hoang Fig 15.2 (p. 219) and Fig 15.6 (p. 223).", "exam_tip": "The diagram appears in syllabus sections 1.1, 2.12 and 3.1, so learn to draw it accurately (Hoang top tip, p. 223).", "related": ["Leakages (withdrawals)", "Injections", "Income"]}, {"term": "Leakages (withdrawals)", "level": "HL", "definition": "Income that leaves the circular flow and is not spent on domestic output: saving (S), taxation (T) and imports (M).", "explanation": "If leakages exceed injections, spending on domestic output falls, so national income, output and employment fall. Hoang links this to growing inequality, as low-paid workers tend to lose jobs first.", "example": "S = $200 bn, T = $300 bn and M = $250 bn give leakages of $750 bn.", "exam_tip": "Learn the pairs: S with I, T with G, M with X.", "related": ["Injections", "Circular flow of income model"]}, {"term": "Injections", "level": "HL", "definition": "Spending that enters the circular flow from outside the household–firm loop: investment (I), government spending (G) and exports (X).", "explanation": "If injections exceed leakages, national income rises. Who receives the injection matters for inequality: investment by large firms, government transfers to the poor and export earnings for farmers have very different effects.", "example": "During the coronavirus crisis the USA injected more than $2 trillion to support around 40 million unemployed people (Hoang p. 221).", "exam_tip": "Explain how each injection can widen or narrow inequality, not only what it is.", "related": ["Leakages (withdrawals)", "Transfer payments"]}]}, {"name": "Why markets produce inequality", "terms": [{"term": "Human capital", "level": "HL", "definition": "The skills, knowledge, qualifications and experience of workers. More human capital usually raises productivity and earnings.", "explanation": "People with scarce, valuable skills are paid more in a free market. Access to education depends on family income and, in many countries, on gender, so gaps in human capital pass from one generation to the next.", "example": "A surgeon earns many times a cleaner's wage because few people have the training and skills.", "exam_tip": "Link human capital to the factor incomes in the circular flow.", "related": ["Income inequality", "Discrimination"]}, {"term": "Discrimination", "level": "HL", "definition": "Treating people differently because of characteristics such as gender, ethnicity or religion rather than their productivity, for example in pay, hiring or access to credit.", "explanation": "Discrimination lowers the factor incomes of the groups affected and limits their ability to save and build wealth. Anti-discrimination and equal-pay laws aim to correct it.", "example": "Fairtrade reported in 2020 that the average female cocoa farmer earns about $0.30 a day, against the $1.90 extreme poverty line; the PRIO index ranks Norway first and Yemen last of 167 for women's well-being (Hoang pp. 219–220).", "exam_tip": "Use gender as a real-world example of a non-market cause of unequal market incomes.", "related": ["Human capital", "Income inequality"]}, {"term": "Inheritance", "level": "HL", "definition": "Wealth passed from one generation to the next, allowing inequality to persist regardless of effort.", "explanation": "Inherited assets earn income and save their owners costs such as rent, so they let the next generation save and invest more. Inheritance taxes reduce the starting gap but cannot remove the advantage altogether.", "example": "A flat given by parents saves its owner rent every year and grows in value, while a renter pays rent to a property owner.", "exam_tip": "Connect inheritance to S and I in the financial sector of the circular flow.", "related": ["Wealth", "Wealth inequality"]}, {"term": "Value added", "level": "HL", "definition": "The increase in the value of a product at each stage of production. Primary commodities have low value added compared with manufactured goods and services.", "explanation": "Countries that export raw commodities and import manufactured goods earn little of the final value, and commodity prices are volatile. If imports exceed exports there is a net leakage of income, widening the gap between countries.", "example": "Honduras, with GDP per capita of about $2,200, exports raw coffee beans, while roasting, branding and café sales happen in high-income countries (Hoang pp. 222–223).", "exam_tip": "Use X and M in the circular flow to explain inequality between countries.", "related": ["Leakages (withdrawals)", "Injections"]}]}, {"name": "Taxes and transfers", "terms": [{"term": "Disposable income", "level": "HL", "definition": "Household income after direct taxes are paid and transfer payments received.", "explanation": "It is what households can actually spend or save, so it is a better guide to living standards than gross income. Comparing the distribution of gross and disposable income shows how much a tax and transfer system redistributes.", "example": "Gross income of $4,800 a month with 20% direct tax gives a disposable income of $3,840.", "exam_tip": "Compare gross and disposable incomes when you evaluate a tax system.", "related": ["Progressive tax", "Transfer payments"]}, {"term": "Progressive tax", "level": "HL", "definition": "A tax in which the proportion of income paid rises as income rises, for example income tax with higher marginal rates on higher bands.", "explanation": "It narrows the gap between post-tax incomes and raises revenue for transfers. Very high marginal rates may weaken incentives to work and invest and encourage avoidance. Indirect taxes such as sales tax are usually regressive, because poorer households spend a larger share of their income.", "example": "Sweden's top income-tax rate is 57.2%, against 17% in Hong Kong and 0% in Saudi Arabia (Hoang Table 15.2, p. 221).", "exam_tip": "Judge a tax system as a whole: income tax, indirect taxes and transfers together.", "related": ["Narrow tax structure", "Marginal tax rate", "Disposable income"]}, {"term": "Narrow tax structure", "level": "HL", "definition": "A tax system with a small gap between the highest and lowest tax rates and a limited range of taxes.", "explanation": "High earners pay a similar share of income to low earners, and little revenue is available for transfers, so post-tax incomes stay almost as unequal as market incomes. Supporters argue low taxes attract investment and talent.", "example": "Hong Kong: top salaries tax 17%, no sales tax, corporate tax 16.5% (Table 15.2), and one of the highest Gini coefficients among high-income economies.", "exam_tip": "Pair a narrow tax structure with T and G in the circular flow (Paper 2, 4 marks).", "related": ["Progressive tax", "Marginal tax rate"]}, {"term": "Marginal tax rate", "level": "HL", "definition": "The percentage of an additional dollar of income paid in tax.", "explanation": "Progressive systems raise the marginal rate on higher income bands. Too high a rate can weaken incentives; too low a rate does little to reduce inequality (Hoang p. 221).", "example": "With a 20% basic rate up to $60,000 and a 40% top rate above it, a person earning $70,000 pays 40 cents of tax on the next dollar.", "exam_tip": "Do not confuse the marginal rate with the average rate, which is total tax divided by income.", "related": ["Progressive tax", "Narrow tax structure"]}, {"term": "Transfer payments", "level": "HL", "definition": "Payments from the government to individuals, such as unemployment benefit, pensions and child benefit, funded by taxes, with no output produced in return.", "explanation": "Transfers raise the disposable incomes of the poorest and are the main way governments reduce inequality. They are part of G in the circular flow, but not of GDP, since nothing is produced in return.", "example": "The USA spent more than $2 trillion supporting around 40 million unemployed people during the coronavirus crisis (Hoang p. 221).", "exam_tip": "Name a specific transfer and who receives it.", "related": ["Disposable income", "Injections"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('equitylab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch15.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
