@@ -1,0 +1,651 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monetary Policy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.formula{font:600 14.5px var(--mono);background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:4px 0 12px;line-height:1.7}
+.tall{max-height:310px;overflow:auto;margin-top:12px;border:1px solid var(--grid);border-radius:8px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-size:13.5px}
+.chain span{border:1px solid var(--rule);border-radius:6px;padding:3px 8px;background:var(--panel2);font-weight:600}
+.chain i{color:var(--muted);font-style:normal}
+.small{font-size:12.5px;color:var(--muted);margin-top:8px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Monetary Policy Lab <span>IB Economics 3.5 · Hoang Ch 24</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 24</p><h1>Can a central bank steer the economy by changing the price of money?</h1>
+  <p class="lead">You will sort the jobs of a central bank, calculate real interest rates and build the AD–AS diagrams of expansionary and contractionary monetary policy. Then you will set the policy rate yourself and find out when it works and when it does not.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 364–379. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="cbank"><div class="shead"><span class="num">02</span><h2>What does a central bank do, and what is it aiming for?</h2><p>A central bank such as the European Central Bank or the Bank of England runs monetary policy: it changes interest rates and the money supply to influence aggregate demand (Hoang pp. 364–367). Its <b>functions</b> are the jobs it does every day. Its <b>goals</b> are what monetary policy is trying to achieve. Taxes and government spending are <b>fiscal policy</b>, which belongs to the government. Sort each card.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="cbn"></span><span class="score" id="cbsc"></span></div><p id="cbq"></p>
+   <div class="row"><button class="btn" data-cb="fn">Function of a central bank</button><button class="btn" data-cb="goal">Goal of monetary policy</button><button class="btn" data-cb="gov">Government (fiscal policy), not the central bank</button></div><p class="fb" id="cbfb"></p><div class="row"><button class="btn pri" id="cbnext" hidden>Next card</button></div></div>
+   <p class="explain">Most central banks now use <b>inflation targeting</b>: the Bank of England, Bank of Canada, Reserve Bank of New Zealand and South African Reserve Bank all announce a target (Hoang p. 366). The UK target is 2%; South Africa’s is a 3–6% range. A central bank <i>influences</i> inflation through AD and expectations; it cannot set it directly (Hoang top tip, p. 366).</p></div>
+</section>
+
+<section class="step hlonly" id="credit"><div class="shead"><span class="num">03</span><h2>How commercial banks create money <span class="badge b-hl">HL</span></h2><p>Banks keep only a fraction of each deposit as reserves and lend the rest. The loan is spent, the money is deposited in another bank, and that bank lends again (Hoang Fig 24.4, p. 368). The <b>money multiplier</b> = 1 ÷ reserve ratio. The defaults are the textbook’s numbers: a $1,000 deposit and a 10% reserve ratio.</p></div>
+  <div class="lab lab2"><div><div id="crfig"></div><div class="tblwrap tall"><table><thead><tr><th>Round</th><th>Deposit</th><th>Kept back</th><th>Lent out</th></tr></thead><tbody id="crtab"></tbody></table></div></div><div>
+   <label class="ctl" for="crd"><span>Initial deposit ($)</span><input type="number" id="crd" min="0" max="1000000000" step="100" value="1000" style="grid-column:1/-1"></label>
+   <label class="ctl" for="crr"><span>Minimum reserve ratio (%)</span><input type="range" id="crr" min="1" max="50" step="1" value="10"><output id="crro"></output></label>
+   <label class="ctl" for="cre"><span>Extra kept back each round: excess reserves or cash people hold (%)</span><input type="range" id="cre" min="0" max="30" step="1" value="0"><output id="creo"></output></label>
+   <label class="ctl" for="crn"><span>Rounds of lending shown</span><input type="range" id="crn" min="1" max="20" step="1" value="6"><output id="crno"></output></label>
+   <dl class="read" id="crread"></dl><p class="explain" id="crx"></p>
+   <p class="small">Blue bars: deposits in each round. Orange: the part kept back. The formula gives the maximum after an endless number of rounds.</p></div></div>
+</section>
+
+<section class="step hlonly" id="money"><div class="shead"><span class="num">04</span><h2>The tools of monetary policy and the money market <span class="badge b-hl">HL</span></h2><p>In the IB model the supply of money (Sm) is vertical: the central bank sets it at a point in time. The demand for money (Dm) slopes down because the interest rate is the opportunity cost of holding money (Hoang Figs 24.7–24.8, p. 371). Use the four tools (pp. 369–371) and watch the equilibrium interest rate.</p></div>
+  <div class="lab lab2"><div id="mmfig"></div><div>
+   <div class="row" style="margin-bottom:8px"><button class="btn" data-mm="buy">OMO: buy government bonds</button><button class="btn" data-mm="sell">OMO: sell government bonds</button></div>
+   <div class="row" style="margin-bottom:8px"><button class="btn" data-mm="mrrd">Lower the reserve requirement</button><button class="btn" data-mm="mrru">Raise the reserve requirement</button></div>
+   <div class="row" style="margin-bottom:8px"><button class="btn" data-mm="mlrc">Cut the minimum lending rate by 1 point</button><button class="btn" data-mm="mlrr">Raise it by 1 point</button></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-mm="qe">Quantitative easing</button><button class="btn" data-mm="reset">Reset</button></div>
+   <dl class="read" id="mmread"></dl><p class="explain" id="mmx"></p>
+   <p class="small">Illustrative model: money supply in $ billion; the Dm curve flattens close to zero. Note: Hoang p. 370 says QE buys “corporate bonds”; in practice QE mainly buys government bonds, though some programmes also bought corporate bonds.</p></div></div>
+</section>
+
+<section class="step" id="real"><div class="shead"><span class="num">05</span><h2>Real versus nominal interest rates</h2><p>The <b>nominal</b> rate is the rate the bank states. The <b>real</b> rate takes away inflation: real interest rate = nominal interest rate − inflation rate (Hoang pp. 372–373). You may be asked to calculate it in Paper 2 and Paper 3. Try the presets, then set your own numbers.</p></div>
+  <div class="lab lab2"><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-rl="0">Hoang: 2% and 1.5%</button><button class="btn" data-rl="1">Worked example: $10,000</button><button class="btn" data-rl="2">Negative: 3% and 4.2%</button><button class="btn" data-rl="3">UK, Sept 2023</button><button class="btn" data-rl="4">Deflation</button></div>
+   <label class="ctl" for="rln"><span>Nominal interest rate (%)</span><input type="range" id="rln" min="0" max="15" step="0.05" value="2.5"><output id="rlno"></output></label>
+   <label class="ctl" for="rli"><span>Inflation rate (%)</span><input type="range" id="rli" min="-3" max="15" step="0.1" value="2"><output id="rlio"></output></label>
+   <label class="ctl" for="rls"><span>Amount saved for one year ($)</span><input type="number" id="rls" min="0" max="1000000000" step="100" value="10000" style="grid-column:1/-1"></label>
+   <p class="formula" id="rlf"></p><dl class="read" id="rlread"></dl></div>
+   <div><p class="explain" id="rlx" style="margin-top:0"></p>
+   <h3 style="margin:18px 0 8px;font-size:17px">Hoang Q24.1 (p. 373): real rates from CPI data</h3>
+   <div class="tblwrap"><table><thead><tr><th>Year</th><th>CPI</th><th>Inflation</th><th>Nominal rate</th><th>Real rate</th></tr></thead><tbody id="rltab"></tbody></table></div>
+   <p class="small">Inflation = (CPI this year − CPI last year) ÷ CPI last year × 100. Erratum: Hoang’s negative-rate example (p. 373) uses 3% and 4.2% but then quotes $1,050 against $1,060, which fit 5% and 6%. With 3% and 4.2%, $1,000 grows to $1,030 while the same goods cost $1,042. Use the third preset to check.</p></div></div>
+</section>
+
+<section class="step" id="adas"><div class="shead"><span class="num">06</span><h2>Diagram builder: monetary policy and the output gap</h2><p>Hoang Fig 24.9 shows expansionary monetary policy closing a deflationary gap; Fig 24.10 shows contractionary policy closing an inflationary gap (p. 374). Both are required IB diagrams. Choose one and build it step by step.</p></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-bd="exp">Expansionary policy (Fig 24.9)</button><button class="btn" data-bd="con">Contractionary policy (Fig 24.10)</button></div>
+  <div class="lab lab2"><div id="bdfig"></div>
+   <div><h3 id="bdt"></h3><div id="bdx" style="margin-top:8px"></div><div class="stepper"><button class="btn" id="bdprev">← Back</button><button class="btn pri" id="bdnext">Next step →</button><div class="dots" id="bddots"></div></div></div></div>
+</section>
+
+<section class="step" id="policy"><div class="shead"><span class="num">07</span><h2>You are the central bank: set the policy rate</h2><p>Choose a starting position, then move the policy rate. The change travels through the <b>transmission mechanism</b>: borrowing costs, consumption, investment and the exchange rate. Government spending is set by the government, so it does not respond (an erratum on Hoang p. 374 suggests it does). The last two starting points use the Keynesian AS curve of Figs 24.2–24.3 (pp. 366–367).</p></div>
+  <div class="lab lab2"><div><div id="smfig"></div><div class="chain" id="smchain"></div></div><div>
+   <div class="row" style="margin-bottom:8px"><button class="btn" data-sc="0">Recession, rate 5%</button><button class="btn" data-sc="1">Inflationary boom, rate 5%</button><button class="btn" data-sc="2">Recession, rate 0.25%</button><button class="btn" data-sc="3">Deep slump, Keynesian AS</button><button class="btn" data-sc="4">Near capacity, Keynesian AS</button></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-cf="1">Confidence: normal</button><button class="btn" data-cf="0">Confidence: low</button></div>
+   <label class="ctl" for="smr"><span>Policy interest rate (%)</span><input type="range" id="smr" min="0" max="10" step="0.25" value="5"><output id="smro"></output></label>
+   <dl class="read" id="smread"></dl><p class="explain" id="smx"></p>
+   <p class="small">Illustrative model: each 1 point change in the rate shifts AD by 4 units with normal confidence and 1.5 units with low confidence. The split of the AD shift between C, I and net exports (45 : 35 : 20) is also illustrative.</p></div></div>
+</section>
+
+<section class="step" id="effect"><div class="shead"><span class="num">08</span><h2>How effective is monetary policy?</h2><p>Paper 1 (b) asks you to evaluate. Hoang lists the constraints (rates near zero, low confidence) and the strengths (small, flexible, reversible steps and short time lags) on pp. 376–377. Sort each point as a strength or a constraint.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="efn"></span><span class="score" id="efsc"></span></div><p id="efq"></p>
+   <div class="row"><button class="btn" data-ef="st">Strength of monetary policy</button><button class="btn" data-ef="co">Constraint on monetary policy</button></div><p class="fb" id="effb"></p><div class="row"><button class="btn pri" id="efnext" hidden>Next card</button></div></div>
+   <p class="explain">For a strong evaluation, weigh the points against the situation: monetary policy works best against demand-pull inflation and mild slowdowns, and worst in a deep recession with rates already near zero (Hoang top tip, p. 378). Also consider conflicts between goals: a rate cut that helps employment may raise inflation.</p></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Monetary Policy Lab · based on the IB Economics guide (3.5 Demand management (demand-side policies) – monetary policy) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 24: Figs 24.2–24.3 (monetary policy on a Keynesian AS curve), Fig 24.4 (credit creation), Figs 24.7–24.8 (money market), Figs 24.9–24.10 (closing deflationary and inflationary gaps), the real interest rate examples and Q24.1 (p. 373). The credit-creation, money-market and policy-rate models are illustrative, not estimates for a real economy. Real-world rates in the cases (Banco Central do Brasil, Bank of Japan, Bank of England) are rounded; check current figures on the central banks’ websites. Corrections to the book are noted where they arise (pp. 370, 373, 374).</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='monetarylab';
+const GOALS=[['Describe the functions of a central bank and the goals of monetary policy, including inflation targeting',0],
+['Explain how commercial banks create money and calculate the money multiplier',1],
+['Explain the tools of monetary policy and use a money market diagram to show how they change the interest rate',1],
+['Calculate real interest rates from nominal rates and inflation, including negative real rates',0],
+['Draw AD–AS diagrams of expansionary and contractionary monetary policy closing deflationary and inflationary gaps',0],
+['Evaluate the effectiveness of monetary policy: the liquidity trap, low confidence, time lags and its strengths',0]];
+const TERMS=[['Monetary policy','The use of interest rates and the money supply by the central bank to influence aggregate demand and reach macroeconomic goals.',0],
+['Central bank','The monetary authority of a country: it issues the currency, runs monetary policy, is banker to the government and to commercial banks, and is lender of last resort.',0],
+['Interest rate','The price of money: the cost of borrowing and the reward for saving, as a percentage per year.',0],
+['Money supply','The total quantity of money in the economy at a point in time, including notes, coins and bank deposits.',0],
+['Inflation targeting','A framework in which the central bank uses interest rates to hit an announced inflation rate or range, such as 2%.',0],
+['Credit creation','Commercial banks create new money by lending part of their deposits; the loans are spent, re-deposited and lent again.',1],
+['Minimum reserve ratio (MRR)','The minimum percentage of deposits that commercial banks must hold as reserves, which limits how much they can lend.',1],
+['Money multiplier','The maximum increase in deposits that can follow from an initial deposit: 1 ÷ reserve ratio.',1],
+['Open market operations (OMO)','The central bank buys or sells government securities to change the money supply and interest rates. Buying injects money; selling withdraws it.',1],
+['Minimum lending rate','The official rate the central bank charges on loans to commercial banks; also called the base, discount or refinancing rate.',1],
+['Quantitative easing (QE)','The central bank creates new money electronically to buy bonds from financial institutions, adding liquidity and lowering long-term interest rates.',1],
+['Liquidity trap','Interest rates are at or near zero, so cutting them further cannot raise borrowing and spending.',0],
+['Demand for money (Dm)','The desire to hold wealth as money to spend; it falls as the interest rate (the opportunity cost of holding money) rises.',1],
+['Supply of money (Sm)','The quantity of money in the economy, drawn vertical because the central bank sets it at a point in time.',1],
+['Nominal interest rate','The interest rate actually stated or agreed, not adjusted for inflation.',0],
+['Real interest rate','The nominal interest rate minus the rate of inflation: the true return to savers and cost to borrowers.',0],
+['Negative real interest rate','Inflation is higher than the nominal interest rate, so savings lose purchasing power.',0],
+['Expansionary (loose) monetary policy','Lower interest rates and/or a bigger money supply to raise AD and close a deflationary gap.',0],
+['Contractionary (tight) monetary policy','Higher interest rates and/or a smaller money supply to reduce AD and close an inflationary gap.',0],
+['Deflationary (recessionary) gap','Real GDP is below potential (full-employment) output because AD is too low.',0],
+['Inflationary gap','Real GDP is above potential output, causing upward pressure on the price level.',0],
+['Bank run','Many customers try to withdraw their deposits at the same time because they fear the bank will fail.',0]];
+const CASES=[['Brazil tightens hard, 2021–22','Brazil’s inflation rose above 10% in 2021 after food and energy prices rose and the real weakened. The Banco Central do Brasil raised its Selic rate from 2% in March 2021 to 13.75% by August 2022. Inflation fell to about 6% by the end of 2022, but credit growth slowed and business investment weakened.',
+ ['Why did the central bank raise rates so far?','What happened to the real interest rate between early 2021 and late 2022?','Who lost from the policy, and what limited its effect?'],
+ ['With inflation far above target, contractionary policy aims to cut AD: higher borrowing costs reduce consumption on credit and investment. Higher rates also attract capital inflows, which strengthen the real and lower import prices.','In early 2021 the real rate was deeply negative (about 2% − 6% = −4%); by late 2022 it was strongly positive (about 13.75% − 6% = +7.75%). The policy bit hardest once the real rate turned positive.','Losers: indebted households and firms, and workers in interest-sensitive sectors such as construction; savers gained. Part of the inflation was cost-push (food and energy), which monetary policy can tackle only by cutting demand, so output was sacrificed. Diagram: AD shifts left to close an inflationary gap (Fig 24.10).']],
+['Japan’s long battle with deflation','The Bank of Japan’s policy rate has been close to zero since the late 1990s, and it set a negative rate of −0.1% in 2016. Even so, inflation stayed below its 2% target for most of the period. The BoJ used large-scale QE, buying government bonds and even equity funds, until it held more than half of all government bonds issued. (It ended negative rates in March 2024.)',
+ ['Why were rate cuts not enough?','(HL) How is QE meant to work?','What limited its effectiveness?'],
+ ['With the rate at zero the economy was in a liquidity trap: rates could not be cut much further, so conventional policy was used up (Hoang p. 370).','(HL) The BoJ creates money to buy bonds. Bank reserves rise, the money supply curve shifts right and bond yields fall, so banks should lend more and asset prices rise (Fig 24.6).','Low confidence, an ageing population and firms’ reluctance to invest meant households and firms did not borrow much more, so AD rose only slowly. Monetary policy is weak when confidence is low (p. 376); fiscal policy and supply-side reform were also needed.']],
+['Covid-19 emergency cuts in the UK','In March 2020 the Bank of England cut Bank Rate twice within a week, from 0.75% to 0.1% (Hoang p. 378), and restarted QE, eventually holding £895 bn of bonds. Lockdowns meant many shops, restaurants and airlines could not open. UK real GDP fell by roughly 10–11% in 2020.',
+ ['What was the aim of the cuts?','Why might they have had limited effect on spending in 2020?','What strength of monetary policy does this case show?'],
+ ['To cut borrowing costs, support firms’ cash flow and prevent a financial crisis: to shift AD right, or at least limit its fall.','In lockdown households could not spend and confidence was very low, so cheaper credit did little to raise C and I in the short run.','Speed: the decision lag was days, not months, because an independent central bank can act without a parliamentary vote (p. 377). But fiscal policy (the furlough scheme) did more in 2020, and loose policy later added to the inflation of 2021–22 when demand recovered.']],
+['Credit creation in Country M (HL)','In Country M the minimum reserve ratio is 10%. A tourist deposits $50,000 in a local bank. Inflation is rising and the central bank is thinking of raising the reserve ratio to 20%.',
+ ['Calculate the maximum new money created at a 10% reserve ratio.','What happens if the ratio rises to 20%?','Why might actual credit creation be smaller than the formula suggests?'],
+ ['Money multiplier = 1 ÷ 0.1 = 10. Total deposits = $50,000 × 10 = $500,000. New money = $500,000 − $50,000 = $450,000.','Multiplier = 1 ÷ 0.2 = 5; total deposits = $250,000; new money = $200,000, less than half as much. The money supply curve shifts left, the interest rate rises and AD falls (Fig 24.8).','Banks may keep excess reserves, people may hold cash instead of depositing it, and firms and households may not want to borrow.']]];
+const MCQ=[['Which of these is a function of a central bank rather than of the government?',['Setting income tax rates','Acting as lender of last resort to commercial banks','Deciding spending on state schools','Paying unemployment benefits'],1,'The central bank lends to banks in difficulty; taxes and spending are fiscal policy, decided by the government.',0],
+['The nominal interest rate is 4% and inflation is 6%. What is the real interest rate?',['10%','2%','−2%','0.67%'],2,'Real rate = nominal − inflation = 4% − 6% = −2%. Savers lose purchasing power.',0],
+['According to Hoang, what is the main way a rise in interest rates reduces AD?',['People save much more','Borrowing becomes more expensive, so spending on credit and investment fall','Government spending falls automatically','The price level falls at once'],1,'A 0.25-point change barely affects saving; the main channel is the cost of borrowing, e.g. mortgages and business loans (Hoang common mistake, p. 375).',0],
+['An economy has a deflationary gap. Which policy and AD–AS effect are correct?',['Raise rates; AD shifts left','Cut rates; AD shifts right towards Yf','Cut rates; LRAS shifts right','Raise rates; SRAS shifts right'],1,'Expansionary monetary policy lowers rates, raising C, I and net exports, so AD shifts right and output rises towards Yf (Fig 24.9).',0],
+['What is a liquidity trap?',['Banks have too much cash to lend','Interest rates are at or near zero, so further cuts cannot boost spending','The central bank runs out of reserves','Inflation is so high that money loses value'],1,'Once rates are near zero, conventional monetary policy has little room left; QE was the response after 2008 (Hoang p. 370).',0],
+['Inflation is 5% and the nominal rate is 2%. A saver deposits $1,000 for a year. What happens to the purchasing power of the savings?',['Rises by $20','Falls by about $30','Rises by $50','Falls by about $70'],1,'The saver has $1,020, but the same goods now cost $1,050: a loss of $30 of purchasing power (real rate −3%).',0],
+['(HL) The reserve ratio is 20% and $1,000 is deposited. What is the maximum new money created?',['$5,000','$4,000','$800','$200'],1,'Multiplier = 1 ÷ 0.2 = 5; total deposits $5,000; new money = $5,000 − $1,000 = $4,000 (Hoang p. 368).',1],
+['(HL) The central bank buys government bonds in an open market operation. On a money market diagram:',['Dm shifts right and r rises','Sm shifts right and r falls','Sm shifts left and r rises','Both curves shift and r is unchanged'],1,'Buying bonds pays money into the banking system, so Sm shifts right and the equilibrium interest rate falls (Fig 24.8).',1],
+['(HL) Why is the supply of money drawn as a vertical line?',['Because people always want the same amount of money','Because the central bank fixes it at a point in time, whatever the interest rate','Because interest rates never change','Because banks lend everything'],1,'Sm does not depend on the interest rate; the central bank sets it.',1],
+['Which is a strength of monetary policy?',['It can be changed in small steps and reversed quickly','It works best when rates are already zero','It always works when confidence is low','It changes the price level without affecting output'],0,'Rates can move by 0.25 points and be reversed, and an independent central bank can act quickly (Hoang p. 377).',0]];
+const QF=[['Name four functions of a central bank.','Sole issuer of currency, banker to the government, bankers’ bank and lender of last resort, and conductor of monetary policy.',0],
+['What is inflation targeting?','The central bank uses interest rates to keep inflation at an announced target, such as 2%.',0],
+['Explain one way a fall in interest rates increases AD.','Borrowing becomes cheaper, so households spend more on credit and firms invest more, raising C and I.',0],
+['State the money multiplier formula.','Money multiplier = 1 ÷ reserve ratio.',1],
+['Reserve ratio 5%, deposit $1,000. How much new money is created?','1 ÷ 0.05 = 20; $20,000 − $1,000 = $19,000.',1],
+['What does a central bank do in an expansionary open market operation?','It buys government securities, injecting money and lowering interest rates.',1],
+['What is QE and when is it used?','The central bank creates money to buy bonds from financial institutions; it is used when interest rates are already near zero.',1],
+['Why is the money supply curve vertical?','The quantity of money is set by the central bank at a point in time and does not depend on the interest rate.',1],
+['What happens to the interest rate if the central bank raises the reserve requirement?','Money supply shifts left and the equilibrium interest rate rises.',1],
+['Nominal rate 4%, inflation 6%: what is the real rate?','4% − 6% = −2%.',0],
+['Describe in words expansionary monetary policy closing a deflationary gap.','AD shifts right from AD₁ to AD₂ until it meets SRAS at the LRAS, raising real GDP to Yf and the price level.',0],
+['Give two constraints on monetary policy.','Rates cannot be cut much below zero (liquidity trap), and low confidence means households and firms may not borrow.',0],
+['Give two strengths of monetary policy.','Changes can be small, flexible and quickly reversed, and an independent central bank decides quickly (short time lags).',0],
+['Why might contractionary monetary policy harm growth?','Higher rates reduce investment, which lowers AD now and future productive capacity.',0]];
+const MI=[['“The central bank sets the inflation rate.”','It influences AD and expectations, which in turn affect inflation (Hoang top tip, p. 366).'],
+['“Higher rates cut AD mainly because people save more.”','The main channel is the higher cost of borrowing (mortgages, loans); small rate changes barely affect saving (p. 375).'],
+['“Real interest rate = nominal rate + inflation.”','It is the nominal rate <i>minus</i> inflation. With deflation, the real rate is higher than the nominal rate.'],
+['“Monetary policy and fiscal policy are the same thing.”','Both are demand-side policies, but monetary policy uses interest rates and the money supply; fiscal policy uses taxes and government spending (p. 375).'],
+['“Lower interest rates always boost the economy.”','Near zero rates or with low confidence, borrowing may not rise: the liquidity trap.'],
+['(HL) “The money supply curve slopes upward.”','In the IB model Sm is vertical, set by the central bank. Shift Sm, not Dm, for a central bank action.'],
+['(HL) “A $1,000 deposit with a multiplier of 10 creates $10,000 of new money.”','Total deposits reach $10,000, but new money created is $10,000 − $1,000 = $9,000 (p. 368).'],
+['“Cheaper borrowing makes government spending rise.”','In the IB model G is set by government policy; C, I and net exports are the interest-sensitive parts of AD (erratum, Hoang p. 374).']];
+const EX=[['Paper 1 (a) · 10 marks','Explain how monetary policy can be used to influence the level of economic activity.',['Define monetary policy, central bank and interest rate.','Expansionary policy: lower rates → cheaper borrowing → C and I rise; currency depreciates → net exports rise → AD shifts right (Fig 24.9).','Contractionary policy: higher rates → AD shifts left, closing an inflationary gap (Fig 24.10).','Accurate, fully labelled AD–AS diagrams with LRAS at Yf and the gap marked.','(HL) Mention the tools: OMO, reserve requirements, the minimum lending rate and QE.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the effectiveness of monetary policy in reducing unemployment.',['Explain how lower rates raise AD and reduce cyclical (demand-deficient) unemployment, with a diagram.','Real-world examples: UK and US rate cuts after 2008 and in 2020; Japan’s near-zero rates since the 1990s.','Strengths: small, flexible and reversible steps; quick decisions by an independent central bank.','Constraints: liquidity trap, low confidence, banks unwilling to lend, long lag before the full effect; no effect on structural unemployment.','Conflict of goals: lower unemployment may raise inflation. Conclude on when it works best (mild downturns) and the need for fiscal and supply-side policy.']],
+['Paper 2 · 2 marks','In Country X the policy rate is 5.25% and inflation is 6.7%. Calculate the real interest rate.',['Real rate = nominal − inflation.','5.25% − 6.7% = −1.45%, so the real rate is negative.']],
+['Paper 2 · 4 marks','Using an AD/AS diagram, explain how contractionary monetary policy could close an inflationary gap.',['Diagram: AD₁ meets SRAS beyond Yf (inflationary gap); AD shifts left to AD₂ at Yf; price level falls from P₁ to P₂.','Higher rates raise the cost of borrowing, so C and I fall; the currency appreciates, so net exports fall.','In practice the policy slows the rise in prices (lower inflation) rather than cutting the price level.']],
+['Paper 3 HL · 4 marks','Using a money market diagram, explain how a central bank’s purchase of government bonds affects the equilibrium interest rate.',['Diagram: axes interest rate and quantity of money; downward-sloping Dm; vertical Sm₁ shifting right to Sm₂; rate falls from r₁ to r₂.','Buying bonds pays money to banks and sellers, raising bank reserves and the money supply.','At the old rate there is excess supply of money, so the interest rate falls to the new equilibrium.']],
+['Paper 3 HL · 3 marks','The reserve ratio is 8%. Calculate the maximum amount of new money created from an initial deposit of $25,000.',['Money multiplier = 1 ÷ 0.08 = 12.5.','Total deposits = $25,000 × 12.5 = $312,500.','New money created = $312,500 − $25,000 = $287,500.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>{const v=+$(id).value;return isFinite(v)?v:0}, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const rnd=(v,d)=>{let r=Math.round(v*Math.pow(10,d))/Math.pow(10,d);return r===0?0:r};
+const pc=(v,d)=>{const r=rnd(v,d);return (r<0?'−':'')+Math.abs(r).toFixed(d)+'%'};
+const spc=(v,d)=>(rnd(v,d)>0?'+':'')+pc(v,d);
+const mon=v=>{const r=Math.round(v);return (r<0?'−$':'$')+Math.abs(r).toLocaleString()};
+const smon=v=>(Math.round(v)>0?'+':'')+mon(v);
+const sgn=(v,d)=>{const r=rnd(v,d);return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(d)};
+const mon2=v=>{const r=Math.round(v*100)/100;return (r<0?'−$':'$')+Math.abs(r).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const compact=v=>v>=1e6?'$'+f1(v/1e6)+'m':v>=1e3?'$'+f1(v/1e3)+'k':'$'+f0(v);
+
+/* 02 functions, goals or fiscal policy */
+const CB=shuffle([['Issues the country’s banknotes and coins.','fn','The central bank is the sole issuer of legal tender, as the ECB is for the euro (Hoang p. 365).'],
+['Lends to a commercial bank that is short of cash when no one else will.','fn','Lender of last resort: it stops a bank run spreading through the system.'],
+['Holds the government’s accounts and manages its borrowing.','fn','The government’s bank.'],
+['Holds the reserves of commercial banks and settles payments between them.','fn','The bankers’ bank.'],
+['Decides the policy interest rate and the money supply.','fn','Executor of monetary policy, its main job.'],
+['Sets limits on how much banks may lend.','fn','Credit control, one of the six functions listed by Hoang (p. 365).'],
+['Keep inflation close to 2% a year.','goal','Low and stable inflation, usually through inflation targeting (p. 366).'],
+['Keep unemployment low.','goal','Lower rates raise AD and reduce demand-deficient unemployment.'],
+['Smooth out booms and recessions.','goal','Reducing business cycle fluctuations (p. 367).'],
+['Give firms a stable environment so they plan long-term investment.','goal','A stable environment for long-term growth (p. 367).'],
+['Keep export earnings roughly in line with import spending.','goal','External balance: interest rates affect the exchange rate and so net exports (p. 367).'],
+['Raise income tax on top earners.','gov','Taxation is fiscal policy, decided by the government and parliament.'],
+['Spend more on new hospitals.','gov','Government spending is fiscal policy.'],
+['Pay unemployment benefits.','gov','Transfer payments are part of the government budget, not monetary policy.']],7);
+const CBL={fn:'Function of a central bank',goal:'Goal of monetary policy',gov:'Government (fiscal policy), not the central bank'};
+
+/* 03 HL credit creation */
+function drawCr(){const D=Math.max(0,Math.min(1e9,num('#crd'))),rr=num('#crr')/100,ex=num('#cre')/100,N=Math.round(num('#crn')),q=Math.min(1,rr+ex);
+ $('#crro').textContent=f0(rr*100)+'%';$('#creo').textContent=f0(ex*100)+'%';$('#crno').textContent=N;
+ const mult=1/rr,maxT=D*mult,maxNew=maxT-D,actT=D/q,actNew=actT-D;
+ let d=D,sD=0,sR=0,sL=0,rows='';const G=Plot({xmax:N+1,ymax:D>0?D*1.12:1,xl:'Round of lending',yl:'Deposits ($)',L:66,h:290});
+ if(D>0){G.yt(D,compact(D));G.yt(D/2,compact(D/2))}
+ const stp=N<=10?1:2;
+ for(let k=1;k<=N;k++){const res=d*q,loan=d-res;rows+=`<tr><td>${k}</td><td>${mon2(d)}</td><td>${mon2(res)}</td><td>${mon2(loan)}</td></tr>`;sD+=d;sR+=res;sL+=loan;
+  if(D>0){G.bar(k,.66,d,'');G.bar(k,.66,res,'dim')}if((k-1)%stp===0)G.xt(k,k);d=loan}
+ rows+=`<tr class="cur"><td>Total, ${N} round${N>1?'s':''}</td><td>${mon2(sD)}</td><td>${mon2(sR)}</td><td>${mon2(sL)}</td></tr>`;
+ $('#crtab').innerHTML=rows;$('#crfig').innerHTML=G.svg('Deposits in each round of credit creation');
+ let rd=`<dt>Money multiplier (1 ÷ ${f2(rr)})</dt><dd>${f2(mult)}</dd><dt>Maximum total deposits</dt><dd>${mon(maxT)}</dd><dt>Maximum new money created</dt><dd>${mon(maxNew)}</dd><dt>Deposits after ${N} round${N>1?'s':''}</dt><dd>${mon2(sD)}</dd>`;
+ if(ex>0)rd+=`<dt>Multiplier with extra kept back (1 ÷ ${f2(q)})</dt><dd>${f2(1/q)}</dd><dt>New money with extra kept back</dt><dd>${mon(actNew)}</dd>`;
+ $('#crread').innerHTML=rd;
+ if(D<=0){$('#crx').innerHTML='Enter a deposit above $0 to start the chain.';return}
+ let x=`The first bank keeps ${mon(D*q)} and lends ${mon(D*(1-q))}. The loan is spent and deposited in another bank, which keeps ${f0(q*100)}% and lends the rest: ${mon(D*(1-q)*(1-q))}. Each round is ${f0((1-q)*100)}% of the one before. After ${N} round${N>1?'s':''} deposits total ${mon2(sD)}, ${f0(sD/actT*100)}% of the most this chain can reach. `;
+ x+=`With a ${f0(rr*100)}% reserve ratio the multiplier is ${f2(mult)}: the $${f0(D)} deposit can support at most ${mon(maxT)} of deposits, of which ${mon(maxNew)} is <b>new money</b> (not ${mon(maxT)}: the first ${mon(D)} already existed). `;
+ if(ex>0)x+=`Because banks keep an extra ${f0(ex*100)}% back, or people hold it as cash, only ${mon(actNew)} of new money is created. Real-world credit creation is smaller than the formula for this reason, and because firms and households may not want to borrow. `;
+ x+=rr>=0.2?'A high reserve requirement holds credit down: raising it is a contractionary tool.':rr<=0.05?'A very low reserve ratio allows huge credit creation, but banks then hold little cash: if many depositors want their money at once (a bank run), the bank cannot pay. The system rests on trust.':'Lowering the reserve requirement raises the multiplier (expansionary); raising it lowers the multiplier (contractionary).';
+ $('#crx').innerHTML=x}
+['#crd','#crr','#cre','#crn'].forEach(id=>$(id).addEventListener('input',drawCr));
+
+/* 04 HL money market */
+const MMs=18.88,MMk=4.8*Math.exp(40/MMs),MQ0=40;
+const Rm=Q=>0.2+MMk*Math.exp(-Q/MMs),Qm=r=>-MMs*Math.log((r-0.2)/MMk);
+let MM={Q:MQ0,act:null,note:''};
+const MMT={buy:'The central bank buys government bonds from banks and pays with newly created reserves. Banks have more money to lend, so Sm shifts right and the interest rate falls.',
+ sell:'The central bank sells government bonds. Buyers pay with money from their bank accounts, so money leaves the banking system: Sm shifts left and the interest rate rises.',
+ mrrd:'With a lower minimum reserve requirement, banks can lend more of each deposit and the money multiplier rises. Sm shifts right and the interest rate falls.',
+ mrru:'With a higher minimum reserve requirement, banks must keep more of each deposit and the money multiplier falls. Sm shifts left and the interest rate rises.',
+ mlrc:'The central bank lowers the rate it charges commercial banks (the base, discount or refinancing rate). Banks pass the cut on to their customers. To make the new rate hold, the central bank supplies more money through open market operations, so Sm shifts right.',
+ mlrr:'The central bank raises the minimum lending rate. Banks pass the rise on, and the central bank withdraws money through open market operations so that the market rate follows: Sm shifts left.',
+ qe:'Quantitative easing: the central bank creates money electronically and buys large amounts of bonds, mainly government bonds, from banks and other financial institutions (Hoang Fig 24.6). Sm shifts right by a large amount.',
+ reset:''};
+function mmAct(a){let Q=MM.Q;MM.note='';
+ if(a==='buy')Q+=10;else if(a==='sell')Q-=10;else if(a==='mrrd')Q+=8;else if(a==='mrru')Q-=8;else if(a==='qe')Q+=25;else if(a==='reset')Q=MQ0;
+ else if(a==='mlrc'){let t=Rm(Q)-1;if(t<0.25){t=0.25;MM.note='The rate cannot be cut a full point: it is already close to zero, the lower bound in this model. '}Q=Qm(t)}
+ else if(a==='mlrr'){let t=Rm(Q)+1;if(t>9.2){t=9.2;MM.note='The model stops at about 9%. '}Q=Qm(t)}
+ if(Q<28){Q=28;MM.note+='The money supply cannot be cut further in this model. '}if(Q>140){Q=140;MM.note+='The model stops at $140 bn. '}
+ MM.Q=Q;MM.act=a==='reset'?null:a;drawMm()}
+function drawMm(){const Q=MM.Q,r=Rm(Q),r0=Rm(MQ0),mv=Math.abs(Q-MQ0)>0.01;
+ const G=Plot({xmax:150,ymax:11,xl:'Quantity of money ($ bn)',yl:'Interest rate (%)'});[2,4,6,8,10].forEach(y=>G.yt(y,y));
+ G.fn(Rm,'d');if(Q<45)G.text(100,1.25,'Dm','ld','middle');else G.text(31,9.7,'Dm','ld');
+ if(mv){const up=Q>MQ0;G.seg(MQ0,0,MQ0,10,'ghost');G.text(up?MQ0-1:MQ0+1,10.3,'Sm₁','lg',up?'end':'start');G.seg(Q,0,Q,10,'sm');G.text(up?Q+1:Q-1,10.3,'Sm₂','lm',up?'start':'end');
+  G.guide(MQ0,r0,Math.abs(Q-MQ0)>=5?'Q₁':'','');G.dot(MQ0,r0,'dot2');G.text(MQ0+2,r0+.35,'r₁','lg');
+  G.guide(Q,r,'Q₂','');G.dot(Q,r);if(Math.abs(Q-MQ0)>=5||Math.abs(r-r0)>=0.6)G.text(Q+2,r+.35,'r₂','lm')}
+ else{G.seg(MQ0,0,MQ0,10,'sm');G.text(MQ0,10.3,'Sm₁','lm','middle');G.guide(MQ0,r0,'Q₁','');G.dot(MQ0,r0);G.text(MQ0+2,r0+.35,'r₁','lm')}
+ $('#mmfig').innerHTML=G.svg('Money market: demand for and supply of money');
+ $('#mmread').innerHTML=`<dt>Money supply</dt><dd>$${f0(Q)} bn (start $${MQ0} bn)</dd><dt>Equilibrium interest rate</dt><dd>${pc(r,2)}</dd><dt>Change since the start</dt><dd>${sgn(r-r0,2)} points</dd><dt>Likely effect on AD</dt><dd>${r<r0-0.005?'rises (shifts right)':r>r0+0.005?'falls (shifts left)':'none'}</dd>`;
+ let x=MM.act?MMT[MM.act]+' ':`At the start Sm₁ = $${MQ0} bn and the equilibrium interest rate is ${pc(r0,2)}. Below that rate people would want to hold more money than exists (excess demand for money), so the rate is pushed back up. Use a tool. `;
+ x+=MM.note;
+ if(mv)x+=`The rate is now ${pc(r,2)} (it was ${pc(r0,2)}). `+(r<r0?'Cheaper borrowing should raise consumption, investment and net exports, so AD shifts right. ':'Dearer borrowing should reduce consumption, investment and net exports, so AD shifts left. ');
+ if(r<1)x+='<b>Liquidity trap:</b> on this flat part of Dm, even a big increase in the money supply hardly lowers the rate. This is why central banks turned to QE after 2008: it aims to cut long-term interest rates and raise asset prices, but it works only if banks lend and people borrow. ';
+ x+='Remember: a central bank action shifts Sm, not Dm.';
+ $('#mmx').innerHTML=x}
+$$('[data-mm]').forEach(b=>b.addEventListener('click',()=>mmAct(b.dataset.mm)));
+
+/* 05 real vs nominal */
+const RLP=[[2,1.5,10000],[2.5,2,10000],[3,4.2,1000],[5.25,6.7,10000],[0.5,-1,10000]];
+function drawRl(){const n=num('#rln'),i=num('#rli'),S=Math.max(0,Math.min(1e9,num('#rls'))),re=n-i,rr=rnd(re,2);
+ $('#rlno').textContent=pc(n,2);$('#rlio').textContent=pc(i,1);
+ $('#rlf').innerHTML=`Real rate = nominal − inflation<br>= ${pc(n,2)} − ${rnd(i,1)<0?'('+pc(i,1)+')':pc(i,1)} = <b>${pc(re,2)}</b>`;
+ $('#rlread').innerHTML=`<dt>Interest received (nominal return)</dt><dd>${mon(S*n/100)}</dd><dt>Savings after one year</dt><dd>${mon(S*(1+n/100))}</dd><dt>Cost of the goods ${mon(S)} bought a year ago</dt><dd>${mon(S*(1+i/100))}</dd><dt>Change in purchasing power (real return)</dt><dd>${smon(S*re/100)}</dd>`;
+ let x='';
+ if(rr>0)x=`The real interest rate is <b>positive</b> (${pc(re,2)}). Savings grow faster than prices, so a saver can buy ${mon(S*re/100)} more goods after a year. For a borrower, ${pc(re,2)} is the true cost of the loan. `;
+ else if(rr===0)x='The real interest rate is <b>zero</b>: interest just keeps pace with inflation. Savers earn interest but can buy no more than before. ';
+ else x=`The real interest rate is <b>negative</b> (${pc(re,2)}): inflation is higher than the interest rate. The saver has ${mon(S*(1+n/100))}, but the same goods now cost ${mon(S*(1+i/100))}, a loss of ${mon(Math.abs(S*re/100))} in purchasing power. Borrowers gain, because they repay with money that buys less. Negative real rates encourage borrowing and spending, so policy can be loose even when the nominal rate looks high. `;
+ if(rnd(i,1)<0)x+='Prices are <b>falling</b> (deflation), so the real rate is higher than the nominal rate. Even 0% interest would give savers a real gain, while the real burden of debts grows: one reason deflation worried Japan for so long. ';
+ if(rnd(n,2)===0)x+='A nominal rate of 0% is the <b>zero lower bound</b>: the central bank cannot cut much further. ';
+ if(Math.abs(n-3)<1e-9&&Math.abs(i-4.2)<1e-9&&S===1000)x+='These are Hoang’s rates with the corrected figures: $1,030 against $1,042 (the book prints $1,050 and $1,060, which fit 5% and 6%). ';
+ if(Math.abs(n-2.5)<1e-9&&Math.abs(i-2)<1e-9&&S===10000)x+='This is Hoang’s worked example: a nominal return of $250 but a real return of only $50. ';
+ x+='Central banks and investors watch the real rate, because it decides whether saving or borrowing pays.';
+ $('#rlx').innerHTML=x}
+['#rln','#rli','#rls'].forEach(id=>$(id).addEventListener('input',()=>{pressOnly('[data-rl]',null);drawRl()}));
+$$('[data-rl]').forEach(b=>b.addEventListener('click',()=>{const p=RLP[+b.dataset.rl];setv('#rln',p[0]);setv('#rli',p[1]);setv('#rls',p[2]);pressOnly('[data-rl]',b);drawRl()}));
+function drawRlTab(){const Y=[2017,2018,2019,2020],C=[100,110,120,115],N=[5,5.5,5,4.5];
+ $('#rltab').innerHTML=Y.map((y,k)=>{if(!k)return `<tr><td>${y}</td><td>${C[k]}</td><td>—</td><td>${pc(N[k],1)}</td><td>—</td></tr>`;const inf=(C[k]-C[k-1])/C[k-1]*100;return `<tr><td>${y}</td><td>${C[k]}</td><td>${pc(inf,2)}</td><td>${pc(N[k],1)}</td><td>${pc(N[k]-inf,2)}</td></tr>`}).join('')}
+
+/* 06 diagram builder */
+const BD={exp:[['Axes and LRAS','Label the vertical axis <b>Average price level</b> and the horizontal axis <b>Real GDP</b>. Draw LRAS as a vertical line at full-employment output, <b>Yf</b>.'],
+['SRAS, AD₁ and the deflationary gap','Draw SRAS sloping upwards and AD₁ sloping downwards. They meet at <b>Y₁</b>, below Yf, with price level <b>P₁</b>. The distance from Y₁ to Yf is the <b>deflationary (recessionary) gap</b>: output is below potential and cyclical unemployment is high.'],
+['Cut interest rates: AD shifts right','The central bank lowers the policy rate (HL: or raises the money supply). Borrowing is cheaper, so households spend more on credit (C) and firms invest more (I). The currency tends to depreciate, so net exports (X − M) rise. AD shifts right from AD₁ to AD₂. Government spending does not respond: it is set by the government (erratum, Hoang p. 374).'],
+['New equilibrium at Yf','AD₂ meets SRAS on the LRAS line. Real GDP rises from Y₁ to Yf and the price level from P₁ to P₂. The deflationary gap is closed and unemployment falls to its natural rate.'],
+['Check your labels and evaluate','Labels: both axes, LRAS, SRAS, AD₁, AD₂, Y₁, Yf, P₁, P₂, the gap and an arrow showing the shift. Evaluate: the policy works only if banks lend and households and firms borrow. With rates near zero or low confidence, AD may hardly move (Hoang pp. 376–377).']],
+con:[['Axes and LRAS','Label the vertical axis <b>Average price level</b> and the horizontal axis <b>Real GDP</b>. Draw LRAS as a vertical line at full-employment output, <b>Yf</b>.'],
+['SRAS, AD₁ and the inflationary gap','AD₁ meets SRAS at <b>Y₁</b>, beyond Yf, with price level <b>P₁</b>. The distance from Yf to Y₁ is the <b>inflationary gap</b>: the economy is producing above its potential and the price level is being pushed up.'],
+['Raise interest rates: AD shifts left','The central bank raises the policy rate (HL: or reduces the money supply). Borrowing is dearer, so consumption on credit (C) and investment (I) fall. The currency tends to appreciate, so net exports (X − M) fall. AD shifts left from AD₁ to AD₂. The main channel is the cost of borrowing, not extra saving (Hoang p. 375).'],
+['New equilibrium at Yf','AD₂ meets SRAS on the LRAS line. Real GDP falls back from Y₁ to Yf and the price level falls from P₁ to P₂. Output should not fall <i>below</i> Yf. In practice the policy slows the rise in prices (lower inflation) rather than cutting the price level.'],
+['Check your labels and evaluate','Labels: both axes, LRAS, SRAS, AD₁, AD₂, Y₁, Yf, P₁, P₂, the gap and an arrow showing the shift. Evaluate: if inflation is cost-push (e.g. an oil shock), higher rates cut output further. Higher rates also hurt borrowers, exporters and investment, and so future growth (Hoang p. 375).']]};
+let bdMode='exp';const BDS=BD.exp.slice();let bdS;
+function drawBd(k){const e=bdMode==='exp',c1=e?74:106,Y1=e?40:60,P1=e?42:58;
+ const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ G.seg(50,0,50,92,'s');G.text(50,94,'LRAS','ls','middle');
+ if(k>=1){G.fn(x=>.8*x+10,'s','SRAS',85);G.fn(x=>c1-.8*x,k>=2?'ghost':'d','AD₁',e?70:92)}
+ if(k>=2){G.fn(x=>90-.8*x,'d','AD₂',90);if(e)G.arrow(19,60,36,60);else G.arrow(31,80,14,80)}
+ if(k===0)G.xt(50,'Yf');
+ else if(k<=2){G.guide(Y1,P1,'Y₁','P₁');G.dot(Y1,P1,k>=2?'dot2':'dot');G.xt(50,'Yf');
+  if(k===1){G.gap(Math.min(Y1,50),Math.max(Y1,50),6);if(e)G.text(39,4.5,'deflationary gap','note','end');else G.text(61,4.5,'inflationary gap','note','start')}}
+ else{G.guide(Y1,P1,'Y₁','P₁');G.dot(Y1,P1,'dot2');G.guide(50,50,'Yf','P₂');G.dot(50,50)}
+ $('#bdfig').innerHTML=G.svg(e?'AD–AS diagram: expansionary monetary policy closing a deflationary gap':'AD–AS diagram: contractionary monetary policy closing an inflationary gap')}
+$$('[data-bd]').forEach(b=>b.addEventListener('click',()=>{bdMode=b.dataset.bd;BDS.splice(0,BDS.length,...BD[bdMode]);pressOnly('[data-bd]',b);bdS.reset()}));
+
+/* 07 policy-rate simulator */
+const SC=[{m:'nc',mx:10,c:74,r:5,t:'The economy is in a recession: real GDP is below potential (a deflationary gap) and the policy rate is 5%.'},
+{m:'nc',mx:10,c:106,r:5,t:'The economy is overheating: real GDP is above potential (an inflationary gap) and the policy rate is 5%.'},
+{m:'nc',mx:10,c:74,r:0.25,t:'The economy is in a recession, but the policy rate is already 0.25%, as in the UK and US after 2008.'},
+{m:'k',mx:8,c:46,r:5,t:'A deep slump on the horizontal part of the Keynesian AS curve (Fig 24.2): there is plenty of spare capacity.'},
+{m:'k',mx:8,c:110,r:5,t:'The economy is close to capacity, on the steep part of the Keynesian AS curve (Fig 24.3): prices are rising fast.'}];
+let scI=0,CF=1;
+const asK=Y=>Y<=40?30:30+(Y-40)*(Y-40)/(2*(60-Y));
+function eqm(m,c){if(m==='nc'){const Y=(c-10)/1.6;return[Y,.8*Y+10]}
+ if(c-asK(0)<=0)return[0,c];let lo=0,hi=59.9999;for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(c-.8*mid-asK(mid)>0)lo=mid;else hi=mid}const Y=(lo+hi)/2;return[Y,asK(Y)]}
+function drawSm(){const S=SC[scI],k=CF?4:1.5,r=num('#smr'),dr=r-S.r,mv=Math.abs(dr)>1e-9,c1=S.c,c2=c1-k*dr,nc=S.m==='nc',Yf=nc?50:60;
+ const [Y1,P1]=eqm(S.m,c1),[Y2,P2]=eqm(S.m,c2);$('#smro').textContent=pc(r,2);
+ const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'}),lx=c=>Math.max(3,Math.min(92,(c-15)/.8));
+ if(nc){G.seg(50,0,50,92,'s');G.text(50,94,'LRAS','ls','middle');G.fn(x=>.8*x+10,'s','SRAS',85)}
+ else{G.fn(x=>x<60?asK(x):NaN,'s','AS',52);G.seg(60,0,60,100,'guide')}
+ const dc=c2-c1,small=Math.abs(dc)<2.5;
+ G.fn(x=>c1-.8*x,mv?'ghost':'d',mv&&small?'AD₁, AD₂':'AD₁',lx(c1));
+ if(mv){G.fn(x=>c2-.8*x,'d',small?'':'AD₂',Math.abs(dc)<6?Math.max(3,Math.min(92,(c2-(c1-.8*lx(c1)+12))/.8)):lx(c2));
+  if(Math.abs(dc)>=4){const pA=Math.max(Math.min(c1,c2)-20,40),xa=(c1-pA)/.8,xb=(c2-pA)/.8,d=xb>xa?1.5:-1.5;G.arrow(xa+d,pA,xb-d,pA)}}
+ const xs=[Yf],ys=[];const ax=(x,t)=>{if(xs.every(v=>Math.abs(v-x)>=6)){xs.push(x);return t}return ''},ay=(y,t)=>{if(ys.every(v=>Math.abs(v-y)>=5)){ys.push(y);return t}return ''};
+ G.xt(Yf,'Yf');G.guide(Y1,P1,ax(Y1,'Y₁'),ay(P1,'P₁'));G.dot(Y1,P1,mv?'dot2':'dot');
+ if(mv){G.guide(Y2,P2,ax(Y2,'Y₂'),ay(P2,'P₂'));G.dot(Y2,P2)}
+ $('#smfig').innerHTML=G.svg('AD–AS diagram showing the effect of the chosen policy rate');
+ const ch=dr<0?['Policy rate ↓','Cost of borrowing ↓','C ↑ and I ↑','Currency ↓, so X − M ↑','AD shifts right']:dr>0?['Policy rate ↑','Cost of borrowing ↑','C ↓ and I ↓','Currency ↑, so X − M ↓','AD shifts left']:['Policy rate unchanged','AD unchanged'];
+ $('#smchain').innerHTML=ch.map(s=>`<span>${s}</span>`).join('<i>→</i>');
+ const sh=dc/.8,g1=Y1/Yf*100,g2=Y2/Yf*100,dP=(P2-P1)/P1*100;
+ $('#smread').innerHTML=`<dt>Policy rate</dt><dd>${pc(S.r,2)} → ${pc(r,2)}</dd><dt>Horizontal shift of AD</dt><dd>${sgn(sh,1)} units</dd><dt>of which C / I / X − M</dt><dd>${sgn(sh*.45,1)} / ${sgn(sh*.35,1)} / ${sgn(sh*.2,1)}</dd><dt>Exchange rate</dt><dd>${dr<0?'falls':dr>0?'rises':'no change'}</dd><dt>Real GDP (% of potential)</dt><dd>${f0(g1)}% → ${f0(g2)}%</dd><dt>Change in the price level (model)</dt><dd>${spc(dP,1)}</dd>`;
+ let x=S.t+' ';
+ if(!mv)x+=scI===2?'You can cut the rate by only 0.25 points before it reaches zero. Try it.':'Move the slider to change the policy rate.';
+ else{x+=`You ${dr<0?'cut':'raised'} the rate by ${f2(Math.abs(dr))} points to ${pc(r,2)}. `;
+  x+=dr<0?'Borrowing is cheaper, so households spend more on credit, firms invest more and the currency tends to fall, making exports cheaper. ':'Borrowing is dearer, so spending on credit and investment fall, and the currency tends to rise, which hurts exporters. ';
+  x+=`Real GDP moves from ${f0(g1)}% to ${f0(g2)}% of potential and the price level ${Math.abs(dP)<0.05?'hardly changes':(dP>0?'rises':'falls')+' by '+pc(Math.abs(dP),1)}. `;
+  if(nc){const gp=Y2-Yf;
+   if(Math.abs(gp)<0.75)x+='<b>The output gap is closed</b>: the economy is back at Yf. ';
+   else if(gp<0){if(Y1>Yf)x+='You raised rates too far: the inflationary gap has become a deflationary gap, with rising unemployment. ';
+    else if(dr>0)x+='Raising rates in a recession makes the deflationary gap bigger and unemployment rises. ';
+    else x+='A deflationary gap remains. '+(r===0?'The rate is already zero and cannot go lower: this is the <b>liquidity trap</b>. The central bank would turn to QE, and the government to fiscal policy. ':'A further cut would be needed. ')}
+   else{if(Y1<Yf)x+='You cut too far: the economy now has an inflationary gap. ';
+    else if(dr<0)x+='Cutting rates in a boom makes the inflationary gap bigger: inflation speeds up. ';
+    else x+='An inflationary gap remains: a further rise would be needed. '}}
+  else if(scI===3){x+=dr<0?(dP<1?'On the flat part of the AS curve the AD shift raises output with no rise in the price level (Fig 24.2). ':'Output rises a lot, but as it gets closer to capacity the AS curve steepens and the price level starts to rise. '):'Higher rates deepen the slump; with so much spare capacity the price level does not fall. ';
+   if(dr<0&&Y2<Yf-1)x+=r===0?'Even at 0% the economy is still well below Yf: monetary policy struggles in a deep recession (Hoang top tip, p. 378). ':'There is still a large gap to Yf. '}
+  else{x+=dr>0?'Near capacity the AS curve is steep, so a rate rise brings the price level down a lot for a small loss of output (Fig 24.3). ':'Near capacity a rate cut mostly raises the price level: there is little spare capacity to raise output. '}
+  if(!CF)x+='With <b>low confidence</b>, households and firms hardly respond, so the same change in rates shifts AD much less (Hoang p. 376). ';
+  x+='In reality the full effect takes many months, often one to two years.'}
+ $('#smx').innerHTML=x}
+$('#smr').addEventListener('input',drawSm);
+$$('[data-sc]').forEach(b=>b.addEventListener('click',()=>{scI=+b.dataset.sc;$('#smr').max=SC[scI].mx;setv('#smr',SC[scI].r);pressOnly('[data-sc]',b);drawSm()}));
+$$('[data-cf]').forEach(b=>b.addEventListener('click',()=>{CF=+b.dataset.cf;pressOnly('[data-cf]',b);drawSm()}));
+
+/* 08 effectiveness */
+const EF=shuffle([['The Bank of England cut Bank Rate twice in one week in March 2020.','st','Short decision lag: an independent central bank can act within days (Hoang pp. 377–378).'],
+['Rates can be moved in small steps such as 0.25 points.','st','Incremental: the central bank can fine-tune AD.'],
+['If a rate rise proves too strong, it can be reversed at the next meeting.','st','Flexible and reversible (p. 377).'],
+['Decisions are taken by an independent central bank, not by politicians before an election.','st','Independence makes the inflation target more credible.'],
+['A credible inflation target keeps people’s expected inflation close to 2%.','st','Anchored expectations make wage and price setting more stable.'],
+['A rate cut does not add to government debt.','st','Unlike a fiscal stimulus, it needs no government borrowing.'],
+['Bank Rate is already 0.1%, so there is almost no room to cut.','co','The liquidity trap: rates near zero (p. 376).'],
+['Households afraid of losing their jobs will not borrow, however cheap credit is.','co','Low confidence weakens the transmission mechanism (p. 376).'],
+['After a financial crisis, banks are unwilling to lend even when rates fall.','co','Rate cuts must be passed on by banks for credit to grow.'],
+['The full effect of a rate change on inflation can take one to two years.','co','The decision is quick, but the effect lag is long, so the bank must act on forecasts.'],
+['Many homeowners have fixed-rate mortgages, so a rate rise reaches them only when their deal ends.','co','Households and firms differ in how sensitive they are to interest rates (p. 377).'],
+['Higher rates attract hot money, so the currency rises and exporters suffer.','co','A conflict of goals: lower inflation against jobs in export industries.'],
+['Inflation is caused by an oil price shock, so higher rates cut output further.','co','Monetary policy works on demand; against cost-push inflation it deepens the loss of output.'],
+['One interest rate must suit every region and industry, booming or not.','co','Monetary policy cannot be targeted; one ECB rate serves every euro-area country.']],5);
+const EFL={st:'Strength of monetary policy',co:'Constraint on monetary policy'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('cb',CB,CBL,'data-cb');drawCr();drawMm();pressOnly('[data-rl]',$$('[data-rl]')[1]);drawRl();drawRlTab();
+pressOnly('[data-bd]',$$('[data-bd]')[0]);bdS=stepper('bd',BDS,drawBd);pressOnly('[data-sc]',$$('[data-sc]')[0]);pressOnly('[data-cf]',$$('[data-cf]')[0]);drawSm();sorter('ef',EF,EFL,'data-ef');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 24 · Demand management (demand-side policies): monetary policy", "intro": "Monetary policy is the central bank's attempt to steer aggregate demand by changing interest rates and the money supply. Lower rates make borrowing cheaper and push AD up; higher rates do the opposite. HL students also need to explain how banks create money, the four tools of monetary policy and the money market diagram. In the exam you must judge when monetary policy works well and when it struggles, for example when rates are already near zero or confidence is low.", "groups": [{"name": "Central banks and the goals of monetary policy", "terms": [{"term": "Monetary policy", "level": "SL/HL", "definition": "The use of interest rates and the money supply by the central bank to influence aggregate demand and achieve macroeconomic goals.", "explanation": "Monetary policy works mainly through the cost of borrowing. A change in the policy rate passes through to mortgage, loan and savings rates, which changes consumption and investment, and through the exchange rate to net exports. Together with fiscal policy it is a demand-side policy. It is run by the central bank, usually independently of the government.", "example": "In March 2020 the Bank of England cut Bank Rate from 0.75% to 0.1% within a week to support spending during the Covid-19 lockdowns (Hoang p. 378).", "exam_tip": "Always name the transmission channels (C, I and X − M) when you explain how monetary policy shifts AD.", "related": ["Central bank", "Interest rate", "Demand-side policy", "Expansionary (loose) monetary policy", "Contractionary (tight) monetary policy"]}, {"term": "Central bank", "level": "SL/HL", "definition": "The monetary authority of a country that issues the currency, implements monetary policy, acts as banker to the government and to commercial banks, and is lender of last resort.", "explanation": "Hoang lists six functions: executor of monetary policy, the government's bank, the bankers' bank, sole issuer of legal tender, lender of last resort and credit control (p. 365). As lender of last resort it can stop a bank run spreading through the financial system. Most central banks are independent, so interest-rate decisions are not taken by politicians.", "example": "The European Central Bank is the sole issuer of the euro and sets one interest rate for every euro-area country (Hoang Fig 24.1).", "exam_tip": "Do not confuse the central bank with the government: taxes and government spending are fiscal policy.", "related": ["Monetary policy", "Bank run", "Minimum lending rate"]}, {"term": "Interest rate", "level": "SL/HL", "definition": "The price of money: the cost of borrowing and the reward for saving, expressed as a percentage per year.", "explanation": "The central bank sets a policy rate, and commercial banks base their loan and savings rates on it. A higher rate raises the cost of loans and mortgages, so households and firms borrow and spend less. It also attracts financial inflows, which raises the exchange rate.", "example": "Brazil's central bank raised its Selic rate from 2% in March 2021 to 13.75% by August 2022 to bring inflation down.", "exam_tip": "Say which rate you mean: the policy rate set by the central bank, or the market rates that follow it.", "related": ["Nominal interest rate", "Real interest rate", "Monetary policy"]}, {"term": "Money supply", "level": "SL/HL", "definition": "The total quantity of money in the economy at a point in time, including notes, coins and bank deposits.", "explanation": "Most money is bank deposits, not notes and coins, because commercial banks create deposits when they lend. The central bank influences the money supply through its tools: open market operations, reserve requirements, the minimum lending rate and quantitative easing. A larger money supply tends to lower interest rates.", "example": "Quantitative easing after 2008 and in 2020 greatly increased bank reserves in the UK, the US and Japan.", "exam_tip": "At HL, link a change in the money supply to a shift of the vertical Sm curve.", "related": ["Supply of money (Sm)", "Credit creation", "Open market operations (OMO)"]}, {"term": "Demand-side policy", "level": "SL/HL", "definition": "Any policy that aims to influence aggregate demand; it includes both monetary policy and fiscal policy.", "explanation": "Demand-side policies are used to close output gaps: expansionary policy for a deflationary gap, contractionary policy for an inflationary gap. Monetary policy uses interest rates and the money supply; fiscal policy uses taxes and government spending. They work on AD, not on the economy's productive capacity.", "example": "In 2020 the UK combined interest-rate cuts (monetary) with the furlough scheme (fiscal).", "exam_tip": "Hoang's common mistake: demand-side policies are both fiscal and monetary, not monetary alone (p. 375).", "related": ["Monetary policy", "Deflationary (recessionary) gap", "Inflationary gap"]}, {"term": "Inflation targeting", "level": "SL/HL", "definition": "A monetary policy framework in which the central bank uses interest rates to achieve a publicly announced inflation rate or range.", "explanation": "An announced target anchors people's expectations: if firms and workers expect about 2% inflation, they set prices and wages accordingly. The central bank raises rates when inflation is forecast above target and cuts them when it is forecast below. Targets are positive rather than zero, to keep a margin against deflation. The bank influences inflation; it cannot set it directly.", "example": "The Bank of England targets 2% CPI inflation; the South African Reserve Bank targets a 3–6% range (Hoang p. 366).", "exam_tip": "Write 'influences' not 'controls' when describing the central bank and inflation (Hoang top tip, p. 366).", "related": ["Monetary policy", "Central bank", "Contractionary (tight) monetary policy"]}, {"term": "External balance", "level": "SL/HL", "definition": "A situation in which a country's export earnings are roughly equal to its import expenditure.", "explanation": "Interest rates affect the exchange rate. Higher rates attract financial inflows and raise the currency's value, making exports dearer and imports cheaper; lower rates do the opposite. So monetary policy can help or harm the balance between exports and imports, and this can conflict with domestic goals.", "example": "A rate rise to fight inflation can strengthen the currency and hurt exporters, as happened to many manufacturers when rates rose sharply.", "exam_tip": "Use external balance when evaluating: a policy that helps inflation may harm net exports.", "related": ["Interest rate", "Contractionary (tight) monetary policy"]}, {"term": "Bank run", "level": "SL/HL", "definition": "A situation in which many customers try to withdraw their deposits at the same time because they fear the bank will fail.", "explanation": "Banks keep only a fraction of deposits as reserves, so no bank can repay all depositors at once. The system works only while people trust it. A run can make even a sound bank fail, which is why central banks act as lender of last resort and governments insure deposits.", "example": "Customers queued outside Northern Rock in the UK in 2007; in 2023 depositors withdrew about $42 bn from Silicon Valley Bank in a single day.", "exam_tip": "Link bank runs to fractional reserve banking and the lender-of-last-resort function.", "related": ["Central bank", "Credit creation", "Minimum reserve ratio (MRR)"]}]}, {"name": "Money creation and the tools of monetary policy (HL)", "terms": [{"term": "Credit creation", "level": "HL", "definition": "The process by which commercial banks create new money by lending out part of their deposits, which are spent, re-deposited and lent again.", "explanation": "A bank keeps a fraction of a new deposit as reserves and lends the rest. The borrower spends the loan, the seller deposits it in another bank, and that bank lends again. Each round is smaller than the one before, and total deposits approach a limit set by the reserve ratio. Actual credit creation is smaller if banks keep extra reserves, people hold cash, or nobody wants to borrow.", "example": "With a 10% reserve ratio, a $1,000 deposit leads to loans of $900, then $810, then $729, and so on (Hoang Fig 24.4, p. 368).", "exam_tip": "Show the first two or three rounds, then use the money multiplier for the total.", "related": ["Money multiplier", "Minimum reserve ratio (MRR)", "Bank run"]}, {"term": "Minimum reserve ratio (MRR)", "level": "HL", "definition": "The minimum percentage of deposits that commercial banks must hold as reserves, which limits how much they can lend.", "explanation": "The reserve ratio sets the size of the money multiplier. Raising it means banks must keep more of each deposit, so they lend less and the money supply shrinks: a contractionary tool. Lowering it allows more lending: an expansionary tool. Many central banks now rarely change it, preferring the policy rate.", "example": "In Country M, raising the reserve ratio from 10% to 20% halves the multiplier from 10 to 5.", "exam_tip": "Higher MRR → lower multiplier → Sm shifts left → interest rate rises.", "related": ["Money multiplier", "Credit creation", "Supply of money (Sm)"]}, {"term": "Money multiplier", "level": "HL", "definition": "The ratio showing the maximum increase in deposits that can follow from an initial deposit: 1 ÷ reserve ratio.", "explanation": "The multiplier gives the maximum total deposits: initial deposit × multiplier. New money created is that total minus the initial deposit, which already existed. It is a maximum, because in reality banks keep extra reserves and people hold cash.", "example": "Reserve ratio 10%: multiplier 10; $1,000 × 10 = $10,000 of deposits, so $9,000 of new money. At 20%: multiplier 5 and $4,000 of new money (Hoang p. 368).", "exam_tip": "Subtract the initial deposit when asked for new money created: a common error is to give the total.", "related": ["Credit creation", "Minimum reserve ratio (MRR)"]}, {"term": "Open market operations (OMO)", "level": "HL", "definition": "The buying and selling of government securities by the central bank to change the money supply and interest rates.", "explanation": "When the central bank buys bonds, it pays with new reserves, so banks have more money to lend: Sm shifts right and interest rates fall. When it sells bonds, buyers pay with money from their accounts, so money leaves the banking system and rates rise. OMO is also how the central bank makes its chosen policy rate hold in the market.", "example": "Central banks such as the Federal Reserve use daily open market operations to keep market rates close to the policy rate.", "exam_tip": "Buy bonds = inject money = expansionary; sell bonds = withdraw money = contractionary.", "related": ["Supply of money (Sm)", "Quantitative easing (QE)", "Minimum lending rate"]}, {"term": "Minimum lending rate", "level": "HL", "definition": "The official interest rate the central bank charges on loans to commercial banks; also called the base, discount or refinancing rate.", "explanation": "Commercial banks base their own rates on it, so a change spreads through to mortgages, loans and savings. It is the main tool most central banks use today. A cut is expansionary and a rise is contractionary, and the bank uses open market operations to make the new rate hold.", "example": "The Bank of England's Bank Rate and the European Central Bank's main refinancing rate are minimum lending rates.", "exam_tip": "In a money market diagram, show a cut in the minimum lending rate as a rightward shift of Sm to the new, lower rate.", "related": ["Interest rate", "Open market operations (OMO)", "Liquidity trap"]}, {"term": "Quantitative easing (QE)", "level": "HL", "definition": "A policy in which the central bank creates new money electronically to buy bonds from financial institutions, increasing liquidity and lowering long-term interest rates.", "explanation": "QE is used when the policy rate is already close to zero, so it cannot be cut much further. The central bank buys large amounts of mainly government bonds, which raises bank reserves, pushes up bond prices and lowers long-term yields. It works only if banks lend and households and firms borrow and spend. Hoang (p. 370) refers to 'corporate bonds'; in practice most QE bought government bonds.", "example": "The Bank of England's QE reached £895 bn of bond holdings; the Bank of Japan came to own more than half of Japan's government bonds.", "exam_tip": "QE is not just 'printing notes': describe electronic money creation to buy bonds.", "related": ["Liquidity trap", "Open market operations (OMO)", "Supply of money (Sm)"]}]}, {"name": "The money market (HL) and the liquidity trap", "terms": [{"term": "Demand for money (Dm)", "level": "HL", "definition": "The desire to hold wealth in the form of money for spending; it is inversely related to the interest rate.", "explanation": "Holding money has an opportunity cost: the interest you could earn on bonds or savings. When interest rates are high, people hold less money; when rates are low, they hold more. So Dm slopes downwards. It shifts if, for example, incomes or the price level change.", "example": "When savings accounts pay 5%, people keep less cash in current accounts than when they pay 0.1%.", "exam_tip": "Do not shift Dm when the question is about a central bank action: shift Sm.", "related": ["Supply of money (Sm)", "Interest rate"]}, {"term": "Supply of money (Sm)", "level": "HL", "definition": "The quantity of money in the economy, shown as a vertical line because it is set by the central bank at a point in time.", "explanation": "Sm does not depend on the interest rate, so it is vertical. Where it meets Dm gives the equilibrium interest rate. An expansionary action (buying bonds, a lower reserve requirement, QE) shifts Sm right and lowers the rate; a contractionary action shifts it left and raises the rate (Hoang Figs 24.7–24.8).", "example": "If the central bank buys $10 bn of bonds, Sm shifts right by $10 bn and the equilibrium interest rate falls.", "exam_tip": "Label the axes 'Interest rate' and 'Quantity of money', not 'Real GDP' or 'Quantity of loans'.", "related": ["Demand for money (Dm)", "Money supply", "Open market operations (OMO)"]}, {"term": "Liquidity trap", "level": "SL/HL", "definition": "A situation in which interest rates are at or near zero, so cutting them further cannot stimulate borrowing and spending.", "explanation": "Once the policy rate is close to zero, conventional monetary policy has little room left. People may simply hold the extra money rather than spend it, especially if confidence is low. Central banks then turn to quantitative easing, and governments to fiscal policy.", "example": "After 2008 rates in the UK, US, Japan and Hong Kong were close to zero for years, and recovery was slow (Hoang p. 376).", "exam_tip": "Use the liquidity trap as a key limitation when evaluating expansionary monetary policy.", "related": ["Quantitative easing (QE)", "Expansionary (loose) monetary policy", "Minimum lending rate"]}]}, {"name": "Real and nominal interest rates", "terms": [{"term": "Nominal interest rate", "level": "SL/HL", "definition": "The interest rate actually stated or agreed, not adjusted for inflation.", "explanation": "The nominal rate is the number a bank advertises. It tells you how many more dollars you will have, but not how many more goods those dollars will buy. To judge the true return you must compare it with inflation.", "example": "A savings account paying 2.5% on $10,000 gives a nominal return of $250 a year (Hoang p. 373).", "exam_tip": "When data give a nominal rate and inflation, you are almost certainly being asked for the real rate.", "related": ["Real interest rate", "Interest rate"]}, {"term": "Real interest rate", "level": "SL/HL", "definition": "The nominal interest rate minus the rate of inflation; it measures the true return to savers and cost to borrowers.", "explanation": "Real interest rate = nominal rate − inflation rate. It shows the change in purchasing power. When the real rate is low, borrowing is cheap in real terms, which encourages spending; when it is high, saving pays. With deflation the real rate is higher than the nominal rate.", "example": "Nominal 2.5%, inflation 2%: real rate 0.5%, so $10,000 saved gains only $50 of purchasing power (Hoang p. 373). Q24.1: CPI rises from 110 to 120 (9.09%) with a 5% nominal rate, so the real rate is about −4.09%.", "exam_tip": "Show the formula and substitution; real rate = nominal − inflation, never plus.", "related": ["Nominal interest rate", "Negative real interest rate"]}, {"term": "Negative real interest rate", "level": "SL/HL", "definition": "A situation in which inflation is higher than the nominal interest rate, so savings lose purchasing power.", "explanation": "Savers are worse off in real terms and borrowers gain, because they repay with money that buys less. Negative real rates encourage borrowing and spending, so policy can be loose even when the nominal rate seems high. Hoang's example uses 3% and 4.2% but quotes $1,050 and $1,060, which fit 5% and 6%; the correct figures are $1,030 against $1,042.", "example": "Nominal 3%, inflation 4.2%: real rate −1.2%. $1,000 grows to $1,030, but goods that cost $1,000 now cost $1,042 (corrected from Hoang p. 373).", "exam_tip": "State who gains (borrowers) and who loses (savers) from a negative real rate.", "related": ["Real interest rate", "Nominal interest rate"]}]}, {"name": "Monetary policy and output gaps", "terms": [{"term": "Expansionary (loose) monetary policy", "level": "SL/HL", "definition": "Lowering interest rates and/or increasing the money supply to raise aggregate demand and close a deflationary gap.", "explanation": "Cheaper borrowing raises consumption on credit and investment, and a weaker currency raises net exports, so AD shifts right. Real GDP rises towards Yf and cyclical unemployment falls, though the price level rises. Government spending does not respond to rates: Hoang p. 374 suggests it does, but G is set by government policy. It is weak when rates are near zero or confidence is low.", "example": "Japan has kept rates near zero since the late 1990s, with only slow gains in demand (Hoang p. 376).", "exam_tip": "Draw Fig 24.9: AD₁ to AD₂ closing the gap at Yf, with all labels.", "related": ["Deflationary (recessionary) gap", "Liquidity trap", "Contractionary (tight) monetary policy"]}, {"term": "Contractionary (tight) monetary policy", "level": "SL/HL", "definition": "Raising interest rates and/or reducing the money supply to reduce aggregate demand and close an inflationary gap.", "explanation": "Dearer borrowing reduces consumption on credit and investment, and a stronger currency reduces net exports, so AD shifts left. The main channel is the cost of borrowing, not extra saving. In practice it slows the rise in prices rather than lowering the price level. Costs: lower investment and growth, and harm to borrowers and exporters.", "example": "Brazil raised its Selic rate to 13.75% in 2022; inflation fell from above 10% to about 6%, but investment weakened.", "exam_tip": "Draw Fig 24.10, and do not let output fall below Yf.", "related": ["Inflationary gap", "Inflation targeting", "Expansionary (loose) monetary policy"]}, {"term": "Deflationary (recessionary) gap", "level": "SL/HL", "definition": "The situation in which real GDP is below potential (full-employment) output because aggregate demand is too low.", "explanation": "On an AD–AS diagram, AD meets SRAS to the left of LRAS. There is spare capacity and cyclical unemployment. Expansionary monetary or fiscal policy can shift AD right to close the gap.", "example": "UK real GDP fell by roughly 10% in 2020, opening a large deflationary gap.", "exam_tip": "Mark the gap on the real GDP axis between Y₁ and Yf.", "related": ["Expansionary (loose) monetary policy", "Inflationary gap", "Demand-side policy"]}, {"term": "Inflationary gap", "level": "SL/HL", "definition": "The situation in which real GDP is above potential output, causing upward pressure on the price level.", "explanation": "On an AD–AS diagram, AD meets SRAS to the right of LRAS. Resources are over-used, so costs and prices rise. Contractionary monetary policy shifts AD left to close the gap.", "example": "As demand recovered strongly in 2021–22, many economies overheated and inflation rose well above target.", "exam_tip": "Mark the gap between Yf and Y₁ and show the price level falling (or rising more slowly) after the policy.", "related": ["Contractionary (tight) monetary policy", "Deflationary (recessionary) gap", "Inflation targeting"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('monetarylab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch24.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

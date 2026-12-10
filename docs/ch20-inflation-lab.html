@@ -1,0 +1,708 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inflation Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto;max-width:100%}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:minmax(0,1fr)} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.cpt input{width:100%;min-width:64px;font:14px var(--mono);padding:5px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
+.cpt input[type=text]{text-align:left;font-family:var(--sans);min-width:130px}
+.cpt td{vertical-align:middle} .cpt tfoot td{font-weight:700;border-top:1px solid var(--rule)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14.5px;margin:12px 0 10px} .chk input{width:18px;height:18px;accent-color:var(--demand)}
+.small{font-size:12.5px;margin-top:8px}
+.shr{font-size:12.5px;margin-top:10px} .shr th,.shr td{padding:4px 6px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Inflation Lab <span>IB Economics 3.3 · Hoang Ch 20</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 20</p><h1>Why do central banks aim for 2% inflation, not zero?</h1>
+  <p class="lead">You will build a price index from a basket of goods, draw the causes of inflation and deflation on AD–AS diagrams, and see who wins and who loses when prices change. Then you will weigh the costs of inflation against the costs of unemployment.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 289–309. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="cpi"><div class="shead"><span class="num">02</span><h2>Measuring inflation: build a price index</h2><p>The consumer price index (CPI) tracks what a typical household’s basket of goods and services costs. The base year is given the value 100, so an index of 115.2 means prices are 15.2% higher than in the base year (Hoang pp. 290–292). Multiply each price by the quantity bought, add up the basket, turn it into an index, then find the percentage change.</p></div>
+ <div class="lab">
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-cp="0">Hoang p. 291: one of each item</button><button class="btn" data-cp="1">Hoang p. 292: quantities as weights</button><button class="btn" data-cp="2">Your own basket</button></div>
+  <div class="tblwrap"><table class="cpt"><thead><tr><th>Item</th><th>Quantity bought</th><th>Price <span class="cpy1"></span> ($)</th><th>Price <span class="cpy2"></span> ($)</th><th>Spending <span class="cpy1"></span></th><th>Spending <span class="cpy2"></span></th></tr></thead><tbody>
+   <tr><td><input type="text" id="cpn0" aria-label="Item 1 name"></td><td><input type="number" id="cpq0" min="0" step="1" aria-label="Item 1 quantity"></td><td><input type="number" id="cpa0" min="0" step="0.1" aria-label="Item 1 price in the first year"></td><td><input type="number" id="cpb0" min="0" step="0.1" aria-label="Item 1 price in the second year"></td><td id="cps0"></td><td id="cpt0"></td></tr>
+   <tr><td><input type="text" id="cpn1" aria-label="Item 2 name"></td><td><input type="number" id="cpq1" min="0" step="1" aria-label="Item 2 quantity"></td><td><input type="number" id="cpa1" min="0" step="0.1" aria-label="Item 2 price in the first year"></td><td><input type="number" id="cpb1" min="0" step="0.1" aria-label="Item 2 price in the second year"></td><td id="cps1"></td><td id="cpt1"></td></tr>
+   <tr><td><input type="text" id="cpn2" aria-label="Item 3 name"></td><td><input type="number" id="cpq2" min="0" step="1" aria-label="Item 3 quantity"></td><td><input type="number" id="cpa2" min="0" step="0.1" aria-label="Item 3 price in the first year"></td><td><input type="number" id="cpb2" min="0" step="0.1" aria-label="Item 3 price in the second year"></td><td id="cps2"></td><td id="cpt2"></td></tr>
+  </tbody><tfoot><tr><td colspan="4">Cost of the basket</td><td id="cptot1"></td><td id="cptot2"></td></tr></tfoot></table></div>
+  <div class="chk"><input type="checkbox" id="cpbase"><label for="cpbase">The first year is the base year (its index = 100)</label></div>
+  <label class="ctl" for="cpbv" style="max-width:380px"><span>Cost of the same basket in the base year, <b id="cpyb"></b> ($)</span><input type="number" id="cpbv" min="0" step="0.5"></label>
+  <div class="lab2" style="margin-top:8px"><div id="cpfig"></div><div><dl class="read" id="cpread"></dl><p class="explain" id="cpx"></p>
+   <p class="muted small"><b>Erratum:</b> in the quantity-weighted example on p. 292, one working line gives the 2020 basket as $135. The correct total is $165 (60 + 30 + 75), as the book’s table and its final answer of 22.22% show.</p></div></div>
+ </div>
+ <div class="lab" style="margin-top:16px"><h3>Index tricks: Q20.4–Q20.6</h3><p class="muted" style="margin:4px 0 10px;font-size:14px">Once you have index numbers you can work without the basket (Hoang pp. 290 and 293).</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-ix="0">p. 290: index 115.2, then 5% more</button><button class="btn" data-ix="1">Q20.4: 123.0 → 129.15</button><button class="btn" data-ix="2">Q20.6: $1,200 basket, 125 → 135</button></div>
+  <div class="two"><div><label class="ctl" for="ix1"><span>CPI at the start</span><input type="number" id="ix1" min="1" step="0.01"></label><label class="ctl" for="ix2"><span>CPI at the end</span><input type="number" id="ix2" min="1" step="0.01"></label></div>
+   <div><label class="ctl" for="ixc"><span>Cost of the basket at the start ($)</span><input type="number" id="ixc" min="0" step="1"></label><label class="ctl" for="ixr"><span>Inflation rate next year (%)</span><input type="number" id="ixr" min="-50" max="1000" step="0.1"></label></div></div>
+  <dl class="read" id="ixread"></dl><p class="explain" id="ixx"></p></div>
+</section>
+
+<section class="step hlonly" id="weights"><div class="shead"><span class="num">03</span><h2>Weighted price index <span class="badge b-hl">HL</span></h2><p>Households spend far more on some things than on others, so a 10% rise in housing costs matters more than a 10% rise in cinema tickets. HL students must calculate a weighted index from a set of data (Hoang pp. 292–294, Q20.3 and Q20.7): multiply each item’s price index by its weight, add the results, and divide by the sum of the weights.</p></div>
+ <div class="lab">
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-wt="0">Q20.3 (p. 293)</button><button class="btn" data-wt="1">Q20.7 Jukeland (p. 294)</button><button class="btn" data-wt="2">Spending shares (p. 292)</button><button class="btn" data-wt="3">Two years: find the inflation rate</button><button class="btn" data-wt="4">Only two items</button></div>
+  <div class="tblwrap"><table class="cpt"><thead><tr><th>Item</th><th>Price index</th><th>Weight</th><th>Index × weight</th></tr></thead><tbody>
+   <tr><td id="wtl0"></td><td><input type="number" id="wti0" min="0" step="0.1" aria-label="Item 1 price index"></td><td><input type="number" id="wtw0" min="0" step="any" aria-label="Item 1 weight"></td><td id="wtp0"></td></tr>
+   <tr><td id="wtl1"></td><td><input type="number" id="wti1" min="0" step="0.1" aria-label="Item 2 price index"></td><td><input type="number" id="wtw1" min="0" step="any" aria-label="Item 2 weight"></td><td id="wtp1"></td></tr>
+   <tr><td id="wtl2"></td><td><input type="number" id="wti2" min="0" step="0.1" aria-label="Item 3 price index"></td><td><input type="number" id="wtw2" min="0" step="any" aria-label="Item 3 weight"></td><td id="wtp2"></td></tr>
+   <tr><td id="wtl3"></td><td><input type="number" id="wti3" min="0" step="0.1" aria-label="Item 4 price index"></td><td><input type="number" id="wtw3" min="0" step="any" aria-label="Item 4 weight"></td><td id="wtp3"></td></tr>
+  </tbody><tfoot><tr><td>Total</td><td></td><td id="wtsw"></td><td id="wtsp"></td></tr></tfoot></table></div>
+  <label class="ctl" for="wtprev" style="max-width:380px;margin-top:12px"><span>Last year’s weighted index (optional: leave at 0 to skip)</span><input type="number" id="wtprev" min="0" step="0.1"></label>
+  <div class="lab2"><div id="wtfig"></div><div><dl class="read" id="wtread"></dl><p class="explain" id="wtx"></p><p class="muted small">Each bar’s width is the item’s share of the total weight; its height is the item’s price index. The weighted index is the average height, with wide bars counting for more.</p></div></div>
+ </div>
+</section>
+
+<section class="step" id="whose"><div class="shead"><span class="num">04</span><h2>Whose inflation? Limitations of the CPI</h2><p>The CPI is based on the basket of an <i>average</i> household, and few households are average (Hoang pp. 294–295). Set how much each group of prices rises and compare four households. The official CPI is just one more basket.</p></div>
+ <div class="lab lab2"><div><div id="whfig"></div><div class="tblwrap" id="whtab"></div></div><div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-wh="0">Energy shock</button><button class="btn" data-wh="1">Rents surge</button><button class="btn" data-wh="2">Cheaper technology</button></div>
+  <label class="ctl" for="wh0"><span>Food prices (% change)</span><input type="range" id="wh0" min="-10" max="30" step="1" value="12"><output id="wh0o"></output></label>
+  <label class="ctl" for="wh1"><span>Housing and energy (% change)</span><input type="range" id="wh1" min="-10" max="30" step="1" value="25"><output id="wh1o"></output></label>
+  <label class="ctl" for="wh2"><span>Transport and fuel (% change)</span><input type="range" id="wh2" min="-10" max="30" step="1" value="15"><output id="wh2o"></output></label>
+  <label class="ctl" for="wh3"><span>Tech and leisure (% change)</span><input type="range" id="wh3" min="-10" max="30" step="1" value="-2"><output id="wh3o"></output></label>
+  <label class="ctl" for="wh4"><span>Other services (% change)</span><input type="range" id="wh4" min="-10" max="30" step="1" value="4"><output id="wh4o"></output></label>
+  <dl class="read" id="whread"></dl><p class="explain" id="whx"></p>
+  <p class="muted small">Illustrative spending shares (table under the chart). Each household’s rate is its own weighted average of the price changes: the HL weighted-index method.</p></div></div>
+</section>
+
+<section class="step" id="causes"><div class="shead"><span class="num">05</span><h2>Diagram builder: demand-pull and cost-push inflation</h2><p>Demand-pull and cost-push are <b>causes</b> of inflation, not types (Hoang p. 297). Both diagrams are required (Figs 20.2 and 20.3, p. 296). Build each one step by step and copy it into your notes.</p></div>
+  <div class="lab lab2"><div id="csfig"></div>
+   <div><h3 id="cst"></h3><p id="csx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="csprev">← Back</button><button class="btn pri" id="csnext">Next step →</button><div class="dots" id="csdots"></div></div></div></div>
+</section>
+
+<section class="step" id="costs"><div class="shead"><span class="num">06</span><h2>Who wins and who loses from inflation?</h2><p>The real interest rate is the nominal interest rate minus the inflation rate (Hoang p. 298). Put $10,000 in a bank, lend it, or hold it as cash or a fixed pension, and see what it is worth in today’s prices.</p></div>
+ <div class="lab lab2"><div><div id="rtfig"></div><p class="small"><b style="color:var(--demand)">━ Bank deposit, or a loan at this rate</b> &nbsp; <b style="color:var(--supply)">━ Cash or a fixed pension</b> &nbsp; <span class="muted">┄ starting value, $10,000</span></p></div><div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-rt="0">Saver (p. 298)</button><button class="btn" data-rt="1">Mortgage (p. 298)</button><button class="btn" data-rt="2">Deflation (p. 306)</button><button class="btn" data-rt="3">Very high inflation</button></div>
+  <label class="ctl" for="rti"><span>Nominal interest rate (%)</span><input type="range" id="rti" min="0" max="15" step="0.5" value="1"><output id="rtio"></output></label>
+  <label class="ctl" for="rtp"><span>Inflation rate (%)</span><input type="range" id="rtp" min="-5" max="60" step="0.5" value="2.5"><output id="rtpo"></output></label>
+  <label class="ctl" for="rty"><span>Number of years</span><input type="range" id="rty" min="1" max="20" step="1" value="10"><output id="rtyo"></output></label>
+  <dl class="read" id="rtread"></dl><p class="explain" id="rtx"></p>
+  <p class="muted small">Illustrative. “In today’s prices” means each future amount is divided by how much the price level has risen. The book’s shortcut, real rate = nominal rate − inflation rate, is close when rates are low; the exact real rate is (1 + i) ÷ (1 + π) − 1.</p></div></div>
+</section>
+
+<section class="step" id="defl"><div class="shead"><span class="num">07</span><h2>Disinflation, deflation and why the cause matters</h2><p>Disinflation means prices are still rising, only more slowly. Deflation means the price level itself falls (Hoang pp. 301–304). First sort the cards. Then compare deflation caused by falling demand (malign) with deflation caused by rising supply (benign).</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="kdn"></span><span class="score" id="kdsc"></span></div><p id="kdq"></p>
+   <div class="row"><button class="btn" data-kd="inf">Inflation (steady or faster)</button><button class="btn" data-kd="dis">Disinflation</button><button class="btn" data-kd="def">Deflation</button></div><p class="fb" id="kdfb"></p><div class="row"><button class="btn pri" id="kdnext" hidden>Next card</button></div></div></div>
+  <div class="lab lab2" style="margin-top:16px"><div id="dffig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-df="0">Malign: AD falls</button><button class="btn" data-df="1">Benign: SRAS and LRAS rise</button><button class="btn" data-df="2">Disinflation: AD grows more slowly</button></div>
+   <label class="ctl" for="dfs"><span>Size of the shift</span><input type="range" id="dfs" min="10" max="20" step="2" value="12"><output id="dfso"></output></label>
+   <dl class="read" id="dfread"></dl><p class="explain" id="dfx"></p><p class="muted small">Illustrative curves (Hoang Figs 20.8, 20.10, 20.12 and 20.13). The price level and real GDP are shown as indices, starting at 100.</p></div></div>
+</section>
+
+<section class="step" id="misery"><div class="shead"><span class="num">08</span><h2>Unemployment or inflation: which hurts more?</h2><p>Arthur Okun’s misery index adds the unemployment rate to the inflation rate (Hoang p. 308). It treats one percentage point of each as equally bad. Move the economy around the chart, then decide how much extra weight unemployment deserves.</p></div>
+ <div class="lab lab2"><div id="mifig"></div><div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-mi="0">Near target</button><button class="btn" data-mi="1">Spain 2013</button><button class="btn" data-mi="2">Türkiye 2019</button><button class="btn" data-mi="3">Japan 2009</button></div>
+  <label class="ctl" for="mu"><span>Unemployment rate (%)</span><input type="range" id="mu" min="0" max="30" step="0.1" value="4"><output id="muo"></output></label>
+  <label class="ctl" for="mp"><span>Inflation rate (%)</span><input type="range" id="mp" min="-5" max="40" step="0.1" value="2"><output id="mpo"></output></label>
+  <label class="ctl" for="mw"><span>Weight on unemployment (Okun = 1)</span><input type="range" id="mw" min="1" max="3" step="0.1" value="1"><output id="mwo"></output></label>
+  <dl class="read" id="miread"></dl><p class="explain" id="mix"></p>
+  <p class="muted small">Grey dashed lines join points with the same misery index. Country figures are approximate annual averages (IMF/World Bank); check the latest data. The weighting is a thinking tool, not an official measure.</p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Inflation Lab · based on the IB Economics guide (3.3 Macroeconomic objectives – low and stable rate of inflation) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 20: the basket and index examples (pp. 290–293, Q20.4–Q20.6), the weighted index questions Q20.3 and Q20.7 (HL), Figs 20.2–20.3 (demand-pull and cost-push inflation), Figs 20.8, 20.10, 20.12 and 20.13 (deflation and disinflation), the real interest rate examples (pp. 298 and 306) and the misery index (p. 308). The household baskets, AD–AS curves, savings model and misery-index weighting are illustrative; country figures are approximate and should be checked against the latest IMF or national statistics. Erratum: on p. 292 one working line shows the 2020 basket as $135; the correct total is $165.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='inflationlab';
+const GOALS=[['I can define inflation, disinflation, deflation and price stability, and tell them apart.',0],
+['I can calculate the cost of a basket, a price index and the inflation rate, using quantities as weights.',0],
+['I can calculate a weighted price index from item indices and weights.',1],
+['I can draw demand-pull and cost-push inflation, and benign and malign deflation, on AD–AS diagrams.',0],
+['I can explain the costs of high inflation and of deflation, and who gains and who loses.',0],
+['I can evaluate the CPI as a measure and weigh the costs of unemployment against the costs of inflation.',0]];
+const TERMS=[['Inflation','A sustained rise in the general (average) price level over time, which reduces the purchasing power of money.',0],
+['Inflation rate','The percentage change in a price index (usually the CPI) over a period, normally one year.',0],
+['Price stability','A low and stable rate of inflation (many central banks aim for about 2%), not zero inflation.',0],
+['Hyperinflation','Extremely high, accelerating inflation (often defined as over 50% a month) that destroys confidence in money.',0],
+['Consumer price index (CPI)','A weighted index of the prices of a representative basket of goods and services bought by a typical household.',0],
+['Base year','The reference period given an index value of 100; later prices are compared with it.',0],
+['Statistical weights','Values showing how important each item is in household spending, based on quantities bought or the share of income spent.',0],
+['Weighted price index','Each item’s index multiplied by its weight, added up, and divided by the sum of the weights.',1],
+['Demand-pull inflation','Inflation caused by AD rising faster than AS, especially near full capacity; a rightward AD shift.',0],
+['Cost-push inflation','Inflation caused by rising costs of production (wages, raw materials, imported inputs, indirect taxes); a leftward SRAS shift.',0],
+['Wage-price spiral','Rising prices lead workers to demand higher wages, which raise firms’ costs and prices further.',0],
+['Real interest rate','The nominal interest rate minus the inflation rate: the true return on saving or cost of borrowing.',0],
+['Menu costs','The costs to firms of changing prices often, such as reprinting price lists and updating systems.',0],
+['Shoe leather costs','The time and effort spent managing money and hunting for the best prices when inflation is high.',0],
+['Deflation','A persistent fall in the general price level: a negative inflation rate.',0],
+['Disinflation','A fall in the rate of inflation: prices still rise, but more slowly.',0],
+['Benign (good) deflation','Falling prices caused by increases in SRAS or LRAS, such as new technology, with rising real output.',0],
+['Malign (bad) deflation','Falling prices caused by a fall in AD, with falling real output, unemployment and bankruptcies.',0],
+['Deferred consumption','Consumers put off purchases because they expect prices to fall further, which reduces AD.',0],
+['Deflationary spiral','A self-reinforcing cycle of falling prices, spending, output and wages, leading to further price falls.',0],
+['Negative equity','When a property is worth less than the mortgage still owed on it.',0],
+['Misery index','The unemployment rate plus the inflation rate: a rough measure of the combined hardship they cause (Arthur Okun).',0]];
+const CASES=[['Zimbabwe and Venezuela: hyperinflation','Zimbabwe’s inflation reached about 231 million per cent in July 2008, and it printed a Z$100 trillion note before switching to the US dollar and the rand. Venezuela’s inflation passed one million per cent in 2019 (Hoang pp. 290, 308). In both countries the government paid for its spending by printing money while output collapsed.',
+ ['What caused the hyperinflation?','Show it on an AD–AS diagram.','Explain three costs, using REUSER.'],
+ ['Rapid growth of the money supply raised spending again and again (AD shifts right), while farms and factories closed, so SRAS and LRAS shifted left.','AD shifts right (AD₁ → AD₂ → AD₃) while SRAS shifts left: the price level rises very steeply while real GDP falls.','Uncertainty (firms cannot plan or set prices); savings wiped out by deeply negative real interest rates; redistribution from savers and fixed-income earners to debtors; lost export competitiveness; time and resources wasted on shoe leather and menu costs. People stop using the currency, which is why Zimbabwe gave up its own money.']],
+['Europe, 2022: an energy shock','After Russia invaded Ukraine, wholesale gas prices in Europe rose several times over. Euro-area inflation peaked at 10.6% in October 2022. Unions in several countries demanded large pay rises to protect real wages.',
+ ['Which cause of inflation is this? Draw it.','What risk do the pay claims create?','Who is hurt most, and what does this show about the CPI?'],
+ ['Cost-push: energy is an input for almost every firm, so costs rise and SRAS shifts left. The price level rises and real GDP falls.','A wage-price spiral: if wages rise to match prices, costs rise again and SRAS shifts left again, especially if people expect high inflation to continue. The ECB raised interest rates to stop expectations rising, at the cost of weaker AD.','Low-income households spend a larger share on energy and food, so their own inflation rate was higher than the CPI. The CPI is an average and hides this redistribution.']],
+['Japan’s lost decades: malign deflation','After asset prices collapsed in 1990–91, Japan had long periods of zero or negative inflation (Hoang Fig 20.11, p. 303). Households delayed spending, firms cut investment, and interest rates fell to zero.',
+ ['Is this benign or malign deflation? Draw it.','Why is it hard to escape?','Explain two costs of the deflation.'],
+ ['Malign: falling asset prices and confidence cut consumption and investment, so AD shifted left. The price level fell along with real GDP, opening a deflationary gap.','Consumers who expect lower prices delay purchases, which cuts AD further: a deflationary spiral (Fig 20.16). With interest rates at zero, the central bank could not cut them further.','The real value of debt rose, so indebted firms and households cut spending and some went bankrupt; firms cut wages and jobs, raising unemployment. Japan turned to fiscal stimulus and quantitative easing.']],
+['Cheaper televisions: benign deflation in one sector','The price of a 55-inch flat-screen television has fallen by more than half over a decade while quality has improved, thanks to new technology and economies of scale. Imagine a whole economy where technology lowers costs like this.',
+ ['Show benign deflation on a diagram.','Why is it not harmful?','Why might the CPI understate the real improvement?'],
+ ['Better technology and productivity cut costs, so SRAS and LRAS shift right: the price level falls while real GDP rises.','Falling prices come with rising output, employment and real incomes, so people have no reason to delay spending for long and there is no deflationary spiral.','The CPI does not fully capture quality improvements: a better television at a lower price is an even bigger fall in the quality-adjusted price.']]];
+const MCQ=[['Which of the following best defines inflation?',['A rise in the price of a few important goods','A sustained rise in the general price level over time','A fall in the value of the currency against the US dollar','A rise in the rate at which prices are increasing'],1,'Inflation is about the average price level, and it must be sustained. Some prices may fall while there is still inflation.',0],
+['A basket of goods costs $250 in the base year and $275 now. What is the price index now?',['100','110','125','275'],1,'Index = 275 ÷ 250 × 100 = 110: prices are 10% higher than in the base year.',0],
+['The inflation rate falls from 4% to 1.5%. This is',['deflation, because prices are falling','disinflation, because prices are rising more slowly','hyperinflation','a fall in the price level'],1,'Prices are still rising, but more slowly: disinflation. Deflation needs a negative inflation rate.',0],
+['On an AD–AS diagram, cost-push inflation is shown by',['AD shifting right','LRAS shifting left','SRAS shifting left, with a higher price level and lower real GDP','AD shifting left'],2,'Higher production costs reduce SRAS. The price level rises and real output falls.',0],
+['A savings account pays 2% interest and inflation is 4%. The real interest rate is',['6%','2%','−2%','−6%'],2,'Real rate = nominal rate − inflation = 2% − 4% = −2%. Savers lose purchasing power.',0],
+['Which group is most likely to gain from unexpectedly high inflation?',['Pensioners on a fixed pension','Savers with money in a bank paying low interest','Borrowers with a fixed-rate loan','Exporters selling abroad'],2,'Borrowers repay with money that buys less, so the real value of their debt falls. Exporters usually lose competitiveness.',0],
+['Malign (bad) deflation is caused by',['a fall in aggregate demand, with falling real GDP','new technology that lowers costs','a rise in labour productivity','a fall in world oil prices'],0,'Malign deflation comes from falling AD: prices and output both fall. The other three raise SRAS, which is benign.',0],
+['Which is a limitation of the CPI as a measure of the cost of living?',['It includes the prices of services','It cannot fully allow for improvements in the quality of products','It uses a base year of 100','It is published every month'],1,'Quality changes, new products, regional differences and the use of an average household all limit the CPI.',0],
+['The unemployment rate is 6% and the inflation rate is 3%. The misery index is',['2','3','9','18'],2,'Misery index = unemployment rate + inflation rate = 6 + 3 = 9.',0],
+['(HL) Weights: food 30, housing 50, transport 20. Price indices: 108, 104, 115. The weighted price index is',['107.4','109','105.8','10,740'],0,'(108 × 30 + 104 × 50 + 115 × 20) ÷ 100 = 10,740 ÷ 100 = 107.4.',1]];
+const QF=[['Define inflation.','A sustained rise in the general price level over a period of time.',0],
+['What is the CPI?','A weighted index of the prices of a representative basket of goods and services bought by a typical household.',0],
+['The CPI rises from 140 to 147. What is the inflation rate?','(147 − 140) ÷ 140 × 100 = 5%.',0],
+['A basket costs $250 in the base year and $270 now. What is the index?','270 ÷ 250 × 100 = 108.',0],
+['Give two limitations of the CPI.','It reflects an average household only, and it does not fully capture quality changes (also regional differences, time lags and changing spending patterns).',0],
+['Which curve shifts in cost-push inflation, and in which direction?','SRAS shifts left.',0],
+['State three costs of high inflation.','Uncertainty, redistribution from savers and fixed-income earners, and lower export competitiveness (also falling savings, slower growth and resource misallocation).',0],
+['Interest on savings is 2% and inflation is 4%. What is the real interest rate?','−2%.',0],
+['Distinguish disinflation from deflation.','Disinflation is a fall in the inflation rate (prices still rising); deflation is a fall in the price level.',0],
+['What causes malign deflation?','A fall in AD, which lowers both prices and real output.',0],
+['Why does deflation increase the burden of debt?','The money value of the debt is fixed while prices and incomes fall, so its real value rises.',0],
+['Why might consumers defer spending during deflation?','They expect prices to be lower in the future.',0],
+['What is the misery index?','The unemployment rate plus the inflation rate.',0],
+['(HL) Indices 120 and 140; weights 70 and 30. What is the weighted index?','(120 × 70 + 140 × 30) ÷ 100 = 126.',1]];
+const MI=[['“Inflation means every price is rising.”','Inflation is a rise in the average price level. Some prices, such as those of electronics, can fall during inflation.'],
+['“Price stability means zero inflation.”','Central banks usually target low, positive inflation of about 2%. It leaves room for real wages to adjust and keeps the economy away from deflation.'],
+['“Demand-pull and cost-push are types of inflation.”','They are causes of inflation (Hoang p. 297). Name the cause and show it with the right curve: AD right, or SRAS left.'],
+['“Disinflation and deflation are the same.”','Disinflation is a lower but still positive inflation rate. Deflation is a fall in the price level (a negative rate).'],
+['“Deflation makes people better off.”','Only benign deflation, with rising output and incomes, does. Malign deflation brings unemployment, bankruptcies and a heavier debt burden (p. 307).'],
+['Defining the CPI as the price of “goods”.','The basket includes goods and services, and services are a large share of household spending (p. 294).'],
+['Treating the index number as the inflation rate.','An index of 122.5 means prices are 22.5% above the base year. The inflation rate between two years is the percentage change between their index numbers.'],
+['(HL) “The weights must add up to 100.”','Any weights work, as long as you divide by their sum. Expenditure shares of 0.40, 0.20 … add up to 1.']];
+const EX=[['Paper 1 (a) [10]','Explain, using diagrams, the difference between demand-pull and cost-push inflation.',['Define inflation and both causes precisely.','Demand-pull diagram: AD₁ → AD₂ on an upward-sloping SRAS; price level and real GDP both rise. Name a cause (consumer boom, tax cuts, rising exports, money supply growth).','Cost-push diagram: SRAS₁ → SRAS₂; price level rises but real GDP falls. Name a cost (wages, oil, imported inputs after a depreciation, indirect tax).','Contrast the effects on output and unemployment; mention the wage-price spiral.','Fully labelled axes (Average price level, Real GDP) and equilibria.']],
+['Paper 1 (b) [15]','Using real-world examples, evaluate the view that deflation is a greater threat to an economy than inflation.',['Define deflation, inflation and disinflation; distinguish benign from malign deflation with diagrams.','Costs of malign deflation: deferred consumption, real debt burden, bankruptcies, unemployment, monetary policy at the zero bound, deflationary spiral (Japan 1991–2010).','Costs of high inflation: uncertainty, redistribution, lost competitiveness, menu and shoe leather costs; hyperinflation in Zimbabwe and Venezuela.','Evaluate: it depends on the cause and size (benign deflation from technology is not a threat; Portugal 0% vs Somalia −15% in 2013), how long it lasts, and the level of debt.','Reach a justified conclusion.']],
+['Paper 2 [2]','Using the data provided on the prices and quantities of three items, calculate the rate of inflation between 2019 and 2020.',['Basket each year = Σ(price × quantity): e.g. $135 and $165.','Inflation = (165 − 135) ÷ 135 × 100 = 22.22%. Show the working and the % sign.']],
+['Paper 2 [4]','Using the chart of Japan’s inflation rate, explain two consequences of prolonged deflation for Japan.',['Refer to years with negative inflation on the chart.','Deferred consumption lowers AD and output, raising unemployment.','The real burden of debt rises, causing bankruptcies and lower investment.','Each consequence explained as a chain of reasoning.']],
+['Paper 2 [15]','Using information from the text/data and your knowledge of economics, discuss whether the government should prioritize reducing unemployment or reducing inflation.',['Costs of unemployment (lost output, lost income, hysteresis, social costs) vs costs of inflation (REUSER).','Use the misery index and the data in the text; diagrams to show the policy trade-off.','Who bears each cost: unemployment is concentrated, inflation spread more widely but hurts the poor and savers.','It depends on the current levels: Spain after 2008 prioritized jobs; Venezuela needs to stop hyperinflation first (p. 308).','A justified conclusion.']],
+['Paper 3 HL [4]','Using the price indices and statistical weights for Jukeland provided, calculate the weighted consumer price index.',['Multiply each index by its weight: 1,100 + 2,400 + 3,900 + 5,600 = 13,000.','Divide by the sum of the weights (100): weighted CPI = 130.','Show every step; no units, because an index has none.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0}, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const rnd=(v,d)=>{const m=Math.pow(10,d),r=Math.round(+(v*m).toFixed(6))/m;return r===0?0:r};
+const fx=(v,d)=>rnd(v,d).toLocaleString(undefined,{maximumFractionDigits:d});
+const F1=v=>fx(v,1), F2=v=>fx(v,2);
+const sg=(v,d)=>{const r=rnd(v,d);return (r<0?'−':'')+Math.abs(r).toLocaleString(undefined,{maximumFractionDigits:d})};
+const pc=v=>sg(v,2)+'%', pc1=v=>sg(v,1)+'%';
+const usd=v=>{const r=rnd(v,2);return (r<0?'−$':'$')+Math.abs(r).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+const niceMax=m=>{if(!(m>0))m=1;const raw=m/5,p=Math.pow(10,Math.floor(Math.log10(raw))),q=raw/p,step=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p;return [Math.ceil(m/step-1e-9)*step,step]};
+const yTicks=(G,ym,stp,fmt)=>{for(let j=1;j*stp<ym-1e-9;j++)G.yt(j*stp,fmt(j*stp))};
+const noZero=s=>s.replace(/<text class="tick"[^>]*>0<\/text><\/svg>$/,'</svg>');
+
+/* 02 CPI basket */
+const CPP=[{y:['2017','2019','2020'],b1:false,bv:20,it:[['Pizza',1,9,10],['Cinema ticket',1,10,11],['Petrol (litre)',1,3,3.5]]},
+ {y:['2019','2019','2020'],b1:true,bv:135,it:[['Pizza',6,8,10],['Cinema ticket',3,9,10],['Public transport trip',15,4,5]]},
+ {y:['Year 0','Year 1','Year 2'],b1:true,bv:100,it:[['Bread (loaf)',4,2,2.2],['Bus pass (month)',1,40,42],['Phone data (GB)',10,1.5,1.2]]}];
+let cpY=CPP[0].y;
+function loadCp(i){const p=CPP[i];cpY=p.y;p.it.forEach((r,k)=>{setv('#cpn'+k,r[0]);setv('#cpq'+k,r[1]);setv('#cpa'+k,r[2]);setv('#cpb'+k,r[3])});$('#cpbase').checked=p.b1;setv('#cpbv',p.bv);drawCp()}
+function drawCp(){const it=[0,1,2].map(k=>({n:esc($('#cpn'+k).value.trim()||'Item '+(k+1)),q:Math.max(0,num('#cpq'+k)),a:Math.max(0,num('#cpa'+k)),b:Math.max(0,num('#cpb'+k))}));
+ const b1=$('#cpbase').checked,y1=cpY[1],y2=cpY[2],yb=b1?y1:cpY[0];$('#cpbv').disabled=b1;
+ $$('.cpy1').forEach(e=>e.textContent=y1);$$('.cpy2').forEach(e=>e.textContent=y2);$('#cpyb').textContent=yb;
+ let B1=0,B2=0;it.forEach((r,k)=>{B1+=r.q*r.a;B2+=r.q*r.b;$('#cps'+k).textContent=usd(r.q*r.a);$('#cpt'+k).textContent=usd(r.q*r.b)});
+ $('#cptot1').textContent=usd(B1);$('#cptot2').textContent=usd(B2);
+ const base=b1?B1:Math.max(0,num('#cpbv'));
+ if(B1<=0||base<=0){$('#cpfig').innerHTML=Plot({xmax:4,ymax:150,xl:'',yl:'Price index (base year = 100)',h:300}).svg('No index yet');
+  $('#cpread').innerHTML='<dt>Price index</dt><dd>—</dd><dt>Inflation rate</dt><dd>—</dd>';
+  $('#cpx').innerHTML=B1<=0?`The basket costs nothing in ${y1}, so there is nothing to compare. Enter a quantity and a price for at least one item.`:'The base-year basket must cost more than $0, because the index divides by it.';return}
+ const I1=B1/base*100,I2=B2/base*100,inf=(I2-I1)/I1*100;
+ const bars=b1?[[y1+' (base)',100],[y2,I2]]:[[yb+' (base)',100],[y1,I1],[y2,I2]];
+ const [ym,stp]=niceMax(Math.max(...bars.map(b=>b[1]))*1.2);
+ const G=Plot({xmax:bars.length+1,ymax:ym,xl:'',yl:'Price index (base year = 100)',h:300});yTicks(G,ym,stp,F1);
+ bars.forEach((b,i)=>{G.bar(i+1,.6,b[1],i===0?'dim':'',F2(b[1]));G.xt(i+1,esc(b[0]))});
+ $('#cpfig').innerHTML=G.svg('Price index for each year');
+ $('#cpread').innerHTML=`<dt>Basket in the base year (${esc(yb)})</dt><dd>${usd(base)}</dd><dt>Price index, ${esc(y1)}</dt><dd>${F2(I1)}</dd><dt>Price index, ${esc(y2)}</dt><dd>${F2(I2)}</dd><dt>Inflation rate, ${esc(y1)} to ${esc(y2)}</dt><dd>${pc(inf)}</dd>`;
+ const ch=it.map(r=>r.q*(r.b-r.a));let big=0;ch.forEach((c,k)=>{if(Math.abs(c)>Math.abs(ch[big]))big=k});
+ let x=b1?`${esc(y1)} is the base year, so its index is 100. `:`Each year’s basket is divided by the base-year basket (${usd(base)}) and multiplied by 100. `;
+ x+=`Index for ${esc(y2)} = ${usd(B2)} ÷ ${usd(base)} × 100 = ${F2(I2)}. Inflation rate = (${F2(I2)} − ${F2(I1)}) ÷ ${F2(I1)} × 100 = <b>${pc(inf)}</b>. `;
+ const r=rnd(inf,2);
+ x+=r>0?'The average price level rose: inflation. ':r<0?'The average price level fell: deflation. ':'The basket costs the same in both years, so the price level is stable. ';
+ if(!b1&&rnd(I2-I1,2)!==0)x+=`Careful: the inflation rate is not the ${F2(Math.abs(I2-I1))}-point change in the index; it is the percentage change. `;
+ if(rnd(ch[big],2)!==0)x+=`${it[big].n} changed the cost of the basket most (${ch[big]>0?'+':'−'}${usd(Math.abs(ch[big]))}), because its price change is multiplied by the ${F2(it[big].q)} unit${it[big].q===1?'':'s'} bought. `;
+ const fell=it.filter(q=>q.q>0&&q.b<q.a);if(r>0&&fell.length)x+=`${fell[0].n} got cheaper, yet there is still inflation: inflation is a rise in the average price level, not in every price. `;
+ if(it.every(q=>q.q===it[0].q))x+='Every item has the same quantity, so each counts equally, however much people really spend on it. Real CPIs weight items by spending.';
+ $('#cpx').innerHTML=x}
+[0,1,2].forEach(k=>['#cpn','#cpq','#cpa','#cpb'].forEach(p=>$(p+k).addEventListener('input',()=>{$$('[data-cp]').forEach(b=>b.setAttribute('aria-pressed',false));drawCp()})));
+['#cpbase','#cpbv'].forEach(id=>$(id).addEventListener('input',drawCp));$('#cpbase').addEventListener('change',drawCp);
+$$('[data-cp]').forEach(b=>b.addEventListener('click',()=>{pressOnly('[data-cp]',b);loadCp(+b.dataset.cp)}));
+
+/* 02b index tricks */
+const IXP=[[100,115.2,100,5],[123,129.15,1200,3],[125,135,1200,3]];
+function drawIx(){const c1=num('#ix1'),c2=num('#ix2'),c=Math.max(0,num('#ixc')),r=Math.max(-50,num('#ixr'));
+ if(c1<=0||c2<=0){$('#ixread').innerHTML='<dt>Inflation rate</dt><dd>—</dd>';$('#ixx').innerHTML='Both index numbers must be above 0.';return}
+ const inf=(c2-c1)/c1*100,c2c=c*c2/c1,fac=1+r/100,nx=c2*fac,lv=c2-100;
+ $('#ixread').innerHTML=`<dt>Inflation rate between the two CPIs</dt><dd>${pc(inf)}</dd><dt>Price level at the end vs the base year</dt><dd>${rnd(lv,2)>0?'+':''}${pc(lv)}</dd><dt>Cost of the basket at the end</dt><dd>${usd(c2c)}</dd><dt>CPI next year at ${pc(r)} inflation</dt><dd>${F2(nx)}</dd>`;
+ let x=`Inflation = (${F2(c2)} − ${F2(c1)}) ÷ ${F2(c1)} × 100 = <b>${pc(inf)}</b>. The basket that cost ${usd(c)} now costs ${usd(c)} × ${F2(c2)} ÷ ${F2(c1)} = ${usd(c2c)}. Next year’s CPI = ${F2(c2)} × ${fx(fac,4)} = ${F2(nx)}. `;
+ x+=rnd(lv,2)===0?'An index of 100 means prices are back at the base-year level. ':`An index of ${F2(c2)} means prices are ${F2(Math.abs(lv))}% ${lv>0?'above':'below'} the base year, which is not the same as this year’s inflation rate. `;
+ $('#ixx').innerHTML=x}
+['#ix1','#ix2','#ixc','#ixr'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-ix]').forEach(b=>b.setAttribute('aria-pressed',false));drawIx()}));
+$$('[data-ix]').forEach(b=>b.addEventListener('click',()=>{IXP[+b.dataset.ix].forEach((v,j)=>setv(['#ix1','#ix2','#ixc','#ixr'][j],v));pressOnly('[data-ix]',b);drawIx()}));
+
+/* 03 HL weighted index */
+const WTP=[{it:[['Food and drink',120,10],['Transportation',130,20],['Leisure',140,30],['Housing',150,40]],p:0},
+ {it:[['Clothing',110,10],['Food',120,20],['Housing',130,30],['Others',140,40]],p:0},
+ {it:[['Food',110,.4],['Entertainment',115,.2],['Transport',116.4,.25],['Others',123.3,.15]],p:0},
+ {it:[['Food',110,30],['Housing',113,45],['Transport',101,25],['(not used)',100,0]],p:107.2},
+ {it:[['Item A',120,70],['Item B',140,30],['(not used)',100,0],['(not used)',100,0]],p:0}];
+let wtN=WTP[0].it.map(r=>r[0]);
+function loadWt(i){const p=WTP[i];wtN=p.it.map(r=>r[0]);p.it.forEach((r,k)=>{$('#wtl'+k).textContent=(k+1)+'. '+r[0];setv('#wti'+k,r[1]);setv('#wtw'+k,r[2])});setv('#wtprev',p.p);drawWt()}
+function drawWt(){const it=[0,1,2,3].map(k=>({k,n:wtN[k],i:Math.max(0,num('#wti'+k)),w:Math.max(0,num('#wtw'+k))}));
+ let sw=0,sp=0;it.forEach(r=>{sw+=r.w;sp+=r.i*r.w;$('#wtp'+r.k).textContent=r.w>0?F2(r.i*r.w):'—'});
+ $('#wtsw').textContent=F2(sw);$('#wtsp').textContent=F2(sp);
+ const used=it.filter(r=>r.w>0),prev=Math.max(0,num('#wtprev'));
+ if(sw<=0){$('#wtfig').innerHTML=Plot({xmax:100,ymax:150,xl:'Share of total weight (%)',yl:'Price index',h:320}).svg('No weights');$('#wtread').innerHTML='<dt>Weighted index</dt><dd>—</dd>';$('#wtx').innerHTML='Give at least one item a weight above 0.';return}
+ const W=sp/sw,U=used.reduce((s,r)=>s+r.i,0)/used.length;
+ const [ym,stp]=niceMax(Math.max(1,...used.map(r=>r.i))*1.3);
+ const G=Plot({xmax:100,ymax:ym,xl:'Share of total weight (%)',yl:'Price index',h:320});yTicks(G,ym,stp,F1);
+ let cum=0;used.forEach(r=>{const sh=r.w/sw*100;G.bar(cum+sh/2,sh*.94,r.i,r.k%2?'dim':'');if(sh>=4)G.xt(cum+sh/2,sh>=13?(r.k+1)+': '+F1(r.i):String(r.k+1));cum+=sh});
+ G.seg(0,W,100,W,'sm');G.text(99,ym*.92,'solid line = weighted index '+F2(W),'lm','end');
+ $('#wtfig').innerHTML=G.svg('Weighted price index: bar width = weight, bar height = price index');
+ const hv=used.reduce((a,b)=>b.w>a.w?b:a);
+ let rd=`<dt>Σ(index × weight)</dt><dd>${F2(sp)}</dd><dt>Σ weights</dt><dd>${F2(sw)}</dd><dt>Weighted index</dt><dd>${F2(W)}</dd><dt>Simple (unweighted) average</dt><dd>${F2(U)}</dd>`;
+ let x=`Weighted index = ${F2(sp)} ÷ ${F2(sw)} = <b>${F2(W)}</b>, so prices are on average ${F2(Math.abs(W-100))}% ${W>=100?'above':'below'} the base year. `;
+ if(rnd(sw,6)===1)x+='The weights are spending shares that add up to 1, so dividing by the sum changes nothing. ';
+ else if(rnd(sw,6)!==100)x+=`The weights add up to ${F2(sw)}, not 100. That does not matter: you always divide by their sum. `;
+ if(used.length===1)x+='Only one item has a weight, so the index simply equals that item’s index. ';
+ else{const d=rnd(W-U,2);x+=d===0?'Here the weighted index equals the simple average. ':`The weighted index is ${d<0?'below':'above'} the simple average (${F2(U)}): ${esc(hv.n)} has the largest weight (${F1(hv.w/sw*100)}% of the total), so its index of ${F1(hv.i)} pulls the result towards it. `}
+ if(prev>0){const inf=(W-prev)/prev*100;rd+=`<dt>Inflation rate from last year</dt><dd>${pc(inf)}</dd>`;x+=`Inflation rate = (${F2(W)} − ${F2(prev)}) ÷ ${F2(prev)} × 100 = <b>${pc(inf)}</b>.`}
+ $('#wtread').innerHTML=rd;$('#wtx').innerHTML=x}
+[0,1,2,3].forEach(k=>['#wti','#wtw'].forEach(p=>$(p+k).addEventListener('input',()=>{$$('[data-wt]').forEach(b=>b.setAttribute('aria-pressed',false));drawWt()})));
+$('#wtprev').addEventListener('input',drawWt);
+$$('[data-wt]').forEach(b=>b.addEventListener('click',()=>{pressOnly('[data-wt]',b);loadWt(+b.dataset.wt)}));
+
+/* 04 whose inflation */
+const WHC=['Food','Housing & energy','Transport & fuel','Tech & leisure','Other services'];
+const WHH=[['Official CPI (average household)','CPI',[15,30,15,15,25]],['Student renting a room','Student',[20,40,10,25,5]],['Pensioner','Pensioner',[25,40,5,10,20]],['Family commuting by car','Family',[20,25,25,10,20]]];
+const WHP=[[12,25,15,-2,4],[3,12,1,0,2],[2,3,2,-8,3]];
+const whN=i=>i===0?'average household':WHH[i][1].toLowerCase();
+$('#whtab').innerHTML=`<table class="shr"><thead><tr><th>Spending share (%)</th>${WHC.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${WHH.map(h=>`<tr><td>${h[1]}</td>${h[2].map(w=>`<td>${w}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function drawWh(){const p=[0,1,2,3,4].map(k=>num('#wh'+k));p.forEach((v,k)=>{$('#wh'+k+'o').textContent=(v>0?'+':'')+pc1(v)});
+ const r=WHH.map(h=>h[2].reduce((s,w,k)=>s+w*p[k],0)/100);
+ const G=Plot({xmax:5,ymax:40,xl:'',yl:'Inflation rate',h:320});[0,10,20,30].forEach(y=>G.yt(y,(y<10?'−':'')+Math.abs(y-10)+'%'));
+ G.seg(0,10,5,10,'guide');
+ r.forEach((v,i)=>{const x0=i+.7,x1=i+1.3,top=v+10;G.poly([[x0,10],[x1,10],[x1,top],[x0,top]],i===0?'bar dim':'bar');G.text(i+1,v>=0?top+1.2:11.2,pc1(v),'note','middle');G.xt(i+1,WHH[i][1])});
+ $('#whfig').innerHTML=noZero(G.svg('Inflation rate faced by four households'));
+ $('#whread').innerHTML=WHH.map((h,i)=>`<dt>${h[0]}</dt><dd>${pc1(r[i])}</dd>`).join('');
+ let hi=0,lo=0;r.forEach((v,i)=>{if(v>r[hi])hi=i;if(v<r[lo])lo=i});
+ let x;
+ if(p.every(v=>v===p[0]))x=`Every group of prices changes by ${pc1(p[0])}, so every household faces the same rate. That is the only case where the CPI fits everyone. Move one slider to see the CPI stop fitting. `;
+ else{const ct=WHH[hi][2].map((w,k)=>w*p[k]/100);let d=0;ct.forEach((c,k)=>{if(c>ct[d])d=k});
+  x=rnd(r[hi]-r[lo],1)===0?'All four households happen to face almost the same rate here. ':`The ${whN(hi)} faces the highest rate (${pc1(r[hi])}) and the ${whN(lo)} the lowest (${pc1(r[lo])}): a gap of ${F1(r[hi]-r[lo])} points. `;
+  if(hi!==0&&rnd(r[hi]-r[0],1)>0)x+=`The official CPI (${pc1(r[0])}) understates the ${WHH[hi][1].toLowerCase()}’s rise in the cost of living, mainly because of ${WHC[d].toLowerCase()} (${F1(WHH[hi][2][d])}% of its budget). `}
+ x+=p[3]<0?'Tech prices are falling, but part of that is better quality at the same price, which the CPI struggles to measure. ':'';
+ x+='Other limitations: the basket changes slowly as new products appear, prices differ between regions (housing in Hong Kong or Singapore vs rural areas), and the data arrive with a time lag (Hoang pp. 294–295).';
+ $('#whx').innerHTML=x}
+[0,1,2,3,4].forEach(k=>$('#wh'+k).addEventListener('input',()=>{$$('[data-wh]').forEach(b=>b.setAttribute('aria-pressed',false));drawWh()}));
+$$('[data-wh]').forEach(b=>b.addEventListener('click',()=>{WHP[+b.dataset.wh].forEach((v,k)=>setv('#wh'+k,v));pressOnly('[data-wh]',b);drawWh()}));
+
+/* 05 diagram builder */
+const CSTEPS=[['Demand-pull: the starting point','Label the axes <b>Average price level</b> (vertical) and <b>Real GDP</b> (horizontal). Draw AD₁ and SRAS crossing at price level P₁ and real output Y₁.'],
+['Demand-pull: AD shifts right','Something raises aggregate demand: more consumer spending or investment, higher government spending, more net exports, or fast growth of the money supply. AD shifts to AD₂. Firms supply more only at higher costs, so the price level rises to P₂ and real GDP rises to Y₂. Check your labels: AD₁, AD₂, SRAS, P₁, P₂, Y₁, Y₂.'],
+['Demand-pull: evaluate','How much of the AD shift becomes inflation depends on spare capacity. With many unused resources, output can rise with little inflation; close to full employment, most of the extra spending goes into higher prices (Hoang top tip, p. 296). In an answer, always name the cause: a credit boom, tax cuts or a surge in exports.'],
+['Cost-push: the starting point','Start again with AD and SRAS₁ crossing at P₁ and Y₁. This time the cause comes from the supply side.'],
+['Cost-push: SRAS shifts left','Production costs rise: higher wages, dearer oil or imported raw materials (for example after the currency falls), or a higher indirect tax. Firms supply less at each price level, so SRAS shifts left to SRAS₂. The price level rises to P₂ but real GDP <b>falls</b> to Y₂, so unemployment rises (stagflation). Shift SRAS, not LRAS.'],
+['Cost-push: the wage-price spiral','Workers see the cost of living rise and bargain for higher wages. Higher wages raise costs again, so SRAS shifts to SRAS₃ and the price level rises to P₃ (Hoang p. 299). Expectations of further inflation keep the spiral turning, which is why central banks act early, as the ECB did in 2022–23. Check your labels: SRAS₁, SRAS₂, SRAS₃, P₁–P₃, Y₁–Y₃.']];
+function drawCs(k){const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ if(k<=2){G.fn(x=>.8*x+10,'s','SRAS',80);G.fn(x=>90-.8*x,k>=1?'ghost':'d','AD₁',82);
+  if(k===0){G.guide(50,50,'Y₁','P₁');G.dot(50,50)}
+  else{G.fn(x=>106-.8*x,'d','AD₂',88);G.guide(50,50,'Y₁','P₁');G.guide(60,58,'Y₂','P₂');G.dot(50,50,'dot2');G.dot(60,58);G.arrow(59,44,75,44);
+   if(k===2)G.text(4,92,'demand-pull inflation: P₁ → P₂','lm')}}
+ else{G.fn(x=>90-.8*x,'d','AD',82);G.fn(x=>.8*x+10,k>=4?'ghost':'s','SRAS₁',80);G.guide(50,50,'Y₁','P₁');
+  if(k===3)G.dot(50,50);
+  if(k>=4){G.fn(x=>.8*x+26,k>=5?'ghost':'s','SRAS₂',72);G.guide(40,58,'Y₂','P₂');G.dot(50,50,'dot2');G.dot(40,58,k>=5?'dot2':'dot');G.arrow(23,30,8,30)}
+  if(k>=5){G.fn(x=>.8*x+42,'s','SRAS₃',64);G.guide(30,66,'Y₃','P₃');G.dot(30,66)}}
+ $('#csfig').innerHTML=G.svg(k<=2?'AD–AS diagram of demand-pull inflation':'AD–AS diagram of cost-push inflation')}
+
+/* 06 real interest */
+const RTP=[[1,2.5,10],[5,3.5,10],[1,-1.5,10],[10,60,5]];
+function drawRt(){const i=num('#rti'),p=num('#rtp'),n=Math.max(1,Math.round(num('#rty')));
+ $('#rtio').textContent=F1(i)+'%';$('#rtpo').textContent=pc1(p);$('#rtyo').textContent=n;
+ const ri=i-p,rx=((1+i/100)/(1+p/100)-1)*100,S=[],C=[];
+ for(let t=0;t<=n;t++){S.push(10000*Math.pow((1+i/100)/(1+p/100),t));C.push(10000/Math.pow(1+p/100,t))}
+ const [ym,stp]=niceMax(Math.max(10000,...S,...C)*1.12);
+ const G=Plot({xmax:n,ymax:ym,xl:'Years',yl:'Value in today’s prices',L:62});yTicks(G,ym,stp,v=>'$'+F1(v/1000)+'k');
+ const xs=n<=5?1:n<=10?2:5;for(let t=xs;t<=n;t+=xs)G.xt(t,t);
+ G.seg(0,10000,n,10000,'ghost');G.pts(S.map((v,t)=>[t,v]),'d');G.pts(C.map((v,t)=>[t,v]),'s');
+ $('#rtfig').innerHTML=G.svg('Real value of $10,000 over time');
+ $('#rtread').innerHTML=`<dt>Real interest rate (i − π)</dt><dd>${pc1(ri)}</dd><dt>Exact real interest rate</dt><dd>${pc(rx)}</dd><dt>$10,000 saved, after ${n} year${n>1?'s':''} (today’s prices)</dt><dd>${money(S[n])}</dd><dt>$10,000 in cash or a fixed pension</dt><dd>${money(C[n])}</dd><dt>A $10,000 loan: what the borrower repays (today’s prices)</dt><dd>${money(S[n])}</dd>`;
+ const rr=rnd(ri,1);let x;
+ if(rr<0)x=`The real interest rate is negative (${pc1(ri)}): interest does not keep up with prices. Savers lose purchasing power and borrowers gain, because they repay with money that buys less. `;
+ else if(rr>0)x=`The real interest rate is positive (${pc1(ri)}): savers gain purchasing power, and borrowers repay more in real terms than they borrowed. `;
+ else x='The real interest rate is zero: interest just keeps up with prices, so neither savers nor borrowers gain. ';
+ if(p>0)x+=`Cash and fixed incomes lose ${F1((1-C[n]/10000)*100)}% of their purchasing power in ${n} year${n>1?'s':''}, which is why governments face pressure to raise pensions and benefits. `;
+ else if(p<0)x+=`With falling prices, cash gains ${F1((C[n]/10000-1)*100)}% in value. But deflation raises the real burden of debt and the real cost of borrowing (Hoang p. 306), so indebted firms and households cut spending. `;
+ else x+='With zero inflation, cash keeps its value. ';
+ if(p>=50)x+='At this rate money loses value so fast that people spend it immediately or switch to dollars: shoe leather and menu costs soar and the currency stops working, as in Zimbabwe and Venezuela. ';
+ else if(p>10)x+='Inflation this high brings the REUSER costs: uncertainty, redistribution from savers and fixed-income earners to borrowers, lost export competitiveness, and time wasted on shoe leather and menu costs. ';
+ else if(p>0&&p<=3)x+='This is close to the low and stable inflation (about 2%) that most central banks aim for. ';
+ if(Math.abs(ri-rx)>=0.5)x+=`At this inflation rate the shortcut i − π (${pc1(ri)}) is noticeably different from the exact real rate (${pc(rx)}).`;
+ $('#rtx').innerHTML=x}
+['#rti','#rtp','#rty'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-rt]').forEach(b=>b.setAttribute('aria-pressed',false));drawRt()}));
+$$('[data-rt]').forEach(b=>b.addEventListener('click',()=>{RTP[+b.dataset.rt].forEach((v,j)=>setv(['#rti','#rtp','#rty'][j],v));pressOnly('[data-rt]',b);drawRt()}));
+
+/* 07 sorter + deflation diagrams */
+const KD=shuffle([['The inflation rate rises from 2% to 5%.','inf','Prices are rising, and faster than before.'],
+['The CPI goes from 100 to 103, then to 104.5.','dis','Inflation falls from 3% to about 1.5%: prices still rise, but more slowly.'],
+['The inflation rate falls from 6% to 3%.','dis','A lower but still positive inflation rate is disinflation, not deflation.'],
+['The CPI falls from 118 to 116.','def','The price level itself falls: deflation.'],
+['The inflation rate falls from 1% to −0.5%.','def','A negative inflation rate means the price level is falling.'],
+['The CPI goes from 120 to 126, then to 132.3.','inf','5% inflation in both years: steady inflation.'],
+['Euro area: inflation falls from 10.6% (October 2022) to 2.9% (December 2023).','dis','Prices kept rising through 2023, only more slowly.'],
+['Zimbabwe, 2008: prices double roughly every day.','inf','Hyperinflation: extremely high and accelerating inflation.'],
+['The price of televisions falls 10% while the CPI rises 2%.','inf','One price falling is not deflation: the general price level is still rising.'],
+['Switzerland, March 2020: the inflation rate is −0.1% (Hoang Table 20.2).','def','Even a small negative rate is deflation.'],
+['The inflation rate stays at 2% for three years.','inf','Steady, low inflation: price stability as central banks define it.'],
+['The CPI rose from 140 to 147 last year and from 147 to 151.5 this year.','dis','Inflation falls from 5% to about 3.1%.'],
+['Hoang Q20.11: the CPI falls from 151 to 147.','def','The index falls, so the average price level has fallen.']],7);
+const KDL={inf:'Inflation (steady or faster)',dis:'Disinflation',def:'Deflation'};
+let dfM=0;
+function drawDf(){const s=num('#dfs');$('#dfso').textContent=s;const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});let rd,x;
+ if(dfM===0){const x2=(80-s)/1.6,y2=(100-s)/2;
+  G.seg(50,0,50,92,'s2');G.text(50,94,'LRAS','ls','middle');G.fn(x=>.8*x+10,'s','SRAS',80);
+  G.fn(x=>90-.8*x,'ghost','AD₁',82);G.fn(x=>90-s-.8*x,'d','AD₂',72);
+  G.guide(50,50,'Yf','P₁');G.guide(x2,y2,'Y₂','P₂');G.gap(x2,50,y2);G.dot(50,50,'dot2');G.dot(x2,y2);
+  const pl=2*y2,yo=2*x2;
+  rd=`<dt>Price level index</dt><dd>100 → ${F1(pl)}</dd><dt>Change in the price level</dt><dd>${pc1(pl-100)}</dd><dt>Real GDP (Yf = 100)</dt><dd>100 → ${F1(yo)}</dd><dt>Deflationary gap</dt><dd>${F1(100-yo)}% of Yf</dd>`;
+  x=`AD falls from AD₁ to AD₂, perhaps because confidence collapses or credit dries up, as in Japan after 1990. The price level falls ${F1(100-pl)}%, but real GDP also falls ${F1(100-yo)}%: this is <b>malign deflation</b>. Firms cut jobs and wages, consumers delay purchases because they expect lower prices, and the real burden of debt rises, so AD can fall again. `;
+  x+=s>=16?'A fall this large risks a deflationary spiral (Fig 20.16), which is very hard to escape. ':'Even a small fall in prices can become self-reinforcing if people start to expect it. ';
+  x+='Note that the deflationary gap (output below Yf) and deflation (a falling price level) are different ideas, even though here they happen together.'}
+ else if(dfM===1){const x2=(80+s)/1.6,y2=(100-s)/2;
+  G.seg(50,0,50,92,'ghost');G.text(49.5,94,'LRAS₁','lg','end');G.seg(x2,0,x2,92,'s2');G.text(x2+.5,94,'LRAS₂','ls','start');
+  G.fn(x=>.8*x+10,'ghost','SRAS₁',74);G.fn(x=>.8*x+10-s,'s','SRAS₂',88);G.fn(x=>90-.8*x,'d','AD',22);
+  G.guide(50,50,'Yf₁','P₁');G.guide(x2,y2,'Yf₂','P₂');G.dot(50,50,'dot2');G.dot(x2,y2);G.arrow(51,8,x2-1,8);
+  const pl=2*y2,yo=2*x2;
+  rd=`<dt>Price level index</dt><dd>100 → ${F1(pl)}</dd><dt>Change in the price level</dt><dd>${pc1(pl-100)}</dd><dt>Real GDP (Yf₁ = 100)</dt><dd>100 → ${F1(yo)}</dd><dt>Change in real GDP</dt><dd>+${F1(yo-100)}%</dd>`;
+  x=`New technology, better skills or cheaper inputs raise productivity, so SRAS and LRAS shift right (Hoang Figs 20.8–20.9). The price level falls ${F1(100-pl)}% while real GDP <b>rises</b> ${F1(yo-100)}%: <b>benign deflation</b>. Real incomes rise and firms stay profitable, so there is no reason to delay spending for long and no spiral. `;
+  x+=s>=16?'A shift this large is rare for a whole economy; it is more typical of single sectors such as electronics.':'Hoang’s top tip: investment in 5G or human capital can shift LRAS outwards in this way (p. 301).'}
+ else{const x2=50+s/1.6,y2=50+s/2,x3=50+1.5*s/1.6,y3=50+.75*s;
+  G.fn(x=>.8*x+10,'s','SRAS',84);G.fn(x=>90-.8*x,'ghost','AD₁',66);G.fn(x=>90+s-.8*x,'d2','AD₂',78);G.fn(x=>90+1.5*s-.8*x,'d','AD₃',90);
+  G.guide(50,50,'Y₁','P₁');G.guide(x2,y2,'','');G.guide(x3,y3,'Y₃','P₃');G.dot(50,50,'dot2');G.dot(x2,y2,'dot2');G.dot(x3,y3);
+  const p2=2*y2,p3=2*y3,i1=p2-100,i2=(p3-p2)/p2*100;
+  rd=`<dt>Price level index</dt><dd>100 → ${F1(p2)} → ${F1(p3)}</dd><dt>Inflation, first year</dt><dd>${pc1(i1)}</dd><dt>Inflation, second year</dt><dd>${pc1(i2)}</dd><dt>Real GDP index</dt><dd>100 → ${F1(2*x2)} → ${F1(2*x3)}</dd>`;
+  x=`AD keeps rising, but the second shift is half the size of the first (Fig 20.13). Inflation falls from ${pc1(i1)} to ${pc1(i2)}. The price level still rises, from 100 to ${F1(p3)}: this is <b>disinflation</b>, not deflation. Central banks aim for this when inflation is too high, as in many countries in 2023. Drawing the price level falling here would be a mistake.`}
+ $('#dffig').innerHTML=G.svg(['Malign deflation: AD shifts left','Benign deflation: SRAS and LRAS shift right','Disinflation: smaller AD increases'][dfM]);
+ $('#dfread').innerHTML=rd;$('#dfx').innerHTML=x}
+$('#dfs').addEventListener('input',drawDf);
+$$('[data-df]').forEach(b=>b.addEventListener('click',()=>{dfM=+b.dataset.df;pressOnly('[data-df]',b);drawDf()}));
+
+/* 08 misery index */
+const MIP=[[4,2,1],[26.1,1.4,1],[13.7,15.2,1],[5.1,-1.3,1]];
+function drawMi(){const u=num('#mu'),p=num('#mp'),w=num('#mw');$('#muo').textContent=F1(u)+'%';$('#mpo').textContent=pc1(p);$('#mwo').textContent='×'+F1(w);
+ const M=u+p,Wm=w*u+p;
+ const G=Plot({xmax:30,ymax:45,xl:'Unemployment rate (%)',yl:'Inflation rate (%)'});
+ [5,15,25,35].forEach(y=>G.yt(y,(y<5?'−':'')+Math.abs(y-5)+'%'));[5,10,15,20,25,30].forEach(x=>G.xt(x,x));
+ G.seg(0,5,30,5,'guide');G.text(.5,6,'zero inflation','note');
+ [10,20,30,40].forEach(c=>{G.fn(x=>c+5-x,'ghost');const lx=c<40?c-4:26.5;G.text(lx,c+5-lx+1.2,'index '+c,'note')});
+ if(rnd(w,1)!==1)G.fn(x=>Wm+5-w*x,'d2');
+ G.dot(u,p+5);
+ $('#mifig').innerHTML=G.svg('Unemployment and inflation with lines of equal misery index');
+ $('#miread').innerHTML=`<dt>Misery index (Okun)</dt><dd>${F1(M)}</dd><dt>With unemployment weighted ×${F1(w)}</dt><dd>${F1(Wm)}</dd><dt>Bigger contributor</dt><dd>${rnd(u-Math.abs(p),1)===0?'equal':u>Math.abs(p)?'unemployment':(p<0?'deflation':'inflation')}</dd>`;
+ let x=`Misery index = ${F1(u)} + ${p<0?'('+sg(p,1)+')':F1(p)} = <b>${sg(M,1)}</b>. `;
+ if(p<0)x+='Deflation lowers the index, yet malign deflation is harmful (delayed spending, a heavier debt burden): a weakness of the measure. ';
+ if(u>8&&u>=2*Math.max(p,0))x+='Unemployment is the bigger problem here. Its costs fall heavily on the people without work: lost income, lost skills, poorer health, and lost output for the whole economy. Spain, Portugal, Italy and Greece made jobs their priority after 2008 (Hoang p. 308). ';
+ else if(p>8&&p>=2*u)x+='Inflation is the bigger problem here. It erodes savings and fixed incomes, creates uncertainty and hurts exports. Countries with very high inflation, such as Venezuela and Zimbabwe, have to stop it before anything else (p. 308). ';
+ else if(M<=7&&p>=0)x+='Both are low: this is close to what most governments aim for (unemployment of about 4–5% and inflation of about 2%). ';
+ else if(p>=0)x+='Both matter here, and policies that cut one may raise the other, so the government has to judge which cost is greater. ';
+ x+=rnd(w,1)>1?`Weighting unemployment ×${F1(w)} raises the measure to ${F1(Wm)}; the blue dashed line shows other points that are equally bad on this view. Studies of reported well-being suggest one point of unemployment hurts about as much as 1.5–2 points of inflation, because unemployment is concentrated on a few people while inflation is shared by everyone.`:'Okun’s index treats one point of each as equally bad. Raise the weight on unemployment to see how the judgement changes.';
+ $('#mix').innerHTML=x}
+['#mu','#mp','#mw'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-mi]').forEach(b=>b.setAttribute('aria-pressed',false));drawMi()}));
+$$('[data-mi]').forEach(b=>b.addEventListener('click',()=>{MIP[+b.dataset.mi].forEach((v,j)=>setv(['#mu','#mp','#mw'][j],v));pressOnly('[data-mi]',b);drawMi()}));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+pressOnly('[data-cp]',$$('[data-cp]')[0]);loadCp(0);$$('[data-ix]')[0].click();pressOnly('[data-wt]',$$('[data-wt]')[0]);loadWt(0);$$('[data-wh]')[0].click();stepper('cs',CSTEPS,drawCs);$$('[data-rt]')[0].click();sorter('kd',KD,KDL,'data-kd');pressOnly('[data-df]',$$('[data-df]')[0]);drawDf();$$('[data-mi]')[0].click();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 20 · Macroeconomic objectives: low and stable rate of inflation", "intro": "Governments and central banks want prices to rise slowly and predictably, at about 2% a year, not to stay perfectly still. This chapter shows how inflation is measured with the consumer price index, why prices rise (demand-pull and cost-push), who gains and loses when they do, and why falling prices can be even more damaging. HL students also calculate a weighted price index from data.", "groups": [{"name": "Inflation and price stability", "terms": [{"term": "Inflation", "level": "SL/HL", "definition": "A sustained rise in the general (average) price level in an economy over a period of time, which reduces the purchasing power of money.", "explanation": "Inflation is about the average of all prices, not any single price: some prices can fall while the general price level still rises. It must be sustained, so a one-off jump in one price is not inflation. Because each unit of money buys less, inflation redistributes income and wealth and makes planning harder.", "example": "If the CPI rises from 140 to 147 in a year, the inflation rate is (147 − 140) ÷ 140 × 100 = 5%.", "exam_tip": "Always say 'general price level' and 'sustained' in your definition.", "related": ["Inflation rate", "Price stability", "Deflation"]}, {"term": "Inflation rate", "level": "SL/HL", "definition": "The percentage change in a price index, usually the CPI, over a period, normally one year.", "explanation": "It is calculated as (index this year − index last year) ÷ index last year × 100. The index number itself is not the inflation rate: an index of 115.2 means prices are 15.2% above the base year, not that they rose 15.2% this year. A positive rate is inflation; a negative rate is deflation.", "example": "Hoang's worked example (p. 291): indices of 110.0 and 122.5 give an inflation rate of (122.5 − 110) ÷ 110 × 100 = 11.36%, not 12.5%.", "exam_tip": "Show the formula, substitute the numbers and give the answer to two decimal places with a % sign.", "related": ["Inflation", "Consumer price index (CPI)", "Base year"]}, {"term": "Price stability", "level": "SL/HL", "definition": "A low and stable rate of inflation (many central banks target about 2%), not zero inflation.", "explanation": "Low, predictable inflation lets households and firms plan and keeps real interest rates sensible. A small positive rate gives a safety margin against deflation and lets real wages fall in struggling industries without money wage cuts. Most central banks, such as the ECB and the Bank of England, define price stability as about 2%.", "example": "The ECB's target is 2% over the medium term; the Reserve Bank of New Zealand was the first to set an inflation target, in 1990.", "exam_tip": "Explain why the target is low but positive: it avoids both the costs of inflation and the risk of deflation.", "related": ["Inflation", "Deflation", "Disinflation"]}, {"term": "Hyperinflation", "level": "SL/HL", "definition": "Extremely high and accelerating inflation (often defined as over 50% a month) that destroys confidence in money.", "explanation": "Hyperinflation usually follows governments printing money to pay for spending while output collapses. Prices change so fast that people spend money immediately, switch to foreign currency or barter, and stop saving. Menu and shoe leather costs soar and the currency can stop working altogether.", "example": "Zimbabwe's inflation reached about 231 million per cent in July 2008 and it printed a Z$100 trillion note; in Hungary in 1946 prices doubled about every 15 hours (Hoang pp. 290, 308).", "exam_tip": "Link hyperinflation to rapid money supply growth and to falling output, shown by AD shifting right while SRAS shifts left.", "related": ["Inflation", "Shoe leather costs", "Menu costs"]}]}, {"name": "Measuring inflation", "terms": [{"term": "Consumer price index (CPI)", "level": "SL/HL", "definition": "A weighted index of the prices of a representative basket of goods and services bought by a typical household, used to measure changes in the cost of living.", "explanation": "Statisticians survey what households buy, price the same basket each month, and express its cost as an index with the base year = 100. The CPI is the measure central banks use for their inflation targets. Its limitations: it reflects an average household, it struggles with quality changes and new products, prices vary by region, and the basket is updated only with a lag.", "example": "Basket items are revised as habits change: streaming services such as Netflix and smartphones were added to CPI baskets (Hoang p. 291).", "exam_tip": "Define the CPI with reference to goods and services; a common mistake is to mention goods only.", "related": ["Base year", "Statistical weights", "Weighted price index"]}, {"term": "Base year", "level": "SL/HL", "definition": "The reference period given an index value of 100, against which later prices are compared.", "explanation": "Every index number is a percentage of the base-year value: index = cost of basket this year ÷ cost in the base year × 100. The base year should be a fairly normal year. Comparisons between two later years still need the percentage-change formula.", "example": "A basket that cost $20 in 2017 (base year) and $24.50 in 2020 gives a 2020 index of 122.5 (Hoang p. 291).", "exam_tip": "An index above 100 means prices are higher than in the base year; the difference from 100 is the change since the base year, not this year's inflation rate.", "related": ["Consumer price index (CPI)", "Inflation rate"]}, {"term": "Statistical weights", "level": "SL/HL", "definition": "Values attached to each item in the CPI to reflect its relative importance in household spending, based on quantities purchased or on the share of income spent.", "explanation": "A price rise in something households buy a lot of, such as housing or food, should move the index more than a rise in something they rarely buy. With quantities as weights, each price is multiplied by the quantity bought before the basket is added up. Weights are updated as spending patterns change.", "example": "Hoang p. 292: pizza ($8 → $10) × 6, cinema ($9 → $10) × 3 and transport trips ($4 → $5) × 15 give baskets of $135 and $165, so inflation is 22.22%. (The book misprints one working line as $135 for 2020; the correct total is $165.)", "exam_tip": "When given prices and quantities, calculate each year's basket first, then the percentage change.", "related": ["Consumer price index (CPI)", "Weighted price index"]}, {"term": "Weighted price index", "level": "HL", "definition": "An index calculated by multiplying each item's price index by its weight, adding these, and dividing by the sum of the weights.", "explanation": "It gives each category influence in proportion to its importance in spending. The weights do not have to add up to 100: dividing by their sum makes any set of weights work, including expenditure shares that add up to 1. The weighted index can differ a lot from a simple average if heavily weighted items have unusual price changes.", "example": "Hoang Q20.7 (Jukeland): (110 × 10 + 120 × 20 + 130 × 30 + 140 × 40) ÷ 100 = 13,000 ÷ 100 = 130.", "exam_tip": "Set out a column for index × weight, show the two totals, and divide; Paper 3 marks are lost for missing working.", "related": ["Statistical weights", "Consumer price index (CPI)"]}]}, {"name": "Causes and costs of inflation", "terms": [{"term": "Demand-pull inflation", "level": "SL/HL", "definition": "Inflation caused by aggregate demand rising faster than aggregate supply, especially as the economy approaches full capacity; shown by a rightward AD shift.", "explanation": "Higher consumption, investment, government spending or net exports, or rapid money supply growth, shift AD right. Firms can only raise output at higher costs, so the price level rises along with real GDP. The closer the economy is to full employment, the more of the AD increase becomes inflation rather than extra output.", "example": "Low interest rates and government support after 2020 boosted spending in the USA, contributing to US inflation of about 8% in 2022 alongside supply problems.", "exam_tip": "Draw AD₁ → AD₂ on an upward-sloping SRAS and label P₁, P₂, Y₁, Y₂; name the cause.", "related": ["Cost-push inflation", "Inflation"]}, {"term": "Cost-push inflation", "level": "SL/HL", "definition": "Inflation caused by rising costs of production, such as wages, raw materials, imported inputs or indirect taxes; shown by a leftward SRAS shift.", "explanation": "When costs rise, firms supply less at each price level, so SRAS shifts left. The price level rises but real GDP falls, so unemployment rises too: stagflation. A depreciation of the currency can cause it by making imported inputs dearer.", "example": "In 2022 European gas prices rose several times over and euro-area inflation peaked at 10.6% (October 2022).", "exam_tip": "Shift SRAS, not LRAS, and point out that output falls, unlike demand-pull inflation.", "related": ["Demand-pull inflation", "Wage-price spiral"]}, {"term": "Wage-price spiral", "level": "SL/HL", "definition": "A process in which rising prices lead workers to demand higher wages, which raise firms' costs and prices further.", "explanation": "Workers and unions try to protect real wages when the cost of living rises. Higher wages raise costs, shifting SRAS left again, and prices rise again. Expectations of inflation keep the spiral going, so central banks try to act before expectations rise.", "example": "UK unions sought large pay rises in 2022–23 as inflation passed 10%; the Bank of England raised interest rates partly to stop a spiral.", "exam_tip": "Show it as successive leftward SRAS shifts (SRAS₁ → SRAS₂ → SRAS₃).", "related": ["Cost-push inflation", "Real interest rate"]}, {"term": "Real interest rate", "level": "SL/HL", "definition": "The nominal interest rate minus the inflation rate; it shows the true return on saving or cost of borrowing.", "explanation": "If inflation is higher than the interest rate, the real rate is negative: savers lose purchasing power and borrowers gain. This redistribution is one of the main costs of unexpected inflation. Deflation does the reverse, raising the real cost of borrowing.", "example": "Hoang p. 298: a savings rate of 1% with inflation of 2.5% gives a real rate of −1.5%; p. 306: an interest rate of 1% with inflation of −1.5% gives a real rate of 2.5%.", "exam_tip": "Use the real interest rate to explain who gains and loses: savers and lenders versus borrowers.", "related": ["Inflation", "Deflation", "Negative equity"]}, {"term": "Menu costs", "level": "SL/HL", "definition": "The costs to firms of frequently changing prices, such as reprinting price lists and updating systems.", "explanation": "When inflation is high, firms must change prices often, which uses time and money and can annoy customers. These resources produce nothing new, so they are a waste for the economy. They are small at 2% inflation but large in hyperinflation.", "example": "During Venezuela's hyperinflation in 2018–19, shops and restaurants had to reprice so often that printed price lists became pointless.", "exam_tip": "Use menu costs as one of the 'E' costs (efficiency/resource waste) in REUSER.", "related": ["Shoe leather costs", "Hyperinflation"]}, {"term": "Shoe leather costs", "level": "SL/HL", "definition": "The time and effort people spend managing money and searching for the best prices when inflation is high.", "explanation": "People hold less cash and make more trips to the bank or shops to avoid losing purchasing power. The name comes from wearing out shoes walking to the bank. Like menu costs, it is a waste of resources that grows with the inflation rate.", "example": "During Zimbabwe's hyperinflation, workers spent their pay on the day they received it, before prices rose again.", "exam_tip": "Pair shoe leather costs with menu costs as resource costs of high inflation.", "related": ["Menu costs", "Hyperinflation"]}]}, {"name": "Deflation and disinflation", "terms": [{"term": "Deflation", "level": "SL/HL", "definition": "A persistent fall in the general price level, i.e. a negative inflation rate.", "explanation": "Deflation can be benign (from rising supply) or malign (from falling demand), so its cause matters. Malign deflation brings deferred consumption, a heavier real debt burden, bankruptcies and unemployment, and monetary policy struggles once interest rates reach zero. It is often a bigger worry for central banks than moderate inflation.", "example": "Hoang Table 20.2 (March 2020): Libya −6.0%, Mali −3.3%, Fiji −3.0%, Switzerland −0.1%.", "exam_tip": "Do not confuse deflation (falling price level) with a deflationary gap (output below potential) or with disinflation.", "related": ["Disinflation", "Benign (good) deflation", "Malign (bad) deflation"]}, {"term": "Disinflation", "level": "SL/HL", "definition": "A fall in the rate of inflation: prices are still rising, but more slowly.", "explanation": "On a diagram, AD still shifts right, but by less each year, so the price level keeps rising by smaller amounts. Disinflation is often the aim of policy after a period of high inflation. It must not be drawn as a falling price level.", "example": "Euro-area inflation fell from 10.6% in October 2022 to 2.9% in December 2023: prices kept rising, more slowly.", "exam_tip": "Hoang Q20.11: if the CPI falls from 151 to 147, that is deflation, not disinflation.", "related": ["Deflation", "Inflation rate"]}, {"term": "Benign (good) deflation", "level": "SL/HL", "definition": "Falling prices caused by increases in SRAS or LRAS, such as new technology, with rising real output.", "explanation": "Higher productivity or cheaper inputs shift SRAS (and LRAS) right, so the price level falls while real GDP and employment rise. Real incomes rise, firms remain profitable, and people have little reason to delay spending. It is rare for a whole economy but common in sectors such as electronics.", "example": "Investment in 5G networks or human capital can shift LRAS outwards and lower prices (Hoang top tip, p. 301); flat-screen TV prices have more than halved over a decade.", "exam_tip": "Draw SRAS and LRAS shifting right with a lower price level and higher real GDP.", "related": ["Deflation", "Malign (bad) deflation"]}, {"term": "Malign (bad) deflation", "level": "SL/HL", "definition": "Falling prices caused by a fall in AD, associated with falling real output, unemployment and bankruptcies.", "explanation": "A collapse in confidence, credit or exports shifts AD left: the price level and real GDP both fall and a deflationary gap opens. Costs include deferred consumption, a higher real burden of debt, falling profits and investment, and rising unemployment (Hoang's R U CUPID). It can turn into a deflationary spiral.", "example": "Somalia's inflation was −15.35% in 2013, far more severe than Portugal's 0% (Hoang p. 302).", "exam_tip": "Show AD shifting left with PL and real GDP falling, and label the deflationary gap separately.", "related": ["Deflation", "Deferred consumption", "Deflationary spiral"]}, {"term": "Deferred consumption", "level": "SL/HL", "definition": "Consumers postponing purchases because they expect prices to fall further, which reduces AD.", "explanation": "If a car or a fridge will be cheaper next year, households wait. Lower spending reduces firms' revenue, so firms cut prices, output and jobs, which confirms the expectation of falling prices. This is how deflation feeds on itself.", "example": "Japanese households delayed big purchases during the long deflation after 1991 (Hoang pp. 303, 307).", "exam_tip": "Use deferred consumption as the first link in a deflationary spiral chain.", "related": ["Deflationary spiral", "Malign (bad) deflation"]}, {"term": "Deflationary spiral", "level": "SL/HL", "definition": "A self-reinforcing cycle of falling prices, falling spending, lower output, lower wages and further price falls.", "explanation": "Falling prices lead to deferred spending and higher real debts; firms cut wages and jobs; incomes and confidence fall; AD falls again. Once interest rates reach zero, monetary policy cannot cut them further, so the spiral is hard to escape. Governments then rely on fiscal stimulus or quantitative easing.", "example": "Japan's 'lost decades' (roughly 1991–2010) with repeated years of falling prices (Hoang Fig 20.11 and Fig 20.16).", "exam_tip": "Draw it as a loop of arrows and explain why each step causes the next.", "related": ["Deferred consumption", "Malign (bad) deflation", "Negative equity"]}, {"term": "Negative equity", "level": "SL/HL", "definition": "When the value of a property falls below the value of the mortgage owed on it.", "explanation": "Falling asset prices leave homeowners owing more than their home is worth. They feel poorer, cut spending and find it hard to move or borrow, which reduces AD. Banks face losses if borrowers default.", "example": "Many homeowners in the USA, the UK and Hong Kong were in negative equity after house prices fell in 2008 (Hoang p. 305).", "exam_tip": "Link negative equity to the wealth effect on consumption and to falling AD.", "related": ["Deflationary spiral", "Real interest rate"]}]}, {"name": "Weighing the costs", "terms": [{"term": "Misery index", "level": "SL/HL", "definition": "The unemployment rate plus the inflation rate; a rough measure of the combined economic hardship faced by households (Arthur Okun).", "explanation": "The index treats one percentage point of unemployment as being as bad as one point of inflation. Critics argue unemployment does more harm, because its costs are concentrated on the jobless and can be long-lasting. The index also looks better during deflation, even though deflation can be harmful.", "example": "In the 2019 Cato Institute ranking of 95 countries, Venezuela had the highest misery index and Thailand the lowest (Hoang Table 20.4, p. 308).", "exam_tip": "Use the misery index as a starting point for evaluating whether to prioritize unemployment or inflation, then question its equal weighting.", "related": ["Inflation rate", "Deflation"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('inflationlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch20.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

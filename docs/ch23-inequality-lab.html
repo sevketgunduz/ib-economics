@@ -1,0 +1,763 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inequality and Poverty Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+svg .eq{stroke:var(--ink);stroke-width:1.6;fill:none} svg .bar.rel{fill:rgba(214,151,0,.95)} svg .mph{fill:var(--demand);opacity:.75} svg .mpe{fill:var(--supply);opacity:.75} svg .mpl{fill:rgba(214,151,0,.9)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px} .lgd i{display:inline-block;width:16px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.lgd i.ln{height:0;border-top:3px solid;border-radius:0} .lgd i.dash{height:0;border-top:2px dashed;border-radius:0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:2px 10px} .nums .ctl{grid-template-columns:1fr;margin-bottom:8px}
+ul.lchk{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px;font-size:14px} ul.lchk li{color:var(--muted)} ul.lchk li::before{content:"○ ";font-weight:700} ul.lchk li.on{color:var(--ink)} ul.lchk li.on::before{content:"✓ ";color:var(--good)}
+fieldset.mpf{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin:0 0 10px} fieldset.mpf legend{font:700 12.5px var(--sans);color:var(--muted);padding:0 4px}
+fieldset.mpf label{display:flex;gap:8px;align-items:center;font-size:14px;padding:2px 0} fieldset.mpf input{width:17px;height:17px;accent-color:var(--supply)} fieldset.mpf small{color:var(--muted);font:12px var(--mono);margin-left:auto}
+.calc{font:13.5px var(--mono);background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin-top:10px;overflow-x:auto}
+#cqtab td,#cqtab th,#rttab td,#rttab th{padding:4px 6px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Inequality and Poverty Lab <span>IB Economics 3.4 · Hoang Ch 23</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 23</p><h1>Who gets what, and who is left behind?</h1>
+  <p class="lead">Build Lorenz curves from real quintile data, measure poverty with a poverty line and the MPI, and sort the causes of inequality. Then test how progressive, proportional and regressive taxes, and other policies, change the distribution of income.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 325–363. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="lorenz"><div class="shead"><span class="num">02</span><h2>The Lorenz curve and the Gini coefficient</h2><p><b>Equality</b> means everyone gets the same share; <b>equity</b> means a fair share, which can allow differences for skill or effort (Hoang p. 325). To judge either, you first need to measure how income is shared. Rank the population from poorest to richest and split it into fifths (<b>quintiles</b>). Set the share of income each fifth receives; the richest fifth gets what is left (Figs 23.3–23.4, pp. 330–331).</p></div>
+  <div class="lab lab2"><div><div id="lzfig"></div>
+   <p class="lgd"><span><i class="ln" style="border-color:var(--ink)"></i>Line of equality</span><span><i class="ln" style="border-color:var(--demand)"></i>Lorenz curve</span><span><i class="dash" style="border-color:var(--muted)"></i>Pinned “before” curve</span><span><i style="background:var(--shade)"></i>Area A</span><span><i style="background:var(--shadeb)"></i>Area B</span></p></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-lz="eq">Perfect equality</button><button class="btn" data-lz="swe">Sweden</button><button class="btn" data-lz="usa">USA</button><button class="btn" data-lz="bra">Brazil</button><button class="btn" data-lz="zaf">South Africa</button></div>
+   <label class="ctl" for="lz1"><span>Poorest 20% (% of income)</span><input type="range" id="lz1" min="1" max="20" step="1" value="9"><output id="lz1o"></output></label>
+   <label class="ctl" for="lz2"><span>Second 20%</span><input type="range" id="lz2" min="1" max="25" step="1" value="14"><output id="lz2o"></output></label>
+   <label class="ctl" for="lz3"><span>Middle 20%</span><input type="range" id="lz3" min="1" max="25" step="1" value="18"><output id="lz3o"></output></label>
+   <label class="ctl" for="lz4"><span>Fourth 20%</span><input type="range" id="lz4" min="1" max="30" step="1" value="23"><output id="lz4o"></output></label>
+   <div class="row" style="margin-bottom:12px"><button class="btn" id="lzmove">Move 3 points: richest 20% → poorest 20%</button><button class="btn" id="lzpin">Pin as “before”</button><button class="btn" id="lzclear">Clear “before”</button></div>
+   <dl class="read" id="lzread"></dl><p class="explain" id="lzx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Country presets are approximate World Bank quintile shares, rounded to whole numbers (check the World Bank Poverty and Inequality Platform for the latest). A Gini worked out from five groups is a little lower than the published figure, which uses every household. Published Ginis for Sweden (0.249) and South Africa (0.625) are from Hoang Table 23.3 (pp. 331–332).</p></div></div>
+</section>
+
+<section class="step" id="build"><div class="shead"><span class="num">03</span><h2>Diagram builder: the Lorenz curve</h2><p>This is the diagram the IB expects you to draw for inequality, including a change in the distribution of income (Hoang Figs 23.3 and 23.4, pp. 330–331). Build it one label at a time, then draw it from memory.</p></div>
+  <div class="lab lab2"><div id="lbfig"></div><div><h3 id="lbt"></h3><p id="lbx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="lbprev">← Back</button><button class="btn pri" id="lbnext">Next step →</button><div class="dots" id="lbdots"></div></div>
+   <p class="eyebrow" style="color:var(--muted);margin-top:16px">Label checklist</p><ul class="lchk" id="lbchk"></ul></div></div>
+</section>
+
+<section class="step hlonly" id="construct"><div class="shead"><span class="num">04</span><h2>Construct a Lorenz curve and calculate the Gini <span class="badge b-hl">HL</span></h2><p>HL students must be able to build a Lorenz curve from income quintile data (Hoang top tip, p. 331). Turn each share into a <b>cumulative</b> share, plot the points, then estimate area B as five trapezia, each 20 wide. Area A is the rest of the 5,000 under the line of equality. The default data are an illustrative Country Z before a tax reform.</p></div>
+  <div class="lab lab2"><div><div id="cqfig"></div>
+   <p class="lgd"><span><i class="ln" style="border-color:var(--ink)"></i>Line of equality</span><span><i class="ln" style="border-color:var(--demand)"></i>Your Lorenz curve</span><span><i class="dash" style="border-color:var(--muted)"></i>Country Z before reform</span></p></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-cq="zb">Country Z before</button><button class="btn" data-cq="za">Country Z after</button><button class="btn" data-cq="qf">Checklist data</button><button class="btn" id="cqcmp" aria-pressed="false">Compare with “before”</button></div>
+   <div class="nums">
+    <label class="ctl" for="cq1"><span>Poorest 20% (%)</span><input type="number" id="cq1" min="0" max="100" step="0.1" value="4"></label>
+    <label class="ctl" for="cq2"><span>Second 20% (%)</span><input type="number" id="cq2" min="0" max="100" step="0.1" value="9"></label>
+    <label class="ctl" for="cq3"><span>Middle 20% (%)</span><input type="number" id="cq3" min="0" max="100" step="0.1" value="15"></label>
+    <label class="ctl" for="cq4"><span>Fourth 20% (%)</span><input type="number" id="cq4" min="0" max="100" step="0.1" value="22"></label>
+    <label class="ctl" for="cq5"><span>Richest 20% (%)</span><input type="number" id="cq5" min="0" max="100" step="0.1" value="50"></label></div>
+   <dl class="read" id="cqread"></dl><p class="calc" id="cqcalc"></p><p class="explain" id="cqx"></p></div>
+   <div class="tblwrap" style="grid-column:1/-1"><table id="cqtab"></table></div></div>
+</section>
+
+<section class="step" id="poverty"><div class="shead"><span class="num">05</span><h2>Measuring poverty: absolute, relative and multidimensional</h2><p><b>Absolute poverty</b> means too little income to meet basic needs such as food, water and shelter. <b>Relative poverty</b> means income far below the typical living standard of a society, often under 60% (or 50%) of median income (Hoang pp. 333–334). The World Bank’s <b>international poverty line</b> (IPL) counts extreme poverty with the same threshold in every country (pp. 335–337). Twenty people from an illustrative country are shown, ranked by daily income. Change growth and see which kind of poverty moves.</p></div>
+  <div class="lab lab2"><div><div id="pvfig"></div>
+   <p class="lgd"><span><i style="background:var(--supply);opacity:.75"></i>Below the IPL (absolute)</span><span><i style="background:rgba(214,151,0,.95)"></i>Relatively poor only</span><span><i style="background:var(--demand);opacity:.7"></i>Not poor</span><span><i class="ln" style="border-color:var(--supply)"></i>IPL</span><span><i class="dash" style="border-color:var(--demand)"></i>Relative line</span></p></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-pv="L">Low-income country</button><button class="btn" data-pv="H">High-income country</button></div>
+   <div class="row" style="margin-bottom:10px"><span class="muted" style="font-size:13px;align-self:center">IPL:</span><button class="btn" data-ipl="1.9">$1.90 (Hoang)</button><button class="btn" data-ipl="2.15">$2.15 (2022)</button><button class="btn" data-ipl="3">$3.00 (2025)</button></div>
+   <label class="ctl" for="pvr"><span>Relative poverty line (% of median income)</span><input type="range" id="pvr" min="40" max="70" step="5" value="60"><output id="pvro"></output></label>
+   <label class="ctl" for="pvg"><span>Income growth (%)</span><input type="range" id="pvg" min="-20" max="100" step="5" value="0"><output id="pvgo"></output></label>
+   <div class="row" style="margin-bottom:12px"><span class="muted" style="font-size:13px;align-self:center">Who gains:</span><button class="btn" data-pw="all">Everyone</button><button class="btn" data-pw="top">Richest half only</button><button class="btn" data-pw="bot">Poorest half only</button></div>
+   <dl class="read" id="pvread"></dl><p class="explain" id="pvx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative incomes in dollars a day at PPP. The IPL was $1 in 1990, $1.25 in 2008 and $1.90 (2011 prices) when Hoang was written (pp. 336–337). The World Bank raised it to $2.15 (2017 prices) in 2022 and to $3.00 (2021 prices) in 2025, mainly because of new price data. Teachers: check the current figure on the World Bank Poverty and Inequality Platform.</p></div></div>
+
+  <h3 style="margin:28px 0 6px">A composite measure: the Multidimensional Poverty Index</h3>
+  <p style="max-width:72ch;margin-bottom:14px">Income is a single indicator. The MPI (UNDP and OPHI) looks at what people actually lack: ten indicators in three equally weighted dimensions (Hoang p. 338). A person deprived in at least one-third of the weighted indicators counts as multidimensionally poor. Tick the deprivations of one household.</p>
+  <div class="lab lab2"><div><div id="mpbox"></div>
+   <label class="ctl" for="mpinc"><span>Household income per person ($ a day, PPP)</span><input type="range" id="mpinc" min="0.5" max="10" step="0.05" value="2.6"><output id="mpinco"></output></label></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-mp="a">Rural household</button><button class="btn" data-mp="b">Urban household</button><button class="btn" data-mp="c">Remote household</button><button class="btn" data-mp="n">Clear</button></div>
+   <div id="mpfig"></div>
+   <p class="lgd"><span><i class="mph"></i>Health</span><span><i style="background:var(--supply);opacity:.75"></i>Education</span><span><i style="background:rgba(214,151,0,.9)"></i>Living standards</span><span>Cut-offs: 20% vulnerable, ⅓ poor, ½ severe</span></p>
+   <dl class="read" id="mpread"></dl><p class="explain" id="mpx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative households. Weights follow the global MPI: each health and education indicator is 1/6, each living-standards indicator 1/18. A country’s MPI = share of people who are poor (H) × average share of deprivations among them (A). In 2019 about 1.3 billion people (23.1%) were multidimensionally poor (Hoang p. 339). The income test uses the $2.15 line.</p></div></div>
+</section>
+
+<section class="step" id="causes"><div class="shead"><span class="num">06</span><h2>What causes inequality and poverty?</h2><p>The syllabus lists several causes (Hoang pp. 341–347), and a strong answer links each one to a real example. Sort each situation by its main cause. Some could fit two; pick the best fit and read the reason.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="czn"></span><span class="score" id="czsc"></span></div><p id="czq"></p>
+   <div class="row"><button class="btn" data-cz="opp">Unequal opportunity / human capital</button><button class="btn" data-cz="own">Resource ownership</button><button class="btn" data-cz="dis">Discrimination</button><button class="btn" data-cz="pow">Unequal status and power</button><button class="btn" data-cz="tax">Tax and benefits policy</button><button class="btn" data-cz="glo">Globalization and technology</button><button class="btn" data-cz="mkt">Market-based supply-side policies</button></div>
+   <p class="fb" id="czfb"></p><div class="row"><button class="btn pri" id="cznext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="taxes"><div class="shead"><span class="num">07</span><h2>Progressive, proportional or regressive?</h2><p>A tax is classified by what happens to the <b>average tax rate</b> (tax ÷ income) as income rises, not by who pays more dollars (Hoang pp. 351–353, Table 23.10). Set the tax paid at three income levels and watch both graphs: the average rate (Figs 23.14–23.16) and total tax paid (Fig 23.17). <b>Direct taxes</b>, such as income tax, are paid on income or wealth; <b>indirect taxes</b>, such as VAT, are paid on spending.</p></div>
+  <div class="lab"><div class="two"><div id="tta"></div><div id="ttb"></div></div>
+   <div class="lab2" style="margin-top:14px"><div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" data-tt="reg">Same $2,000 for all</button><button class="btn" data-tt="prop">10% of income</button><button class="btn" data-tt="prog">10%, 15%, 20%</button><button class="btn" data-tt="vat">20% VAT on spending</button></div>
+    <label class="ctl" for="tt1"><span>Tax paid on an income of $20,000</span><input type="range" id="tt1" min="0" max="8000" step="100" value="2000"><output id="tt1o"></output></label>
+    <label class="ctl" for="tt2"><span>Tax paid on an income of $50,000</span><input type="range" id="tt2" min="0" max="20000" step="250" value="5000"><output id="tt2o"></output></label>
+    <label class="ctl" for="tt3"><span>Tax paid on an income of $100,000</span><input type="range" id="tt3" min="0" max="40000" step="500" value="10000"><output id="tt3o"></output></label></div>
+    <div><dl class="read" id="ttread"></dl><p class="explain" id="ttx"></p></div></div>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">The first three presets are Hoang Table 23.10 (p. 353). The VAT preset is illustrative: households spend $16,000, $30,000 and $45,000 of their incomes on goods taxed at 20%. Hoang p. 352 lists some sales-tax rates that are out of date or simplified: Denmark’s 25% is a VAT, Japan’s consumption tax has been 10% since October 2019 (not 5%), and India’s GST has several rates.</p></div>
+</section>
+
+<section class="step hlonly" id="rates"><div class="shead"><span class="num">08</span><h2>Tax bands, marginal and average rates <span class="badge b-hl">HL</span></h2><p>The <b>marginal tax rate</b> (MTR = ΔT ÷ ΔY) is the tax on the next dollar earned; the <b>average tax rate</b> (ATR = T ÷ Y) is total tax as a share of total income (Hoang p. 354). Each rate applies only to the income inside its band. Load one of Hoang’s questions, check your own working, then design a system.</p></div>
+  <div class="lab lab2"><div><div id="rtfig"></div>
+   <p class="lgd"><span><i class="ln" style="border-color:var(--supply)"></i>Marginal tax rate</span><span><i class="ln" style="border-color:var(--demand)"></i>Average tax rate</span></p>
+   <div class="tblwrap" style="margin-top:10px"><table id="rttab"></table></div></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-rp="q5">Q23.5</button><button class="btn" data-rp="q6">Q23.6</button><button class="btn" data-rp="q7">Q23.7</button><button class="btn" data-rp="q9">Q23.9</button><button class="btn" data-rp="us">USA 2019–20</button></div>
+   <div class="nums">
+    <label class="ctl" for="rr1"><span>Band 1 rate (%)</span><input type="number" id="rr1" min="0" max="100" step="0.5" value="0"></label>
+    <label class="ctl" for="rt1"><span>Band 1 ends at ($)</span><input type="number" id="rt1" min="0" step="1" value="10000"></label>
+    <label class="ctl" for="rr2"><span>Band 2 rate (%)</span><input type="number" id="rr2" min="0" max="100" step="0.5" value="10"></label>
+    <label class="ctl" for="rt2"><span>Band 2 ends at ($)</span><input type="number" id="rt2" min="0" step="1" value="30000"></label>
+    <label class="ctl" for="rr3"><span>Band 3 rate (%)</span><input type="number" id="rr3" min="0" max="100" step="0.5" value="20"></label>
+    <label class="ctl" for="rt3"><span>Band 3 ends at ($)</span><input type="number" id="rt3" min="0" step="1" value="50000"></label>
+    <label class="ctl" for="rr4"><span>Rate above that (%)</span><input type="number" id="rr4" min="0" max="100" step="0.5" value="30"></label></div>
+   <label class="ctl" for="rty"><span>Income ($ a year)</span><input type="range" id="rty" min="0" max="150000" step="500" value="40000"><output id="rtyo"></output></label>
+   <dl class="read" id="rtread"></dl><p class="explain" id="rtx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Erratum: Hoang p. 354 describes the MTR in words as the change in the tax <i>rate</i>; it is the change in tax <i>paid</i> divided by the change in income, as the book’s formula shows. Q23.8 (p. 355) is not labelled HL in the book, but MTR and ATR are HL-only. US bands: 2019–20 single filer, first four bands only (Hoang p. 352).</p></div></div>
+
+  <h3 style="margin:28px 0 6px">Indirect tax paid from spending</h3>
+  <p style="max-width:72ch;margin-bottom:14px">First check whether the amount spent <b>excludes</b> or <b>includes</b> the tax. If it excludes it, tax = spending × rate. If it includes it, tax = spending × rate ÷ (100 + rate), with the rate in %.</p>
+  <div class="lab lab2"><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-vp="a">$400 before 20% VAT</button><button class="btn" data-vp="b">$345 including 15% GST</button><button class="btn" data-vp="c">$220 including 10% VAT</button></div>
+   <div class="nums"><label class="ctl" for="vs"><span>Amount spent ($)</span><input type="number" id="vs" min="0" step="1" value="400"></label>
+    <label class="ctl" for="vr"><span>Tax rate (%)</span><input type="number" id="vr" min="0" max="100" step="0.5" value="20"></label></div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-vm="ex">Amount excludes the tax</button><button class="btn" data-vm="in">Amount includes the tax</button></div>
+   <dl class="read" id="vread"></dl><p class="calc" id="vcalc"></p></div><div>
+   <p style="font-size:14.5px;margin-bottom:8px">Is it regressive? Two households pay the same rate (above) on their taxed spending, which excludes the tax.</p>
+   <div class="nums"><label class="ctl" for="vxi"><span>X: income ($)</span><input type="number" id="vxi" min="0" step="100" value="15000"></label>
+    <label class="ctl" for="vxs"><span>X: taxed spending ($)</span><input type="number" id="vxs" min="0" step="100" value="12000"></label>
+    <label class="ctl" for="vyi"><span>Y: income ($)</span><input type="number" id="vyi" min="0" step="100" value="90000"></label>
+    <label class="ctl" for="vys"><span>Y: taxed spending ($)</span><input type="number" id="vys" min="0" step="100" value="40000"></label></div>
+   <dl class="read" id="vhread"></dl><p class="explain" id="vx"></p></div></div>
+</section>
+
+<section class="step" id="policies"><div class="shead"><span class="num">09</span><h2>Policies to reduce inequality and poverty: which one?</h2><p>Besides taxation, Hoang discusses policies that widen opportunity and build human capital, transfer payments, targeted spending, universal basic income, anti-discrimination laws and minimum wages (pp. 359–362). Each card is a strength or a limitation from an evaluation. Decide which policy it belongs to. Remember that every policy has an opportunity cost (Hoang top tip, p. 354).</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="pon"></span><span class="score" id="posc"></span></div><p id="poq"></p>
+   <div class="row"><button class="btn" data-po="tr">Transfer payments and CCTs</button><button class="btn" data-po="sp">Targeted spending (education, health)</button><button class="btn" data-po="ubi">Universal basic income</button><button class="btn" data-po="ad">Anti-discrimination laws</button><button class="btn" data-po="mw">Minimum wage</button><button class="btn" data-po="pt">Progressive and wealth taxes</button></div>
+   <p class="fb" id="pofb"></p><div class="row"><button class="btn pri" id="ponext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Inequality and Poverty Lab · based on the IB Economics guide (3.4 Economics of inequality and poverty) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 23: Figs 23.3–23.4 (Lorenz curve and Gini coefficient), Table 23.3 (Gini coefficients), the poverty lines and MPI (pp. 335–339), Figs 23.14–23.17 and Table 23.10 (types of tax) and practice questions Q23.5–Q23.9 (pp. 354–355). Country quintile shares are approximate World Bank figures. The Country Z data, the twenty-person income distribution, the MPI households and the VAT spending figures are illustrative models. Updates to the book: the international poverty line is now $3.00 a day (2021 prices, 2025), after $2.15 (2017 prices, 2022). Table 23.1 (p. 327) gives Mauritania’s GDP per capita at PPP as $372, far below World Bank and IMF estimates of several thousand dollars, so check current data before you use it.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='inequalitylab';
+const GOALS=[['Distinguish equity from equality, and income from wealth',0],['Draw and interpret a Lorenz curve, show a change in it, and explain the Gini coefficient',0],['Construct a Lorenz curve from quintile data and estimate the Gini coefficient',1],['Distinguish absolute from relative poverty and compare the IPL, MIS and MPI',0],['Explain the causes and impacts of inequality and evaluate policies to reduce it',0],['Calculate total tax, ATR, MTR and indirect tax paid from data',1]];
+const TERMS=[['Equity','Economic fairness: a fair distribution of income and wealth, which may allow justified differences such as pay for skill or effort.',0],
+['Equality','Everyone receives the same share of income or wealth, whatever their contribution.',0],
+['Income','A flow of money received over a period: wages, rent, interest and profit, plus transfer payments.',0],
+['Wealth','A stock of assets with a money value owned at a point in time, such as property, land, savings and shares.',0],
+['Lorenz curve','A graph of the cumulative % of income (or wealth) against the cumulative % of the population. The further it lies from the 45° line, the more unequal the distribution.',0],
+['Gini coefficient','A ÷ (A + B): the area between the line of equality and the Lorenz curve over the whole area under the line. 0 = perfect equality, 1 = total inequality.',0],
+['Quintile','One-fifth (20%) of the population ranked by income. Quintile shares are used to construct Lorenz curves.',0],
+['Absolute poverty','Income too low to meet the basic needs for survival: food, clean water, shelter and clothing.',0],
+['Relative poverty','Income well below the average living standard of a society, often under 50% or 60% of median income.',0],
+['Poverty trap','A self-reinforcing cycle: low income → low saving → low investment → low productivity → low income.',0],
+['International poverty line','The World Bank’s threshold for extreme poverty: $1.90 a day in Hoang (2011 PPP), $2.15 from 2022 and $3.00 from 2025.',0],
+['Minimum income standard (MIS)','The lowest income that the public judges necessary for a socially acceptable standard of living in their country.',0],
+['Multidimensional Poverty Index (MPI)','A composite of ten weighted indicators of health, education and living standards; deprivation in a third or more of them means multidimensional poverty.',0],
+['Human capital','The skills, knowledge, experience and health of the workforce, which raise labour productivity.',0],
+['Progressive tax','The average tax rate rises as income rises, so higher earners pay a larger proportion of their income.',0],
+['Regressive tax','The average tax rate falls as income rises, so it takes a larger proportion of income from low earners.',0],
+['Proportional tax','The average tax rate is the same at every income level: a flat rate.',0],
+['Marginal tax rate (MTR)','The tax paid on an extra dollar of income: ΔT ÷ ΔY.',1],
+['Average tax rate (ATR)','Total tax paid as a proportion of total income: T ÷ Y.',1],
+['Direct tax','A tax on income, profits or wealth paid directly to the government by the person or firm liable, e.g. income tax, corporation tax.',0],
+['Indirect tax','A tax on spending on goods and services, such as VAT/GST and excise duties; the seller pays it, but part is passed on to buyers.',0],
+['Transfer payment','A payment from the government to individuals, such as a pension or unemployment benefit, with no good or service produced in return.',0],
+['Conditional cash transfer (CCT)','Cash paid to low-income households on condition that they meet requirements such as school attendance or health check-ups.',0],
+['Universal basic income (UBI)','A regular, unconditional cash payment from the government to every individual, whatever their income or job.',0],
+['Minimum wage','The lowest legal rate of pay per time period that an employer may pay a worker.',0]];
+const CASES=[['South Africa: the most unequal large economy','South Africa’s Gini coefficient is about 0.63 (Hoang Table 23.3). The richest 10% own about 86% of wealth and the other 90% only 14% (p. 331). Unemployment has been above 30% in recent years and youth unemployment above 50%. Apartheid-era gaps in land ownership, schooling and where jobs are located still shape opportunities.',
+ ['Which causes of inequality matter most here?','How does this inequality affect growth and social stability?','Which two policies would you put first, and why?'],
+ ['Unequal ownership of land and capital, unequal human capital (weak schooling in townships), the legacy of racial discrimination and high structural unemployment. The Lorenz curve lies far from the line of equality: the poorest 40% receive a very small share of income.','Inequality wastes human potential, holds down spending by low-income households and so aggregate demand, and is linked to crime and social tension (Hoang Table 23.8, p. 349). It can also deter investment.','Investment in education and skills raises the productivity of low earners and shifts LRAS right (Fig 23.9). Wider social grants (transfer payments) cut absolute poverty quickly. Evaluation: high public debt limits the budget, and education takes years to pay off.']],
+['Brazil: Bolsa Família','Brazil’s Bolsa Família pays a monthly sum to low-income families if their children attend school and are vaccinated. It has reached about 14 million households at a cost of roughly 0.5% of GDP. Brazil’s Gini fell from about 0.59 in 2001 to about 0.53 in 2015 (World Bank).',
+ ['Why is Bolsa Família a CCT and not a UBI?','How can it reduce poverty now and inequality in the future?','What are its limitations?'],
+ ['It is targeted at poor families and paid only if they meet health and schooling conditions. A UBI goes to everyone with no conditions (Hoang pp. 360–361).','In the short run it raises the incomes of the poorest, cutting absolute poverty and moving the Lorenz curve towards the line of equality. In the long run, schooling and better health build human capital and help to break the poverty trap.','Administrative costs, targeting errors (some poor families are missed), a possible disincentive to formal work, and the conditions only help if the local schools and clinics are good.']],
+['Country Z: a tax reform (HL)','Before the reform, Country Z’s income quintile shares were 4%, 9%, 15%, 22% and 50%. The government raised the top rate of income tax and introduced a child benefit. Afterwards the shares were 6%, 11%, 16%, 22% and 45%. (Illustrative data; try them in the construction section.)',
+ ['Construct the Lorenz curves before and after.','What happened to the share of the poorest 40%?','Estimate the Gini coefficient before and after.'],
+ ['Cumulative shares before: 4, 13, 28, 50, 100. After: 6, 17, 33, 55, 100. Plot both at 20, 40, 60, 80 and 100% of the population, starting from (0, 0).','It rose from 13% to 17% of income, so the new Lorenz curve lies closer to the line of equality.','Area B before = 20 × (2 + 8.5 + 20.5 + 39 + 75) = 2,900, so Gini = (5,000 − 2,900) ÷ 5,000 = 0.42. After: B = 3,220, so Gini = 1,780 ÷ 5,000 ≈ 0.36. Progressive taxes and transfers have reduced inequality.']],
+['Finland: a basic income experiment','In 2017–18 Finland paid 2,000 randomly chosen unemployed people €560 a month with no conditions, even if they found work. Employment rose only slightly compared with a control group, but recipients reported better well-being and less stress. The government did not extend the trial.',
+ ['What is the case for a UBI?','Why might a full UBI be costly?','What does the experiment tell us?'],
+ ['People keep the payment when they take a job, so the benefit trap disappears and the MTR on extra earnings falls. It is simple to run, carries no stigma and is a safety net for people in insecure work.','Paid to every adult, it would cost a large share of GDP and need much higher taxes, which could weaken incentives to work and invest.','The small effect on jobs and the clear effect on well-being suggest a UBI is better at reducing hardship than at raising employment. A two-year trial for unemployed people may not predict the effects of a permanent scheme for everyone.']]];
+const MCQ=[['Area A lies between the line of equality and the Lorenz curve; area B lies under the Lorenz curve. The Gini coefficient equals:',['A ÷ B','A ÷ (A + B)','B ÷ (A + B)','(A + B) ÷ A'],1,'Gini = A ÷ (A + B). With both axes running to 100, A + B = 5,000, so Gini = A ÷ 5,000 (Hoang p. 331).',0],
+['Country X has a Gini coefficient of 0.27 and Country Y one of 0.45. What can you conclude?',['X has a higher income per person than Y','Income is shared more evenly in X than in Y','X has less absolute poverty than Y','Y has a larger GDP than X'],1,'The Gini measures how income is shared, not how much there is. A poor country can have a low Gini (Hoang common mistake, p. 332).',0],
+['Median household income is $30,000 and the relative poverty line is 60% of the median. Which household is in relative poverty?',['$19,000','$18,500','$17,500','$21,000'],2,'60% × $30,000 = $18,000. Only $17,500 is below it.',0],
+['Incomes of $20,000 and $100,000 pay tax of $2,000 and $10,000. The tax is:',['progressive, because the richer person pays more','proportional, because both pay 10% of their income','regressive, because the poorer person pays less','progressive, because tax paid rises with income'],1,'Both pay 10%. Paying more dollars is true of a proportional tax too; a progressive tax has a rate that rises with income (Hoang p. 352).',0],
+['Which list gives the three dimensions of the Multidimensional Poverty Index?',['Income, wealth and consumption','Health, education and living standards','Life expectancy, literacy and GNI per capita','Nutrition, housing and employment'],1,'The MPI has ten weighted indicators in three dimensions: health, education and living standards (Hoang p. 338). Income is not one of them.',0],
+['Why is a sales tax such as VAT usually regressive with respect to income?',['Rich people buy more goods','Low-income households spend a larger proportion of their income','The tax rate rises as spending rises','Consumers pay it directly to the government'],1,'The rate on spending is the same, but poor households spend most of their income, so the tax takes a larger share of it.',0],
+['Which statement is about equity rather than equality?',['Every worker should earn the same wage','Each quintile should receive 20% of national income','Surgeons may fairly earn more than cleaners because of their training and responsibility','All citizens should own the same amount of wealth'],2,'Equity is about fairness, which can justify some differences in pay; equality means identical shares (Hoang p. 325).',0],
+['Income tax is 0% on the first $10,000, 10% on the next $20,000 and 20% on the next $20,000. What is the average tax rate on an income of $40,000?',['20%','15%','10%','5%'],2,'Tax = $0 + $2,000 + $2,000 = $4,000, so ATR = 4,000 ÷ 40,000 = 10%. The MTR is 20% (Hoang Q23.6, p. 355).',1],
+['A shopper spends $220 including 10% VAT. How much VAT is paid?',['$22','$20','$2.20','$24.20'],1,'The amount includes the tax, so VAT = 220 × 10 ÷ 110 = $20. Taking 10% of $220 is the usual mistake.',1],
+['In a progressive income tax system, for an income above the tax-free allowance:',['the ATR is higher than the MTR','the MTR is higher than the ATR','the MTR equals the ATR','the ATR falls as income rises'],1,'Each extra dollar is taxed at a higher rate than the average so far, so MTR > ATR and the average keeps rising (Hoang top tip, p. 355).',1]];
+const QF=[['Distinguish equity from equality.','Equality means equal shares for all; equity means a fair distribution, which may include justified differences.',0],
+['What is on the axes of a Lorenz curve?','Cumulative % of population on the horizontal axis and cumulative % of income (or wealth) on the vertical axis.',0],
+['What is the formula for the Gini coefficient?','Gini = A ÷ (A + B), where A is the area between the line of equality and the Lorenz curve and B is the area under the curve.',0],
+['Quintile shares are 5, 10, 15, 25 and 45. Give the cumulative shares.','5, 15, 30, 55, 100.',1],
+['Distinguish absolute and relative poverty.','Absolute poverty is being unable to meet basic survival needs; relative poverty is income well below the average living standard of a society.',0],
+['Name the three dimensions of the MPI.','Health, education and living standards.',0],
+['Give two difficulties in measuring poverty.','The informal economy and non-cash income are hard to record; prices and needs differ between regions and household types.',0],
+['Give three causes of inequality.','Unequal human capital, unequal ownership of resources such as land and capital, and discrimination (also globalization, technology and tax policy).',0],
+['Why is a sales tax regressive?','Low-income households spend a larger proportion of their income, so the tax takes a larger share of their income.',0],
+['Define MTR and ATR.','MTR = ΔT ÷ ΔY (tax on the last dollar earned); ATR = T ÷ Y (total tax as a share of income).',1],
+['In a progressive system, which is higher: the ATR or the MTR?','The MTR is higher than the ATR. In a regressive system the ATR is higher than the MTR.',1],
+['VAT is 10% and a shopper spends $220 including VAT. How much VAT is paid?','220 × 10 ÷ 110 = $20.',1],
+['What is a conditional cash transfer?','A cash payment to poor families on condition that they do things such as send children to school or attend health check-ups.',0],
+['Give one argument against a universal basic income.','It is very costly because everyone receives it, so it needs higher taxes that may reduce incentives to work.',0]];
+const MI=[['Equity and equality mean the same thing.','Equality means equal shares. Equity means fairness, which may justify some inequality, for example higher pay for scarce skills.'],
+['A progressive tax just means richer people pay more tax.','That is also true of a proportional tax. A tax is progressive when the average rate rises as income rises (Hoang p. 352).'],
+['A low Gini coefficient means a country is rich.','The Gini measures how income is shared, not its level. Some low-income countries have Ginis similar to rich ones (Hoang p. 332).'],
+['Poverty only exists in low-income countries.','Relative poverty exists everywhere. About 15% of people in the USA were below its national poverty line (Hoang pp. 333–334).'],
+['Moving into a higher tax band means all your income is taxed at the higher rate.','Only the income inside that band is taxed at the higher rate. The rest is taxed as before, so a pay rise never lowers income after income tax.'],
+['Income and wealth are the same thing.','Income is a flow over a period of time; wealth is a stock of assets at a point in time. Wealth is usually far more unequal than income.'],
+['Indirect taxes are fair because everyone pays the same rate.','Low earners spend a larger share of their income, so taxes on spending take a larger share of their income: they are regressive.'],
+['Raising the minimum wage always reduces poverty.','It may cost some low-skilled workers their jobs, and it does nothing for people without a job or in the informal sector.']];
+const EX=[['Paper 1 (a) [10]','Explain how the Lorenz curve and the Gini coefficient are used to measure income inequality.',
+ ['Define income inequality, the Lorenz curve and the Gini coefficient.','A fully labelled diagram: axes “cumulative % of population” and “cumulative % of income”, both 0–100; the 45° line of equality; a Lorenz curve from (0, 0) to (100, 100).','Explain that the further the curve lies from the line of equality, the more unequal the distribution; read off one point, such as the share of income received by the poorest 40%.','Shade areas A and B and state Gini = A ÷ (A + B), from 0 (perfect equality) to 1 (total inequality).','Show a change: a second curve closer to the line means inequality has fallen and the Gini is lower.','Use real values, e.g. Sweden about 0.25 and South Africa about 0.63 (Hoang Table 23.3), and note that the Gini shows distribution, not income levels.']],
+['Paper 1 (b) [15]','Using real-world examples, evaluate the view that tax and benefits policies are the most effective way to reduce income inequality.',
+ ['Define progressive taxation and transfer payments; show their effect with a Lorenz curve moving towards the line of equality.','Examples: Belgium’s top income tax rate of about 55% against Hong Kong’s 15% (Hoang p. 345); Brazil’s Bolsa Família.','Strengths: they act quickly and directly on disposable income and can be targeted at the poorest.','Limitations: disincentives to work and invest, tax avoidance and capital flight, administrative costs, the benefit trap, and indirect taxes that are regressive.','Alternatives: education and health (human capital, LRAS shifts right), anti-discrimination laws, minimum wages; these tackle causes but take longer.','A reasoned conclusion: tax and benefits work best in the short run and together with policies that widen opportunity; the best mix depends on the causes in each country.']],
+['Paper 2 [4]','Distinguish between absolute poverty and relative poverty.',
+ ['Absolute poverty: income too low to meet basic needs for survival, measured with a fixed line such as the World Bank’s international poverty line (now $3.00 a day; $1.90 in Hoang).','Relative poverty: income well below the typical standard in a society, e.g. below 60% of median income, so the line moves with average incomes.','A person can be relatively poor without being absolutely poor, as in high-income countries.','Two clear definitions with a point of contrast earn full marks; an example helps.']],
+['Paper 2 [15]','Using information from the text/data and your knowledge of economics, evaluate the use of minimum wages to reduce poverty in the country described.',
+ ['Define a minimum wage and poverty; use the text’s data.','Labour market diagram: a minimum wage above the equilibrium wage raises pay for those employed but creates a surplus of labour (unemployment).','Benefits: higher income for low-paid workers, less in-work poverty, possibly higher productivity and spending.','Limitations: job losses for the least skilled, a shift to the informal sector, no help for the unemployed or self-employed, possible cost-push inflation.','Depends on how high it is set, the elasticity of labour demand, enforcement and the size of the informal sector.','A justified conclusion, comparing it with alternatives such as transfer payments or education.']],
+['Paper 3 HL [4]','Using the tax bands provided, calculate the total tax paid and the average tax rate for an individual earning $62,000 per year.',
+ ['Split the income into bands and multiply each part by its own rate.','For example, with the Q23.6 bands (0% to $10,000, 10% to $30,000, 20% to $50,000, 30% above): $0 + $2,000 + $4,000 + $12,000 × 30% = $3,600, so total tax = $9,600.','ATR = 9,600 ÷ 62,000 × 100 ≈ 15.5%.','Show the working and units at every step; check that the MTR (30%) is above the ATR.']],
+['Paper 3 HL [4]','Using the quintile data provided, construct a Lorenz curve and explain what it shows about the distribution of income.',
+ ['Convert the shares to cumulative shares (e.g. 4, 13, 28, 50, 100).','Plot points at 20, 40, 60, 80 and 100% of the population, starting at (0, 0); label both axes with “cumulative %”.','Draw the 45° line of equality and label the curve.','Interpret it: e.g. the poorest 40% receive only 13% of income while the richest 20% receive 50%, so income is unequally distributed.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>{const r=$(id).value;if(r===''||r==null)return NaN;const v=+r;return isFinite(v)?v:NaN}, g2=v=>(Math.round(v*100)/100).toFixed(2), setv=(id,v)=>{$(id).value=v};
+const usd=v=>(v<0?'−$':'$')+f0(Math.abs(v));
+const usd2=v=>{const r=Math.round(v*100)/100,a=Math.abs(r);return (r<0?'−$':'$')+a.toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(a)?0:2,maximumFractionDigits:2})};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const press=(id,on)=>$(id).setAttribute('aria-pressed',on?'true':'false'), pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+const cumOf=q=>{const c=[0];q.forEach(v=>c.push(c[c.length-1]+v));return c};
+const areaB=c=>{let b=0;for(let i=1;i<c.length;i++)b+=20*(c[i-1]+c[i])/2;return b};
+const atCum=(c,x)=>{const i=Math.min(4,Math.floor(x/20)),t=(x-i*20)/20;return c[i]+(c[i+1]-c[i])*t};
+const lzTicks=g=>{[20,40,60,80].forEach(v=>{g.xt(v,v);g.yt(v,v)});g.xt(100,100)};
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p};
+
+/* 02 Lorenz curve and Gini */
+const LZP={eq:[20,20,20,20],swe:[9,14,18,23],usa:[5,10,15,22],bra:[3,7,12,19],zaf:[2,5,8,16]};
+const LZN={swe:['Sweden','0.249 (Hoang Table 23.3)'],usa:['the USA','about 0.41 (World Bank)'],bra:['Brazil','about 0.53 (World Bank)'],zaf:['South Africa','0.625 (Hoang Table 23.3)']};
+let lzBefore=null,lzPre=null;
+function lzQ(){const q=[1,2,3,4].map(i=>num('#lz'+i));q.push(100-q.reduce((s,v)=>s+v,0));return q}
+function drawLz(){const q=lzQ();q.slice(0,4).forEach((v,i)=>$('#lz'+(i+1)+'o').textContent=v+'%');
+ const ok=q[4]>=0&&q.every((v,i)=>!i||v>=q[i-1]);
+ const c=cumOf(q),B=areaB(c),A=5000-B,G=A/5000;
+ const g=Plot({xmax:100,ymax:100,xl:'Cumulative % of population',yl:'Cumulative % of income'});lzTicks(g);
+ const pts=c.map((v,i)=>[i*20,Math.max(0,Math.min(100,v))]);
+ if(ok){g.poly([[0,0],[100,100],...pts.slice().reverse()],'area');g.poly([[0,0],...pts,[100,0]],'spend')}
+ g.seg(0,0,100,100,'eq');
+ if(lzBefore)g.pts(cumOf(lzBefore).map((v,i)=>[i*20,v]),'ghost');
+ g.pts(pts,'d');pts.forEach(p=>g.dot(p[0],p[1]));
+ g.text(40,52,'Line of equality','lg','end');
+ if(ok){if(50-atCum(c,50)>9)g.text(55,(55+atCum(c,55))/2-2,'A','lm','middle');if(atCum(c,88)>9)g.text(88,atCum(c,88)/2-2,'B','lm','middle')}
+ $('#lzfig').innerHTML=g.svg('Lorenz curve with the line of equality and areas A and B');
+ $('#lzread').innerHTML=`<dt>Richest 20% get</dt><dd>${q[4]}%</dd><dt>Poorest 40% get</dt><dd>${q[0]+q[1]}%</dd><dt>Area B (under the curve)</dt><dd>${ok?f0(B):'—'}</dd><dt>Area A = 5,000 − B</dt><dd>${ok?f0(A):'—'}</dd><dt><b>Gini = A ÷ (A + B)</b></dt><dd><b>${ok?g2(G):'—'}</b></dd>`;
+ if(!ok){$('#lzx').textContent=q[4]<0?'The four shares add up to more than 100%, so the richest fifth would get less than nothing. Lower one of them.':'The population is ranked from poorest to richest, so each fifth must get at least as much as the fifth before it. Lower a share so they rise from left to right.';return}
+ let t;
+ if(G<0.005)t='Every fifth gets 20%, so the Lorenz curve lies on the line of equality, area A is zero and the Gini is 0. This is perfect <b>equality</b>. Would it be <b>equitable</b>? A nurse working nights and a student would get the same; many people think fair pay can differ with effort and skill (Hoang p. 325). No real country is like this.';
+ else{t=`The poorest 40% receive ${q[0]+q[1]}% of income and the richest 20% receive ${q[4]}%. Area A is ${f0(A)} of the 5,000 under the line of equality, so the Gini is ${f0(A)} ÷ 5,000 = ${g2(G)}: ${G<0.3?'low inequality, like the Nordic countries':G<0.4?'moderate inequality, like many European and Asian economies':G<0.5?'high inequality, like the USA or China':'very high inequality, like Brazil or South Africa'}.`;
+  if(lzPre&&LZN[lzPre])t+=` The published Gini for ${LZN[lzPre][0]} is ${LZN[lzPre][1]}; five groups give a slightly lower value because they hide inequality inside each fifth.`;
+  if(lzBefore){const Gb=(5000-areaB(cumOf(lzBefore)))/5000,d=G-Gb;t+=Math.abs(d)<0.005?' The Gini is the same as for the pinned curve.':` Compared with the pinned curve, the Lorenz curve has moved ${d<0?'<b>closer to</b>':'<b>further from</b>'} the line of equality and the Gini has ${d<0?'fallen':'risen'} from ${g2(Gb)} to ${g2(G)}: inequality has ${d<0?'decreased':'increased'}.`}
+  else t+=' Pin this curve, then press “Move 3 points” to see a redistribution.';
+  t+=' Remember: the Gini shows how income is shared, not how much there is.'}
+ $('#lzx').innerHTML=t}
+[1,2,3,4].forEach(i=>$('#lz'+i).addEventListener('input',()=>{lzPre=null;pressOnly('[data-lz]',null);drawLz()}));
+$$('[data-lz]').forEach(b=>b.addEventListener('click',()=>{LZP[b.dataset.lz].forEach((v,i)=>setv('#lz'+(i+1),v));lzPre=b.dataset.lz;pressOnly('[data-lz]',b);drawLz()}));
+$('#lzmove').addEventListener('click',()=>{const q=lzQ();if(q[4]>=3){setv('#lz1',Math.min(20,q[0]+3))}lzPre=null;pressOnly('[data-lz]',null);drawLz()});
+$('#lzpin').addEventListener('click',()=>{const q=lzQ();if(q[4]>=0&&q.every((v,i)=>!i||v>=q[i-1]))lzBefore=q;drawLz()});
+$('#lzclear').addEventListener('click',()=>{lzBefore=null;drawLz()});
+
+/* 03 Lorenz diagram builder */
+const K1=Math.log(0.2)/Math.log(0.6),K2=1.8,L1=x=>100*Math.pow(x/100,K1),L2=x=>100*Math.pow(x/100,K2),GK=k=>(k-1)/(k+1);
+const LBC=['Axes: cumulative % of population and cumulative % of income','Both axes run from 0 to 100','45° line of equality','Lorenz curve from (0, 0) to (100, 100)','Areas A and B and Gini = A ÷ (A + B)','A second curve and an arrow for the change'];
+const LBS=[['Draw a square and label the axes','Draw a square with <b>cumulative % of population</b> on the horizontal axis, ranked from poorest to richest, and <b>cumulative % of income</b> on the vertical axis. Both run from 0 to 100. The word “cumulative” is often missed and costs marks.'],
+['The line of equality','A 45° line from (0, 0) to (100, 100). On it every group gets the same share of income as its share of the population: 50% of the people receive 50% of income (Hoang’s point A in Fig 23.3).'],
+['The Lorenz curve','The real distribution bows below the line. It must start at (0, 0) and end at (100, 100) and never rise above the line of equality. Here 60% of the people receive only 20% of income (Hoang’s point B in Fig 23.3, p. 330).'],
+['Areas A and B: the Gini coefficient',`Shade <b>A</b>, between the line of equality and the curve, and <b>B</b>, under the curve. Gini = A ÷ (A + B), so it runs from 0 to 1 (Fig 23.4, p. 331). For this curve the Gini is about ${g2(GK(K1))}. Do not confuse these areas with Hoang’s points A and B in Fig 23.3.`],
+['A change in the distribution',`After more progressive taxes and transfers, the new curve L₂ lies <b>closer</b> to the line of equality: area A shrinks and the Gini falls to about ${g2(GK(K2))}. A curve further from the line would show rising inequality. Label the old and new curves and draw an arrow.`]];
+function drawLb(k){const g=Plot({xmax:100,ymax:100,xl:'Cumulative % of population',yl:'Cumulative % of income'});lzTicks(g);
+ if(k>=3){const pts=[];for(let i=0;i<=50;i++){const x=i*2;pts.push([x,L1(x)])}if(k===3){g.poly([[0,0],[100,100],...pts.slice().reverse()],'area');g.poly([[0,0],...pts,[100,0]],'spend');g.text(55,(55+L1(55))/2-2,'A','lm','middle');g.text(86,L1(86)/2-2,'B','lm','middle');g.text(6,92,'Gini = A ÷ (A + B)','lm')}}
+ if(k>=1){g.seg(0,0,100,100,'eq');g.text(40,52,'Line of equality','lg','end')}
+ if(k===1){g.dot(50,50);g.text(52,46,'(50, 50)','note')}
+ if(k>=2){g.fn(L1,k>=4?'ghost':'d');if(k<4){g.guide(60,20);g.dot(60,20);g.text(62,14,'(60, 20)','note')}g.text(93,L1(93)-7,'L₁',k>=4?'lg':'ld','middle')}
+ if(k>=4){const p2=[];for(let i=0;i<=50;i++){const x=i*2;p2.push([x,L2(x)])}g.poly([[0,0],[100,100],...p2.slice().reverse()],'area');g.fn(L2,'d');g.text(56,44,'L₂','ld','end');g.arrow(74,L1(74)+2,72,L2(72)-3)}
+ $('#lbfig').innerHTML=g.svg('Lorenz curve diagram, step '+(k+1));
+ const on=[k>=0,k>=0,k>=1,k>=2,k>=3,k>=4];$('#lbchk').innerHTML=LBC.map((s,i)=>`<li class="${on[i]?'on':''}">${s}</li>`).join('')}
+
+/* 04 HL construct a Lorenz curve */
+const CQP={zb:[4,9,15,22,50],za:[6,11,16,22,45],qf:[5,10,15,25,45]};
+function drawCq(){const q=[1,2,3,4,5].map(i=>num('#cq'+i)),cmp=pressed('#cqcmp');
+ const fin=q.every(v=>isFinite(v)&&v>=0),sum=fin?q.reduce((s,v)=>s+v,0):NaN,asc=fin&&q.every((v,i)=>!i||v>=q[i-1]-1e-9),ok=fin&&Math.abs(sum-100)<0.05&&asc;
+ const g=Plot({xmax:100,ymax:100,xl:'Cumulative % of population',yl:'Cumulative % of income'});lzTicks(g);g.seg(0,0,100,100,'eq');g.text(40,52,'Line of equality','lg','end');
+ const zb=cumOf(CQP.zb);if(cmp)g.pts(zb.map((v,i)=>[i*20,v]),'ghost');
+ let c=null,B=0,G=0;
+ if(ok){c=cumOf(q);B=areaB(c);G=(5000-B)/5000;const pts=c.map((v,i)=>[i*20,v]);g.pts(pts,'d');pts.forEach(p=>g.dot(p[0],p[1]));pts.slice(1,5).forEach(p=>g.text(p[0]-1.5,p[1]+3,f1(p[1]),'note','end'))}
+ $('#cqfig').innerHTML=g.svg('Lorenz curve constructed from quintile data');
+ if(!fin){$('#cqread').innerHTML='';$('#cqcalc').textContent='';$('#cqtab').innerHTML='';$('#cqx').textContent='Enter a share of zero or more for every quintile.';return}
+ if(!ok){$('#cqread').innerHTML=`<dt>Shares add up to</dt><dd>${f1(sum)}%</dd>`;$('#cqcalc').textContent='';$('#cqtab').innerHTML='';
+  $('#cqx').textContent=Math.abs(sum-100)>=0.05?`The five shares add up to ${f1(sum)}%. Every dollar of income goes to someone, so they must add up to exactly 100%.`:'Quintiles are ranked from poorest to richest, so each share must be at least as large as the one before it. Check the order of the data.';return}
+ const rows=q.map((v,i)=>{const tr=20*(c[i]+c[i+1])/2;return `<tr><td>${['Poorest','Second','Middle','Fourth','Richest'][i]} 20%</td><td>${f1(v)}%</td><td>${(i+1)*20}%</td><td>${f1(c[i+1])}%</td><td>20 × (${f1(c[i])} + ${f1(c[i+1])}) ÷ 2 = ${f1(tr)}</td></tr>`});
+ $('#cqtab').innerHTML=`<tr><th>Quintile</th><th>Share</th><th>Cum. population</th><th>Cum. income</th><th>Trapezium area</th></tr>${rows.join('')}<tr class="cur"><td>Area B</td><td></td><td></td><td></td><td>${f1(B)}</td></tr>`;
+ $('#cqread').innerHTML=`<dt>Cumulative shares</dt><dd>${c.slice(1).map(f1).join(', ')}</dd><dt>Poorest 40% get</dt><dd>${f1(c[2])}%</dd><dt>Area A = 5,000 − B</dt><dd>${f1(5000-B)}</dd><dt><b>Gini</b></dt><dd><b>${g2(G)}</b></dd>`;
+ $('#cqcalc').textContent=`Gini = A ÷ (A + B) = (5,000 − ${f1(B)}) ÷ 5,000 = ${f1(5000-B)} ÷ 5,000 = ${g2(G)}`;
+ let t=G<0.005?'Every quintile gets 20%, so the points lie on the line of equality and the Gini is 0.':`The curve passes through (40, ${f1(c[2])}): the poorest 40% of people receive ${f1(c[2])}% of income, while the richest 20% receive ${f1(q[4])}%. Straight segments between the points slightly underestimate area A, so the true Gini would be a little higher than ${g2(G)}.`;
+ if(cmp){const Gz=(5000-areaB(zb))/5000,d=G-Gz;t+=Math.abs(d)<0.005?' The distribution is the same as Country Z before the reform.':` Compared with Country Z before the reform (Gini ${g2(Gz)}), your curve lies ${d<0?'closer to':'further from'} the line of equality: inequality is ${d<0?'lower':'higher'}${d<0?'. A higher top tax rate and a child benefit can do this by moving income from the top quintile to the bottom ones.':'.'}`}
+ $('#cqx').textContent=t}
+[1,2,3,4,5].forEach(i=>$('#cq'+i).addEventListener('input',()=>{pressOnly('[data-cq]',null);drawCq()}));
+$$('[data-cq]').forEach(b=>b.addEventListener('click',()=>{CQP[b.dataset.cq].forEach((v,i)=>setv('#cq'+(i+1),v));pressOnly('[data-cq]',b);if(b.dataset.cq==='za')press('#cqcmp',true);drawCq()}));
+$('#cqcmp').addEventListener('click',()=>{press('#cqcmp',!pressed('#cqcmp'));drawCq()});
+
+/* 05 Poverty lines */
+const PVD={L:[0.9,1.2,1.4,1.6,1.8,2.0,2.3,2.6,3.0,3.4,3.8,4.3,5.0,5.8,6.8,8.0,10,13,18,30],H:[9,14,18,22,26,30,34,38,42,46,50,55,60,66,72,80,90,105,130,190]};
+let pvC='L',pvW='all',pvI=2.15;
+function pvInc(g){return PVD[pvC].map((v,i)=>v*((pvW==='all'||(pvW==='top'&&i>=10)||(pvW==='bot'&&i<10))?1+g:1)).sort((a,b)=>a-b)}
+function pvStats(g,r){const s=pvInc(g),med=(s[9]+s[10])/2,rl=r*med;return{s,med,rl,ab:s.filter(v=>v<pvI*(1-1e-9)).length,re:s.filter(v=>v<rl*(1-1e-9)).length}}
+function drawPv(){const g=num('#pvg')/100,r=num('#pvr')/100;$('#pvgo').textContent=(g>0?'+':'')+f0(g*100)+'%';$('#pvro').textContent=f0(r*100)+'%';
+ const S=pvStats(g,r),S0=pvStats(0,r),mx=Math.max(S.s[19],pvI,S.rl),step=nice(mx/5),ymax=Math.ceil(mx*1.05/step)*step;
+ const P=Plot({xmax:21,ymax,xl:'20 people, poorest to richest',yl:'Income ($ a day, PPP)'});
+ for(let v=step;v<ymax-step*.4;v+=step)P.yt(v,f2(v));
+ S.s.forEach((v,i)=>P.bar(i+1,0.78,v,v<pvI*(1-1e-9)?'dim':v<S.rl*(1-1e-9)?'rel':''));
+ P.seg(0,pvI,21,pvI,'s');P.seg(0,S.rl,21,S.rl,'d2');
+ $('#pvfig').innerHTML=P.svg('Daily incomes of twenty people with the international and relative poverty lines');
+ $('#pvread').innerHTML=`<dt>Median income</dt><dd>${usd2(S.med)} a day</dd><dt>Relative line (${f0(r*100)}% of median)</dt><dd>${usd2(S.rl)}</dd><dt>International poverty line</dt><dd>${usd2(pvI)}</dd><dt>Absolutely poor (below the IPL)</dt><dd>${S.ab} of 20</dd><dt>Relatively poor</dt><dd>${S.re} of 20</dd>`;
+ let t=`${S.ab} of 20 people are below the ${usd2(pvI)} line and ${S.re} are below the relative line of ${usd2(S.rl)}. `;
+ if(g===0){t+=pvC==='H'?'No one here is in absolute poverty, yet some people cannot afford what is normal in their society: poverty exists in every country, as the USA case study shows (Hoang pp. 333–334). ':'In a low-income country many people are poor on both measures. ';
+  t+='Now change the growth rate and who gains.'}
+ else{const up=g>0,chg=(a,b)=>a===b?`stays at ${a}`:`${b>a?'rises':'falls'} from ${a} to ${b}`;
+  t+=`Compared with no change in incomes: absolute poverty ${chg(S0.ab,S.ab)}, relative poverty ${chg(S0.re,S.re)}. `;
+  if(pvW==='all')t+=`Every income ${up?'rises':'falls'} by ${f0(Math.abs(g)*100)}%, so the median and the relative line move by the same percentage and the relative count cannot change. Relative poverty is about the gap to the middle, not about living standards. Absolute poverty responds because the IPL is fixed.`;
+  else if(pvW==='top')t+=up?'Only the richest half gains. The poor are no better off, so absolute poverty is unchanged, but the median rises and drags the relative line up with it: growth that is not shared can increase relative poverty.':'Only the richest half loses income. The median falls, pulling the relative line down, so relative poverty can fall even though no poor person is better off.';
+  else t+=up?'Pro-poor growth: only the poorest half gains. People climb over the fixed IPL, and because the gap to the middle narrows, relative poverty falls too.':'Only the poorest half loses income, so absolute poverty rises and the gap to the middle widens.'}
+ if(pvI!==2.15)t+=pvI<2.15?' The older $1.90 line counts fewer people as poor than the $2.15 line.':' The $3.00 line counts more people as poor; it was raised mainly because of new price data.';
+ $('#pvx').textContent=t}
+$$('[data-pv]').forEach(b=>b.addEventListener('click',()=>{pvC=b.dataset.pv;pressOnly('[data-pv]',b);drawPv()}));
+$$('[data-pw]').forEach(b=>b.addEventListener('click',()=>{pvW=b.dataset.pw;pressOnly('[data-pw]',b);drawPv()}));
+$$('[data-ipl]').forEach(b=>b.addEventListener('click',()=>{pvI=+b.dataset.ipl;pressOnly('[data-ipl]',b);drawPv()}));
+['#pvg','#pvr'].forEach(id=>$(id).addEventListener('input',drawPv));
+
+/* 05b MPI */
+const MPI=[['Health','Nutrition',3],['Health','Child mortality',3],['Education','Years of schooling',3],['Education','School attendance',3],['Living standards','Cooking fuel',1],['Living standards','Sanitation',1],['Living standards','Drinking water',1],['Living standards','Electricity',1],['Living standards','Housing',1],['Living standards','Assets',1]];
+const MPP={a:[[2,4,5,6,7],2.6],b:[[5,8],1.8],c:[[0,1,3,4,5,6,7,8],1.2],n:[[],5]};
+$('#mpbox').innerHTML=['Health','Education','Living standards'].map(d=>`<fieldset class="mpf"><legend>${d} (1/3)</legend>${MPI.map((m,i)=>m[0]!==d?'':`<label for="mp${i}"><input type="checkbox" id="mp${i}"> Deprived: ${m[1].toLowerCase()} <small>${m[2]===3?'1/6':'1/18'}</small></label>`).join('')}</fieldset>`).join('');
+function drawMp(){const on=MPI.map((_,i)=>$('#mp'+i).checked),inc=num('#mpinc');$('#mpinco').textContent=usd2(inc);
+ const u=d=>MPI.reduce((s,m,i)=>s+(on[i]&&m[0]===d?m[2]:0),0),h=u('Health'),e=u('Education'),l=u('Living standards'),tot=h+e+l,p=tot/18*100;
+ const g=Plot({xmax:100,ymax:10,xl:'Weighted deprivation score (%)',yl:'',h:170,L:24});[20,40,60,80].forEach(v=>g.xt(v,v));g.xt(100,100);
+ let x=0;[[h,'mph'],[e,'mpe'],[l,'mpl']].forEach(([w,c])=>{if(w>0){const x1=x+w/18*100;g.poly([[x,2],[x1,2],[x1,6],[x,6]],c);x=x1}});
+ [[20,'20%'],[100/3,'⅓'],[50,'½']].forEach(([v,s])=>{g.seg(v,0,v,7.6,'guide');g.text(v,8.3,s,'note','middle')});
+ $('#mpfig').innerHTML=g.svg('Weighted deprivation score of the household');
+ const stat=tot>=9?'severely multidimensionally poor':tot>=6?'multidimensionally poor':tot>=4?'vulnerable to multidimensional poverty':'not multidimensionally poor',mp=tot>=6,ip=inc<2.15;
+ $('#mpread').innerHTML=`<dt>Health / education / living standards</dt><dd>${f1(h/18*100)} / ${f1(e/18*100)} / ${f1(l/18*100)}%</dd><dt>Deprivation score</dt><dd>${tot}/18 = ${f1(p)}%</dd><dt>MPI status</dt><dd>${stat}</dd><dt>Below $2.15 a day?</dt><dd>${ip?'yes':'no'}</dd>`;
+ let t=`The household is deprived in ${f1(p)}% of the weighted indicators, so it is ${stat}${tot>=6?' (one-third or more)':tot>=4?' (20% to one-third)':''}. `;
+ t+=mp&&!ip?`Its income of ${usd2(inc)} a day is above the $2.15 line, so an income measure would miss it. Money cannot buy a school or a clean water supply that does not exist nearby: this is why the MPI adds information.`
+  :!mp&&ip?`Its income of ${usd2(inc)} is below the $2.15 line, but it has access to most services, perhaps provided by the state. Income and deprivation do not always move together.`
+  :mp&&ip?`Its income of ${usd2(inc)} is also below the $2.15 line, so it is poor on both measures.`
+  :`Its income of ${usd2(inc)} is above the $2.15 line too, so it is poor on neither measure.`;
+ if(tot>0){const mx=Math.max(h,e,l),nm=[[h,'health'],[e,'education'],[l,'living standards']].filter(x=>x[0]===mx).map(x=>x[1]);t+=` The largest part of the score comes from ${nm.length===3?'all three dimensions equally':nm.join(' and ')}.`}
+ $('#mpx').textContent=t}
+MPI.forEach((_,i)=>$('#mp'+i).addEventListener('change',()=>{pressOnly('[data-mp]',null);drawMp()}));
+$('#mpinc').addEventListener('input',drawMp);
+$$('[data-mp]').forEach(b=>b.addEventListener('click',()=>{const p=MPP[b.dataset.mp];MPI.forEach((_,i)=>{$('#mp'+i).checked=p[0].includes(i)});setv('#mpinc',p[1]);pressOnly('[data-mp]',b);drawMp()}));
+
+/* 06 causes sorter */
+const CZ=shuffle([['A girl in a rural district has no secondary school within reach and leaves education at 12.','opp','Without education she cannot build the human capital that well-paid jobs require (Hoang pp. 341–342).'],
+['Children of graduates are far more likely to go to university and enter high-paid professions.','opp','Inequality of opportunity: family background shapes access to education and jobs (p. 341).'],
+['In South Africa the richest 10% own about 86% of wealth, so most rent, interest and dividends flow to them.','own','Owners of land and capital receive factor income on top of wages; the gap compounds over time (pp. 331, 342).'],
+['A family inherits farmland and a share portfolio that earn income without anyone working.','own','Inherited wealth is income-generating resource ownership.'],
+['In parts of northern India women hold only about 15% of land titles, against 30–35% in the south (Hoang p. 344).','dis','Gender discrimination in inheritance and property limits women’s assets and income.'],
+['Equally qualified applicants with ethnic-minority names are called to fewer interviews.','dis','Discrimination in hiring lowers the earnings of a group for reasons unrelated to productivity.'],
+['Large firms’ lobbyists win tax breaks, while informal workers have no union to bargain for them.','pow','Groups with political influence shape the rules in their favour (unequal status and power, p. 344).'],
+['The only big landowner in a village sets low wages because workers have nowhere else to work.','pow','Unequal bargaining power keeps wages below what workers produce.'],
+['Hong Kong’s top income tax rate is at most 15% with basic welfare, while Belgium’s is about 55% (Hoang p. 345).','tax','How much a government redistributes through taxes and benefits strongly affects inequality.'],
+['A government cuts unemployment benefits and raises sales tax to pay for a lower top rate of income tax.','tax','Each change shifts the burden towards low earners, so after-tax inequality widens.'],
+['Automation replaces routine factory and office jobs while demand for software engineers soars.','glo','Technological change raises the reward for high skills and cuts it for routine work (p. 345).'],
+['Manufacturing moves to lower-wage countries, pushing down the wages of less-skilled workers in high-income countries.','glo','Globalization: some workers gain from trade while others lose their jobs or bargaining power.'],
+['Privatized waste collection leaves millions of informal waste pickers without their livelihood (Hoang p. 347).','mkt','Privatization can raise efficiency but harm those who depended on the old system.'],
+['Labour market reforms weaken trade unions and make contracts more flexible, so low-paid workers lose bargaining power.','mkt','Market-based supply-side policies can raise efficiency while widening the gap between high and low earners.']],7);
+const CZL={opp:'Unequal opportunity / human capital',own:'Resource ownership',dis:'Discrimination',pow:'Unequal status and power',tax:'Tax and benefits policy',glo:'Globalization and technology',mkt:'Market-based supply-side policies'};
+
+/* 07 progressive, proportional, regressive */
+const TTY=[20000,50000,100000],TTP={reg:[2000,2000,2000],prop:[2000,5000,10000],prog:[2000,7500,20000],vat:[3200,6000,9000]};
+let ttPre='prop';
+function drawTt(){const T=[1,2,3].map(i=>num('#tt'+i));T.forEach((v,i)=>$('#tt'+(i+1)+'o').textContent=usd(v));
+ const a=T.map((v,i)=>v/TTY[i]*100),d1=a[1]-a[0],d2=a[2]-a[1],e=1e-6;
+ const g1=Plot({xmax:110,ymax:40,xl:'Income ($000)',yl:'Average tax rate (%)',w:440,h:300});[20,50,100].forEach(v=>g1.xt(v,v));[10,20,30].forEach(v=>g1.yt(v,v));
+ g1.pts(a.map((v,i)=>[TTY[i]/1000,v]),'d');a.forEach((v,i)=>g1.dot(TTY[i]/1000,v));
+ $('#tta').innerHTML=g1.svg('Average tax rate against income');
+ const g2=Plot({xmax:110,ymax:40,xl:'Income ($000)',yl:'Total tax paid ($000)',w:440,h:300});[20,50,100].forEach(v=>g2.xt(v,v));[10,20,30].forEach(v=>g2.yt(v,v));
+ g2.pts([[0,0],...T.map((v,i)=>[TTY[i]/1000,v/1000])],'s');T.forEach((v,i)=>g2.dot(TTY[i]/1000,v/1000));
+ $('#ttb').innerHTML=g2.svg('Total tax paid against income');
+ const kind=T.every(v=>v===0)?'none':d1>e&&d2>e?'prog':d1<-e&&d2<-e?'reg':Math.abs(d1)<=e&&Math.abs(d2)<=e?'prop':(d1>=-e&&d2>=-e)?'prog2':(d1<=e&&d2<=e)?'reg2':'mix';
+ const name={none:'no tax',prog:'progressive',prog2:'progressive (weakly)',reg:'regressive',reg2:'regressive (weakly)',prop:'proportional',mix:'mixed'}[kind];
+ $('#ttread').innerHTML=TTY.map((y,i)=>`<dt>${usd(y)}: tax ${usd(T[i])}</dt><dd>ATR ${f1(a[i])}%</dd>`).join('')+`<dt><b>This tax is</b></dt><dd><b>${name}</b></dd>`;
+ let t;
+ if(kind==='none')t='No one pays any tax, so the average rate is 0% at every income and the tax does nothing to the distribution of income.';
+ else if(kind==='prop')t=`Everyone pays ${f1(a[0])}% of income. The richer person pays ${T[2]>T[0]?'more dollars':'the same'}, but the share of income is the same, so the tax is proportional: it leaves the Lorenz curve unchanged. On the total-tax graph it is a straight line through the origin (Fig 23.17), not a horizontal line.`;
+ else if(kind==='prog'||kind==='prog2')t=`The average rate rises from ${f1(a[0])}% to ${f1(a[2])}% as income rises, so the tax is progressive. It takes a larger share from higher incomes, so it moves the Lorenz curve towards the line of equality. The total-tax line gets steeper as income rises.`;
+ else if(kind==='reg'||kind==='reg2')t=`The average rate falls from ${f1(a[0])}% to ${f1(a[2])}% as income rises, so the tax is regressive${T[2]>T[0]?', even though the richest household pays more dollars':''}. It takes a larger share from the poor and widens inequality.`;
+ else t=`The average rate goes ${d1>0?'up':'down'} and then ${d2>0?'up':'down'} (${a.map(v=>f1(v)+'%').join(', ')}), so the tax is neither purely progressive nor purely regressive. Real tax systems often look like this once every tax is added together.`;
+ if(ttPre==='vat')t+=' This is an indirect tax: the 20% rate on spending is the same for all, but the poorest household spends 80% of its income and the richest only 45%, so the tax takes '+f1(a[0])+'% of the poorest income and '+f1(a[2])+'% of the richest (Hoang top tip, p. 353).';
+ if(ttPre==='reg')t+=' A fixed sum per person, like the $2,000 here, is the clearest example of a regressive tax.';
+ $('#ttx').textContent=t}
+['#tt1','#tt2','#tt3'].forEach(id=>$(id).addEventListener('input',()=>{ttPre=null;pressOnly('[data-tt]',null);drawTt()}));
+$$('[data-tt]').forEach(b=>b.addEventListener('click',()=>{ttPre=b.dataset.tt;TTP[ttPre].forEach((v,i)=>setv('#tt'+(i+1),v));pressOnly('[data-tt]',b);drawTt()}));
+
+/* 08 HL tax bands, MTR and ATR */
+const RTP={q5:[[10000,40000,40000],[0,10,15,15],75000],q6:[[10000,30000,50000],[0,10,20,30],40000],q7:[[15000,15000,15000],[0,20,20,20],50000],q9:[[9000,20000,30000],[0,10,20,30],35000],us:[[9700,39475,84200],[10,12,22,24],80000]};
+function rtBands(){const t=[1,2,3].map(i=>num('#rt'+i)),r=[1,2,3,4].map(i=>num('#rr'+i)/100);return{t,r,ok:t.every(v=>isFinite(v)&&v>=0)&&r.every(v=>isFinite(v)&&v>=0&&v<=1)&&t[0]<=t[1]&&t[1]<=t[2],b:[[0,t[0],r[0]],[t[0],t[1],r[1]],[t[1],t[2],r[2]],[t[2],Infinity,r[3]]]}}
+const rtTax=(b,y)=>b.reduce((s,[lo,hi,r])=>s+Math.max(0,Math.min(y,hi)-lo)*r,0);
+const rtMtr=(b,y)=>{for(const[lo,hi,r]of b)if(y>=lo&&y<hi&&hi>lo)return r;return b[3][2]};
+function drawRt(){const y=num('#rty');$('#rtyo').textContent=usd(y);const S=rtBands();
+ if(!S.ok){$('#rtfig').innerHTML='';$('#rttab').innerHTML='';$('#rtread').innerHTML='';$('#rtx').textContent='Rates must be between 0% and 100%, and each band must end at or above the one before it. Check the boxes.';return}
+ const b=S.b,T=rtTax(b,y),m=rtMtr(b,y),a=y>0?T/y:NaN,top=Math.max(...S.r)*100,ymax=Math.max(10,Math.ceil((top+5)/10)*10);
+ const g=Plot({xmax:150,ymax,xl:'Income ($000)',yl:'Tax rate (%)'});[25,50,75,100,125,150].forEach(v=>g.xt(v,v));for(let v=10;v<ymax-4;v+=10)g.yt(v,v);
+ const mp=[];b.forEach(([lo,hi,r])=>{if(hi>lo&&lo<150000){mp.push([lo/1000,r*100],[Math.min(hi,150000)/1000,r*100])}});g.pts(mp,'s');
+ g.fn(x=>x>0?rtTax(b,x*1000)/(x*1000)*100:NaN,'d');
+ g.guide(y/1000,m*100);g.dot(y/1000,m*100);if(y>0)g.dot(y/1000,a*100,'dot2');
+ $('#rtfig').innerHTML=g.svg('Marginal and average tax rates against income');
+ let n=0;$('#rttab').innerHTML='<tr><th>Band</th><th>Income range</th><th>Income in band</th><th>Rate</th><th>Tax</th></tr>'+b.map(([lo,hi,r])=>{if(!(hi>lo))return '';n++;const inb=Math.max(0,Math.min(y,hi)-lo);return `<tr class="${y>=lo&&y<hi?'cur':''}"><td>${n}</td><td>${usd(lo)}–${hi===Infinity?'':usd(hi)}${hi===Infinity?' and above':''}</td><td>${usd(inb)}</td><td>${f1(r*100)}%</td><td>${usd2(inb*r)}</td></tr>`}).join('')+`<tr class="cur"><td>Total</td><td></td><td>${usd(y)}</td><td></td><td>${usd2(T)}</td></tr>`;
+ const nx=rtTax(b,y+1000)-T;
+ $('#rtread').innerHTML=`<dt><b>Total tax</b></dt><dd><b>${usd2(T)}</b></dd><dt>ATR = T ÷ Y</dt><dd>${y>0?f2(a*100)+'%':'—'}</dd><dt>MTR (next dollar)</dt><dd>${f1(m*100)}%</dd><dt>Tax on the next $1,000 earned</dt><dd>${usd2(nx)}</dd><dt>Wrong: all income at the MTR</dt><dd>${usd2(y*m)}</dd>`;
+ let t;
+ if(y===0)t='With no income there is no tax, and the ATR cannot be calculated (T ÷ Y would divide by zero). The MTR shows the rate on the first dollar earned.';
+ else if(T===0)t=`An income of ${usd(y)} pays no tax${S.r[0]===0?', because it is all within the tax-free allowance':''}, so the ATR is 0%. The MTR of ${f1(m*100)}% is the rate on the next dollar.`;
+ else{t=`On ${usd(y)} the total tax is ${usd2(T)}, so the ATR is ${usd2(T)} ÷ ${usd(y)} = ${f2(a*100)}%. The next dollar is taxed at ${f1(m*100)}%. `;
+  t+=m>a+1e-9?'The MTR is above the ATR, so the average rate is still rising: the system is progressive at this income (Hoang top tip, p. 355).':m<a-1e-9?'The MTR is below the ATR, so the average rate is falling: the system is regressive at this income.':'The MTR equals the ATR, so the system is proportional at this income.';
+  if(m>0&&Math.abs(y*m-T)>0.5)t+=` Taxing all income at ${f1(m*100)}% would give ${usd2(y*m)}, which is wrong: each rate applies only to the income inside its band.`;
+  if(Math.abs(nx-1000*m)<0.005)t+=` For a rise in income that stays in this band, ΔT = MTR × ΔY, e.g. ${f1(m*100)}% × $1,000 = ${usd2(nx)}.`;
+  else t+=` The next $1,000 crosses into another band, so its tax is ${usd2(nx)}, not ${f1(m*100)}% × $1,000.`}
+ $('#rtx').textContent=t}
+['#rt1','#rt2','#rt3','#rr1','#rr2','#rr3','#rr4'].forEach(id=>$(id).addEventListener('input',()=>{pressOnly('[data-rp]',null);drawRt()}));
+$('#rty').addEventListener('input',drawRt);
+$$('[data-rp]').forEach(b=>b.addEventListener('click',()=>{const p=RTP[b.dataset.rp];p[0].forEach((v,i)=>setv('#rt'+(i+1),v));p[1].forEach((v,i)=>setv('#rr'+(i+1),v));setv('#rty',p[2]);pressOnly('[data-rp]',b);drawRt()}));
+
+/* 08b HL indirect tax */
+let vM='ex';const VP={a:[400,20,'ex'],b:[345,15,'in'],c:[220,10,'in']};
+function drawVt(){const s=num('#vs'),r=num('#vr');
+ if(!(isFinite(s)&&s>=0&&isFinite(r)&&r>=0)){$('#vread').innerHTML='';$('#vcalc').textContent='Enter an amount and a rate of zero or more.';$('#vhread').innerHTML='';$('#vx').textContent='';return}
+ const tax=vM==='ex'?s*r/100:s*r/(100+r),pre=vM==='ex'?s:s-tax,tot=vM==='ex'?s+tax:s;
+ $('#vread').innerHTML=`<dt>Value before tax</dt><dd>${usd2(pre)}</dd><dt><b>Tax paid</b></dt><dd><b>${usd2(tax)}</b></dd><dt>Total paid by the buyer</dt><dd>${usd2(tot)}</dd>`;
+ $('#vcalc').textContent=vM==='ex'?`Tax = ${usd2(s)} × ${f1(r)}% = ${usd2(tax)}`:`Tax = ${usd2(s)} × ${f1(r)} ÷ ${f1(100+r)} = ${usd2(tax)}   (not ${f1(r)}% × ${usd2(s)} = ${usd2(s*r/100)})`;
+ const xi=num('#vxi'),xs=num('#vxs'),yi=num('#vyi'),ys=num('#vys');
+ if(![xi,xs,yi,ys].every(v=>isFinite(v)&&v>=0)){$('#vhread').innerHTML='';$('#vx').textContent='Enter incomes and spending of zero or more.';return}
+ const tx=xs*r/100,ty=ys*r/100,px=xi>0?tx/xi*100:NaN,py=yi>0?ty/yi*100:NaN;
+ $('#vhread').innerHTML=`<dt>X pays</dt><dd>${usd2(tx)} = ${xi>0?f1(px)+'% of income':'—'}</dd><dt>Y pays</dt><dd>${usd2(ty)} = ${yi>0?f1(py)+'% of income':'—'}</dd>`;
+ let t;
+ if(!(xi>0&&yi>0))t='Enter a positive income for both households to compare the tax as a share of income.';
+ else if(r===0)t='With a 0% rate no tax is paid, so the tax has no effect on the distribution of income.';
+ else{const rich=yi>xi?'Y':yi<xi?'X':null,poor=rich==='Y'?'X':rich==='X'?'Y':null,pr=poor==='X'?px:py,rr=poor==='X'?py:px;
+  t=!rich?`Both households have the same income; the one that spends more pays a larger share.`
+   :Math.abs(pr-rr)<0.05?`Both pay the same share of income, so here the tax is proportional: both spend the same fraction of income.`
+   :pr>rr?`${poor} has the lower income but pays ${f1(pr)}% of it in tax, against ${f1(rr)}% for ${rich}. ${rich} pays more dollars, but a smaller share of income: the tax is regressive, because ${poor} spends a larger proportion of income.`
+   :`Here the richer household ${rich} pays the larger share (${f1(rr)}% against ${f1(pr)}%), so the tax is progressive. That happens when the rich spend a larger share of income, for example on goods with high luxury taxes; it is unusual for a broad VAT.`}
+ $('#vx').textContent=t}
+['#vs','#vr','#vxi','#vxs','#vyi','#vys'].forEach(id=>$(id).addEventListener('input',()=>{pressOnly('[data-vp]',null);drawVt()}));
+$$('[data-vm]').forEach(b=>b.addEventListener('click',()=>{vM=b.dataset.vm;pressOnly('[data-vm]',b);pressOnly('[data-vp]',null);drawVt()}));
+$$('[data-vp]').forEach(b=>b.addEventListener('click',()=>{const p=VP[b.dataset.vp];setv('#vs',p[0]);setv('#vr',p[1]);vM=p[2];pressOnly('[data-vm]',$(`[data-vm="${vM}"]`));pressOnly('[data-vp]',b);drawVt()}));
+
+/* 09 policies sorter */
+const PO=shuffle([['Paid only if children attend school and are vaccinated, so it raises income now and human capital later.','tr','A conditional cash transfer such as Brazil’s Bolsa Família (Hoang p. 360). Limitation: it only works if good schools and clinics exist.'],
+['Unemployment benefits and pensions stop people falling into absolute poverty, but means-testing can trap people in a benefit trap.','tr','Transfer payments act quickly; if benefits are withdrawn as earnings rise, the effective MTR on work is very high.'],
+['Paid to everyone with no conditions, so there is no stigma and no benefit trap, but the total cost is enormous.','ubi','Universal basic income (Hoang p. 361). Its simplicity is a strength; its cost and the taxes needed to fund it are the main limitation.'],
+['Finland’s 2017–18 trial paid €560 a month: well-being improved, but employment barely changed.','ubi','Evidence from a UBI experiment: it reduced hardship more than it raised employment.'],
+['It helps only people who have a job, and if it is set too high some low-skilled workers may lose theirs.','mw','Minimum wage (Hoang p. 362): a wage floor above equilibrium can create a surplus of labour.'],
+['Where most people work in the informal sector, it may not reach the poorest workers at all.','mw','A minimum wage applies only to formal jobs and needs enforcement.'],
+['Free school meals and local clinics raise the living standards of the poor without handing out cash.','sp','Targeted spending on goods and services (Hoang p. 360): it cannot be spent on other things, but it needs good delivery.'],
+['It builds human capital and shifts LRAS to the right (Fig 23.9), but the gains take many years to appear.','sp','Spending on education and health tackles a root cause of inequality; it has a long time lag.'],
+['Equal-pay rules tackle an unfair cause of low pay, but they are hard to enforce and do little for those outside formal jobs.','ad','Anti-discrimination legislation (Hoang p. 361): it addresses inequality of opportunity, but only if enforced.'],
+['Laws giving daughters equal rights to inherit land would help women in rural India own assets.','ad','Removing discrimination in property rights widens access to wealth.'],
+['Higher rates on top incomes raise revenue for redistribution, but the rich may avoid tax or move abroad.','pt','Progressive income tax: it narrows after-tax inequality, with possible disincentive and avoidance effects.'],
+['A tax on large fortunes targets the wealth gap directly, but assets are hard to value and capital can leave the country.','pt','A wealth tax tackles the stock of wealth, not just income, but is costly to administer.']],5);
+const POL={tr:'Transfer payments and CCTs',sp:'Targeted spending (education, health)',ubi:'Universal basic income',ad:'Anti-discrimination laws',mw:'Minimum wage',pt:'Progressive and wealth taxes'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+pressOnly('[data-lz]',null);drawLz();stepper('lb',LBS,drawLb);pressOnly('[data-cq]',$('[data-cq="zb"]'));drawCq();
+pressOnly('[data-pv]',$('[data-pv="L"]'));pressOnly('[data-pw]',$('[data-pw="all"]'));pressOnly('[data-ipl]',$('[data-ipl="2.15"]'));drawPv();
+pressOnly('[data-mp]',$('[data-mp="a"]'));MPP.a[0].forEach(i=>{$('#mp'+i).checked=true});drawMp();
+sorter('cz',CZ,CZL,'data-cz');pressOnly('[data-tt]',$('[data-tt="prop"]'));drawTt();
+pressOnly('[data-rp]',$('[data-rp="q6"]'));drawRt();pressOnly('[data-vm]',$('[data-vm="ex"]'));pressOnly('[data-vp]',$('[data-vp="a"]'));drawVt();
+sorter('po',PO,POL,'data-po');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 23 · Economics of inequality and poverty", "intro": "Income and wealth are shared very unequally, both between countries and within them. This chapter explains how inequality is measured with the Lorenz curve and the Gini coefficient, how poverty is defined and counted, what causes inequality and poverty and why they matter, and how taxes and other policies can reduce them. In an exam you need the definitions, the Lorenz curve diagram, real examples and (at HL) the tax and Gini calculations.", "groups": [{"name": "Equality, equity and measuring inequality", "terms": [{"term": "Equity", "level": "SL/HL", "definition": "Economic fairness: the idea that income and wealth should be distributed fairly, which can allow justified differences such as higher pay for skill, effort or responsibility.", "explanation": "Equity is a value judgement about what is fair, so people disagree about it. Most people accept that a surgeon may earn more than a cleaner, but not that pay should depend on gender or family background. Equity is one of the IB key concepts and is the usual basis for judging policies that redistribute income.", "example": "Hoang's ATL 23.1 asks whether it is fair that a top footballer earns many times a nurse's salary (pp. 325–326).", "exam_tip": "Never use equity and equality as if they mean the same thing; define both in a Paper 1 answer on inequality.", "related": ["Equality", "Gini coefficient"]}, {"term": "Equality", "level": "SL/HL", "definition": "A situation in which everyone receives the same share of income or wealth, whatever their contribution.", "explanation": "Perfect equality is a benchmark, not a realistic goal: on a Lorenz curve diagram it is the 45° line. Complete equality would weaken incentives to work, train and take risks, so most economists argue for less inequality, not none.", "example": "No country has a Gini of 0; the lowest are about 0.25 (Sweden 0.249, Hoang Table 23.3).", "exam_tip": "Use the line of equality on the Lorenz curve diagram to show what equality would look like.", "related": ["Equity", "Lorenz curve"]}, {"term": "Income", "level": "SL/HL", "definition": "A flow of money received over a period of time, from wages, rent, interest and profit, plus transfer payments from the government.", "explanation": "Income inequality comes from differences in wages and in the ownership of land and capital, which earn rent, interest and profit. Income after tax and transfers (disposable income) is usually less unequal than income before them, because of redistribution.", "example": "GDP per capita at PPP ranged from over $100,000 in Qatar to well under $1,000 in Burundi in 2020 (Hoang Table 23.1, p. 327).", "exam_tip": "Income is a flow, so always give it a time period: per month or per year.", "related": ["Wealth", "Lorenz curve"]}, {"term": "Wealth", "level": "SL/HL", "definition": "A stock of assets with a monetary value owned at a point in time, such as property, land, savings and shares, minus debts.", "explanation": "Wealth is usually far more unequal than income, because wealth earns more income (rent, interest, dividends) that can be saved and reinvested, and because it is passed on through inheritance. Unequal wealth therefore keeps income inequality going across generations.", "example": "In South Africa the richest 10% own about 86% of wealth (Hoang p. 331); in the USA the top 10% own about 70% (Federal Reserve, 2018, p. 357).", "exam_tip": "Distinguish income (flow) from wealth (stock) in one clear sentence before you analyse either.", "related": ["Income", "Direct tax"]}, {"term": "Lorenz curve", "level": "SL/HL", "definition": "A graph of the cumulative percentage of income (or wealth) against the cumulative percentage of the population, ranked from poorest to richest; the further it lies below the 45° line of equality, the greater the inequality.", "explanation": "Each point shows the share of income received by the poorest x% of people. The curve always starts at (0, 0) and ends at (100, 100). A shift towards the line of equality shows falling inequality, for example after progressive taxes and transfers. HL students must construct it from quintile data by first turning the shares into cumulative shares.", "example": "Quintile shares of 4, 9, 15, 22 and 50% give cumulative points 4, 13, 28, 50 and 100: the poorest 40% receive 13% of income.", "exam_tip": "Label both axes 'cumulative %', start and end the curve at the corners, and never let it cross above the line of equality.", "related": ["Gini coefficient", "Equality"]}, {"term": "Gini coefficient", "level": "SL/HL", "definition": "A measure of inequality equal to the area between the line of equality and the Lorenz curve (A) divided by the whole area under the line of equality (A + B); it runs from 0 (perfect equality) to 1 (total inequality).", "explanation": "With both axes running to 100, A + B = 5,000, so Gini = A ÷ 5,000. Area B can be estimated as five trapezia, each 20 wide. The Gini summarizes the whole distribution in one number, but it does not show where the inequality is, and two different Lorenz curves can have the same Gini. It measures distribution, not the level of income.", "example": "Lesotho 0.632 and South Africa 0.625 against Belgium 0.259 and Sweden 0.249 (Hoang Table 23.3, pp. 331–332).", "exam_tip": "Write Gini = A ÷ (A + B), not A ÷ B, and remember that a low Gini does not mean a country is rich (Hoang common mistake, p. 332).", "related": ["Lorenz curve", "Equity"]}]}, {"name": "Poverty and how it is measured", "terms": [{"term": "Absolute poverty", "level": "SL/HL", "definition": "A situation in which income is too low to meet the basic needs for survival, such as food, clean water, shelter and clothing.", "explanation": "Absolute poverty is measured against a fixed line, so it falls when the incomes of the poor rise, even if inequality does not change. It is concentrated in low-income countries, and also called extreme or abject poverty.", "example": "Hoang reports 736 million people below $1.90 a day, half of them in India, Nigeria, the DRC, Ethiopia and Bangladesh (p. 333).", "exam_tip": "Link absolute poverty to a fixed threshold such as the international poverty line.", "related": ["Relative poverty", "International poverty line"]}, {"term": "Relative poverty", "level": "SL/HL", "definition": "A situation in which income is well below the level needed for the typical standard of living in a society, often defined as below 50% or 60% of median income.", "explanation": "Because the line moves with median income, relative poverty does not fall when all incomes grow at the same rate. It exists in every country, including the richest, and is closely linked to inequality and social exclusion.", "example": "About 15% of people in the USA were below the national poverty line (Hoang p. 334); in 2020 the line was $12,760 a year for one person.", "exam_tip": "A person can be relatively poor without being absolutely poor; say so in a 'distinguish' question.", "related": ["Absolute poverty", "Minimum income standard (MIS)"]}, {"term": "Poverty trap", "level": "SL/HL", "definition": "A self-reinforcing cycle in which low income leads to low saving, low investment and low productivity, which keep incomes low.", "explanation": "Each link causes the next, so poverty passes from one generation to the next. Poor health and education add to the cycle. Policies such as education spending, conditional cash transfers and microfinance try to break one of the links.", "example": "In Burundi about 65% of people were below the poverty line, with GDP per capita of about $800 and life expectancy of about 60 (Hoang p. 335).", "exam_tip": "Draw it as a closed cycle with arrows pointing the same way (Hoang top tip, p. 334).", "related": ["Human capital", "Conditional cash transfer (CCT)"]}, {"term": "International poverty line", "level": "SL/HL", "definition": "The World Bank's minimum daily income needed for survival, used to count extreme poverty across countries: $1.90 a day at 2011 PPP in Hoang, raised to $2.15 (2017 PPP) in 2022 and to $3.00 (2021 PPP) in 2025.", "explanation": "Using one line at PPP lets poverty be compared between countries and over time. It is updated as price data improve: it was $1 in 1990 and $1.25 in 2008. Its weaknesses are that it ignores non-income deprivation, differences in needs, and income from the informal economy and home production.", "example": "Madagascar had 77.6% of people below the line, the highest share in Hoang Table 23.4 (p. 333).", "exam_tip": "Name the line you use and its year; check the current figure on the World Bank Poverty and Inequality Platform.", "related": ["Absolute poverty", "Multidimensional Poverty Index (MPI)"]}, {"term": "Minimum income standard (MIS)", "level": "SL/HL", "definition": "The lowest income that members of the public judge necessary for a socially acceptable standard of living in their country.", "explanation": "The MIS is built by asking groups of the public what a household needs, from food and rent to a mobile phone and the chance to take part in social life. It is a relative measure and is used to set voluntary living wages.", "example": "In the UK, Loughborough University's MIS underpins the voluntary Living Wage, given by Hoang as £10.75 an hour in London and £9.30 elsewhere (p. 337).", "exam_tip": "Contrast the MIS (what society thinks acceptable) with the IPL (what survival needs).", "related": ["Relative poverty", "Minimum wage"]}, {"term": "Multidimensional Poverty Index (MPI)", "level": "SL/HL", "definition": "A composite indicator from the UNDP and OPHI that measures deprivation in health, education and living standards through ten weighted indicators; a person deprived in at least one-third of them is multidimensionally poor.", "explanation": "Each dimension has a weight of one-third: two health indicators (nutrition, child mortality) and two education indicators (years of schooling, school attendance) carry 1/6 each, and six living-standards indicators carry 1/18 each. The MPI shows what people actually lack, which an income line can miss. A country's MPI equals the share of people who are poor times the average intensity of their deprivation.", "example": "In 2019 about 1.3 billion people (23.1%) in the countries covered were multidimensionally poor, half of them children (Hoang p. 339).", "exam_tip": "Name the three dimensions; this is a common 2-mark question.", "related": ["International poverty line", "Poverty trap"]}]}, {"name": "Causes of inequality and poverty", "terms": [{"term": "Inequality of opportunity", "level": "SL/HL", "definition": "Unequal access to education, health care, jobs and finance because of circumstances people do not choose, such as family background, gender, ethnicity or place of birth.", "explanation": "When opportunities are unequal, outcomes are unequal too, and talented people cannot use their abilities. This is both inequitable and inefficient: it wastes human capital and lowers growth. Policies that widen opportunity, such as free schooling, tackle a root cause.", "example": "In parts of northern India women hold only about 15% of land titles, against 30–35% in the south (Hoang p. 344).", "exam_tip": "Link inequality of opportunity to lost human capital and lower long-run growth.", "related": ["Human capital", "Equity"]}, {"term": "Human capital", "level": "SL/HL", "definition": "The skills, knowledge, experience and health of the workforce, which raise labour productivity and earnings.", "explanation": "People with more human capital earn more, so unequal access to education and health care is a major cause of income inequality. Investment in human capital raises productivity and shifts the LRAS curve to the right (Hoang Fig 23.9), and if it reaches low earners it also narrows the income gap.", "example": "Brazil's Bolsa Família makes cash payments conditional on school attendance, to build the human capital of poor children.", "exam_tip": "Draw LRAS1 to LRAS2 and explain how it also reduces inequality, not only raises output.", "related": ["Inequality of opportunity", "Poverty trap"]}]}, {"name": "Taxation", "terms": [{"term": "Progressive tax", "level": "SL/HL", "definition": "A tax in which the average tax rate rises as income rises, so higher earners pay a larger proportion of their income.", "explanation": "Most income tax systems are progressive, with higher marginal rates on higher bands of income. Because it takes a larger share from the rich, a progressive tax reduces inequality of disposable income and moves the Lorenz curve towards the line of equality. Very high rates may reduce incentives and encourage avoidance.", "example": "Hoang Table 23.10: tax of 10%, 15% and 20% on incomes of $20,000, $50,000 and $100,000 (p. 353).", "exam_tip": "Progressive does not just mean the rich pay more dollars; that is true of a proportional tax too (Hoang common mistake, p. 352).", "related": ["Proportional tax", "Marginal tax rate (MTR)"]}, {"term": "Proportional tax", "level": "SL/HL", "definition": "A tax in which the average tax rate is the same at every income level: a flat rate.", "explanation": "Everyone pays the same percentage, so richer people pay more dollars but the distribution of income is unchanged. A flat tax with a tax-free allowance becomes mildly progressive, because the allowance is a larger share of a small income.", "example": "A 20% flat tax takes $2,000 from $10,000 and $10,000 from $50,000 (Hoang p. 353); with a $15,000 allowance, $50,000 pays $7,000, an ATR of 14% (Q23.7).", "exam_tip": "On a total-tax diagram a proportional tax is a straight line through the origin, not a horizontal line.", "related": ["Progressive tax", "Regressive tax"]}, {"term": "Regressive tax", "level": "SL/HL", "definition": "A tax in which the average tax rate falls as income rises, so it takes a larger proportion of income from low earners.", "explanation": "A fixed sum per person is the clearest example. Taxes on spending, such as VAT, are regressive with respect to income because poor households spend a larger share of their income. Regressive taxes widen inequality of disposable income.", "example": "A flat $2,000 tax is 10% of $20,000 but only 2% of $100,000 (Hoang Table 23.10, p. 353).", "exam_tip": "A tax can be regressive even when the rich pay more dollars; judge it by the share of income.", "related": ["Indirect tax", "Proportional tax"]}, {"term": "Marginal tax rate (MTR)", "level": "HL", "definition": "The proportion of an extra dollar of income that is paid in tax: MTR = ΔT ÷ ΔY.", "explanation": "In a banded system the MTR is the rate of the band the next dollar falls into. Each rate applies only to the income inside its band, so moving into a higher band never makes a person worse off. When the MTR is above the ATR the average rate is rising (progressive); when it is below, the system is regressive.", "example": "With an MTR of 45%, a rise in income from $47,000 to $55,000 raises tax by 0.45 × $8,000 = $3,600 (Hoang Q23.8, p. 355).", "exam_tip": "Hoang p. 354 describes the MTR in words as a change in the tax rate; use ΔT ÷ ΔY, the change in tax paid.", "related": ["Average tax rate (ATR)", "Progressive tax"]}, {"term": "Average tax rate (ATR)", "level": "HL", "definition": "Total tax paid as a proportion of total income: ATR = T ÷ Y.", "explanation": "To find it, calculate the tax in each band, add them up and divide by total income. The ATR is what decides whether a tax is progressive, proportional or regressive. In a progressive system the ATR is always below the top MTR.", "example": "Bands of 0% to $10,000, 10% to $40,000 and 15% above give $8,250 of tax on $75,000, an ATR of 11% (Hoang Q23.5, p. 354).", "exam_tip": "Show each band's tax separately, add them, then divide; give the answer as a percentage.", "related": ["Marginal tax rate (MTR)", "Proportional tax"]}, {"term": "Direct tax", "level": "SL/HL", "definition": "A tax on income, profits or wealth that is paid directly to the government by the person or firm liable, such as personal income tax, corporation tax and wealth tax.", "explanation": "Direct taxes can be designed to be progressive, so they are the main tax tool for reducing inequality. Their limits are avoidance and evasion, the movement of capital and high earners abroad, and possible disincentives to work and invest.", "example": "Top income tax rates range from about 55% in Belgium to no more than 15% in Hong Kong (Hoang p. 345).", "exam_tip": "Pair a direct tax with a transfer payment when you explain how redistribution shifts the Lorenz curve.", "related": ["Progressive tax", "Indirect tax"]}, {"term": "Indirect tax", "level": "SL/HL", "definition": "A tax on spending on goods and services, such as VAT or GST, excise duties and customs duties; the seller pays it to the government, but part is passed on to buyers.", "explanation": "The same rate applies to rich and poor buyers, but low-income households spend a larger share of their income, so indirect taxes are regressive with respect to income. Exempting food or charging higher rates on luxuries reduces this. HL students must calculate tax paid: if the amount spent includes tax, tax = spending × rate ÷ (100 + rate).", "example": "A shopper spending $345 including 15% GST pays $345 × 15 ÷ 115 = $45 in tax.", "exam_tip": "Check whether the spending figure includes or excludes the tax before you calculate.", "related": ["Regressive tax", "Direct tax"]}]}, {"name": "Further policies", "terms": [{"term": "Transfer payment", "level": "SL/HL", "definition": "A payment from the government to individuals, such as an unemployment benefit, pension or child benefit, for which no good or service is produced in return.", "explanation": "Transfers raise the disposable income of the poor directly and quickly, so they reduce absolute poverty and move the Lorenz curve towards equality. If benefits are withdrawn as earnings rise, they can create a benefit trap with a very high effective tax rate on work.", "example": "In an illustrative Country Z, a higher top tax rate and a new child benefit raise the poorest 40%'s share of income from 13% to 17%.", "exam_tip": "Transfer payments are not part of GDP, because nothing is produced in return.", "related": ["Conditional cash transfer (CCT)", "Universal basic income (UBI)"]}, {"term": "Conditional cash transfer (CCT)", "level": "SL/HL", "definition": "A cash payment to low-income households on condition that they meet requirements such as children's school attendance or health check-ups.", "explanation": "CCTs aim to reduce poverty now and build human capital for the future, attacking the poverty trap from both sides. They depend on good targeting and on schools and clinics of good quality, and the administration has a cost.", "example": "Brazil's Bolsa Família reached about 14 million households at about 0.5% of GDP; Brazil's Gini fell from about 0.59 in 2001 to about 0.53 in 2015 (World Bank).", "exam_tip": "Explain both the short-run (income) and long-run (human capital) effects.", "related": ["Transfer payment", "Human capital"]}, {"term": "Universal basic income (UBI)", "level": "SL/HL", "definition": "A regular, unconditional cash payment made by the government to every individual, whatever their income or employment.", "explanation": "Because everyone keeps it when they start work, a UBI removes the benefit trap, has no stigma and is simple to run. Its main drawback is cost: paying everyone requires much higher taxes, which may reduce incentives. Evidence from trials is limited.", "example": "Finland paid 2,000 unemployed people €560 a month in 2017–18: well-being improved but employment barely changed.", "exam_tip": "Contrast a UBI (universal, unconditional) with a CCT (targeted, conditional).", "related": ["Conditional cash transfer (CCT)", "Transfer payment"]}, {"term": "Minimum wage", "level": "SL/HL", "definition": "The lowest legal rate of pay per time period that an employer may pay a worker.", "explanation": "A minimum wage raises the pay of low-paid workers who keep their jobs and reduces in-work poverty. Set above the equilibrium wage, it may create unemployment among the least skilled, and it does not help the unemployed or people in the informal sector. Its effect depends on the elasticity of labour demand and on enforcement.", "example": "Hoang cites the ILO's definition and discusses minimum wages as a policy against poverty (p. 362).", "exam_tip": "Use a labour market diagram and evaluate who gains and who may lose.", "related": ["Minimum income standard (MIS)", "Transfer payment"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('inequalitylab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch23.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

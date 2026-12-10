@@ -1,0 +1,612 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Economic Growth Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto;max-width:100%}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:minmax(0,1fr)} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.gtab input{width:96px;font:14px var(--mono);padding:4px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
+.gtab td.neg{color:var(--bad);font-weight:700} .gtab td,.gtab th{white-space:nowrap}
+.two h3{font-size:17px;margin-bottom:8px} .note12{font-size:12.5px;margin-top:8px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Economic Growth Lab <span>IB Economics 3.3 · Hoang Ch 18</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 18</p><h1>What makes an economy grow, and is growth always good?</h1>
+  <p class="lead">You will build the four IB growth diagrams, calculate real growth from the textbook’s own data and see how small differences in growth rates add up over decades. Then you will weigh what growth does to living standards, the environment and the gap between rich and poor.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 264–274. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="sources"><div class="shead"><span class="num">02</span><h2>Where does growth come from?</h2><p>Real GDP can rise in two ways. An economy with spare capacity can use its existing resources more fully: <b>actual growth</b>, driven by aggregate demand. Or it can gain more or better resources: <b>potential growth</b>, which raises what it is able to produce. Countries grow at different rates because they differ in factor endowments, in the size and skills of their labour force, and in productivity (Hoang pp. 264–265). Sort each event.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="son"></span><span class="score" id="sosc"></span></div><p id="soq"></p>
+   <div class="row"><button class="btn" data-so="ad">Actual growth: AD rises, spare capacity is used</button><button class="btn" data-so="qty">Potential growth: more factors of production</button><button class="btn" data-so="qlt">Potential growth: better factors, higher productivity</button><button class="btn" data-so="neg">Negative growth: real GDP falls</button></div><p class="fb" id="sofb"></p><div class="row"><button class="btn pri" id="sonext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="ppc"><div class="shead"><span class="num">03</span><h2>Diagram builder: actual and potential growth on a PPC</h2><p>The IB asks for two PPC diagrams: actual growth (Hoang Fig 18.2, p. 266) and potential growth (Fig 18.4, p. 267). Build them on one set of axes, one step at a time.</p></div>
+  <div class="lab lab2"><div id="pcfig"></div><div><h3 id="pct"></h3><p id="pcx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="pcprev">← Back</button><button class="btn pri" id="pcnext">Next step →</button><div class="dots" id="pcdots"></div></div>
+   <p class="muted note12">Label check: axes (two kinds of good) · PPC₁ · point A inside · arrow A → B labelled actual growth · PPC₂ outside PPC₁, not crossing it · point C · the cause of each change.</p></div></div>
+</section>
+
+<section class="step" id="adas"><div class="shead"><span class="num">04</span><h2>Growth in the AD–AS model: short term and long term</h2><p>The same two ideas in the AD–AS model. On the left, AD rises and real GDP moves towards full-employment output Yf: <b>actual growth</b> (Fig 18.3, p. 266). On the right, LRAS shifts right and Yf itself rises: <b>potential growth</b> (Fig 18.5, p. 267). Move the sliders and watch the price level as well as real GDP.</p></div>
+  <div class="lab"><div class="two">
+   <div><h3>Short term: AD shifts (Fig 18.3)</h3><div id="adfig"></div>
+    <label class="ctl" for="ada"><span>Shift in AD ($bn of real GDP at each price level)</span><input type="range" id="ada" min="-20" max="40" step="10" value="20"><output id="adao"></output></label>
+    <dl class="read" id="adread"></dl><p class="explain" id="adx"></p></div>
+   <div><h3>Long term: LRAS shifts (Fig 18.5)</h3><div id="lrfig"></div>
+    <label class="ctl" for="lrl"><span>Shift in LRAS: new productive capacity ($bn)</span><input type="range" id="lrl" min="0" max="30" step="10" value="20"><output id="lrlo"></output></label>
+    <label class="ctl" for="lrb"><span>Shift in AD at the same time ($bn)</span><input type="range" id="lrb" min="0" max="30" step="10" value="0"><output id="lrbo"></output></label>
+    <dl class="read" id="lrread"></dl><p class="explain" id="lrx"></p></div></div>
+   <p class="muted note12">Illustrative model, not real data. Left: AD₁ is P = 74 − 0.8Y, SRAS is P = 10 + 0.8Y and Yf = $50bn, so the economy starts at Y₁ = $40bn with spare capacity. Right: a long-run diagram with AD and vertical LRAS only, starting at Yf₁ = $50bn. Price levels are shown as an index (start = 100). The orange bar on the left marks the output gap between real GDP and Yf.</p></div>
+</section>
+
+<section class="step" id="measure"><div class="shead"><span class="num">05</span><h2>Calculator: nominal and real growth</h2><p>Growth means growth in <b>real</b> GDP, so first take inflation out (Hoang pp. 267–269). Real GDP = nominal GDP ÷ GDP deflator × 100. Growth rate = (this year − last year) ÷ last year × 100. Load the textbook’s data, then change any number.</p></div>
+  <div class="lab"><div class="row" style="margin-bottom:12px"><button class="btn" data-ms="t1">Tables 18.1–18.3 (p. 268)</button><button class="btn" data-ms="we">Worked example (p. 269)</button><button class="btn" data-ms="ex">Exit ticket: $200bn → $212bn</button><button class="btn" data-ms="vn">Q18.1 Vietnam, nominal only (p. 270)</button></div>
+   <div class="lab2"><div><div class="tblwrap"><table class="gtab"><thead><tr><th>Year</th><th>Nominal GDP ($bn)</th><th>GDP deflator</th><th>Real GDP ($bn)</th><th>Nominal growth</th><th>Real growth</th></tr></thead><tbody id="msbody"></tbody></table></div><div id="msfig" style="margin-top:12px"></div></div>
+   <div><dl class="read" id="msread"></dl><p class="explain" id="msx"></p>
+    <p class="muted note12">Rounding: this calculator rounds only at the end. Hoang’s worked example rounds real GDP first and prints 2.54% and 4.02% for real growth and 5.41% for nominal growth; unrounded working gives 2.55%, 4.03% and 5.42%. Both methods earn the marks if the working is shown. Erratum: Fig 18.6 is titled 2014–20 but shows five values, which are 2014–18.</p></div></div></div>
+</section>
+
+<section class="step" id="percap"><div class="shead"><span class="num">06</span><h2>Total GDP or GDP per person?</h2><p>A big economy is not the same as a rich one. Real GDP per capita divides output by the population (Hoang p. 269, Q18.2 p. 270). And if the population grows, real GDP must grow faster than it just to keep income per person the same.</p></div>
+  <div class="lab lab2"><div><div class="row" style="margin-bottom:10px"><button class="btn" data-pk="tot">Total GDP</button><button class="btn" data-pk="pc">GDP per capita</button></div><div id="pkfig"></div>
+    <p class="muted note12">Data: Hoang Q18.2 (p. 270), nominal GDP and population for one year. Table 18.4 (p. 269) gives lower figures for the USA ($54,541.70) and China ($7,755) because it uses a different year or measure: not an error in your working.</p></div>
+   <div><label class="ctl" for="pkg"><span>Growth of real GDP (% a year)</span><input type="range" id="pkg" min="-4" max="10" step="0.5" value="3"><output id="pkgo"></output></label>
+    <label class="ctl" for="pkn"><span>Growth of the population (% a year)</span><input type="range" id="pkn" min="-1" max="4" step="0.5" value="1"><output id="pkno"></output></label>
+    <dl class="read" id="pkread"></dl><p class="explain" id="pkx"></p></div></div>
+</section>
+
+<section class="step" id="compound"><div class="shead"><span class="num">07</span><h2>Small differences, big results: compound growth</h2><p>Growth builds on itself: each year’s percentage is taken of a bigger total. Compare two economies that start the same size (real GDP index = 100). The <b>rule of 70</b> estimates the doubling time: 70 ÷ growth rate. It is not in Hoang, but it is a useful check.</p></div>
+  <div class="lab lab2"><div id="cpfig"></div><div>
+   <label class="ctl" for="cpa"><span>Country A: real growth (% a year)</span><input type="range" id="cpa" min="0" max="10" step="0.5" value="2"><output id="cpao"></output></label>
+   <label class="ctl" for="cpb"><span>Country B: real growth (% a year)</span><input type="range" id="cpb" min="0" max="10" step="0.5" value="7"><output id="cpbo"></output></label>
+   <label class="ctl" for="cpy"><span>Number of years</span><input type="range" id="cpy" min="10" max="50" step="5" value="30"><output id="cpyo"></output></label>
+   <dl class="read" id="cpread"></dl><p class="explain" id="cpx"></p></div></div>
+</section>
+
+<section class="step" id="effects"><div class="shead"><span class="num">08</span><h2>Consequences of growth: benefit or cost?</h2><p>Paper 1 (b) questions ask whether growth is always good. Hoang looks at three consequences: living standards (p. 271), the environment (p. 272) and income distribution (p. 273). Growth also has an opportunity cost. Sort each consequence; then use the cards as evidence in an evaluation.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="efn"></span><span class="score" id="efsc"></span></div><p id="efq"></p>
+   <div class="row"><button class="btn" data-ef="liv">Benefit: higher living standards</button><button class="btn" data-ef="inf">Cost: inflation and living costs</button><button class="btn" data-ef="env">Cost: environment and future generations</button><button class="btn" data-ef="ine">Cost: wider inequality</button></div><p class="fb" id="effb"></p><div class="row"><button class="btn pri" id="efnext" hidden>Next card</button></div></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Economic Growth Lab · based on the IB Economics guide (3.3 Macroeconomic objectives – economic growth) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 18: Figs 18.2–18.5 (growth diagrams), Tables 18.1–18.3 and the worked example (pp. 268–269), Q18.1 and Fig 18.6 (Vietnam), Q18.2 (GDP per capita), Table 18.5 (housing costs) and Q18.3 (Macao). The AD–AS, population and compound-growth models are illustrative. Facts outside Hoang (China’s growth since 1980, US income shares) are rounded and should be checked against the World Bank and national statistics before use.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='growthlab';
+const GOALS=[['Define economic growth and tell real growth from nominal growth',0],['Distinguish actual (short-term) growth from potential (long-term) growth',0],['Draw the four IB growth diagrams: actual and potential growth on a PPC, an AD shift and an LRAS shift',0],['Calculate real GDP, the rate of real growth and GDP per capita from a set of data',0],['Explain why growth rates differ between countries',0],['Evaluate the consequences of growth for living standards, the environment and income distribution',0]];
+const TERMS=[['Economic growth','An increase in real GDP over time, usually measured as the annual percentage change in real GDP.',0],
+['Negative economic growth','A fall in real GDP. Two quarters in a row of negative growth is a recession.',0],
+['Actual (short-term) growth','A rise in real output from using existing resources more fully: a move from inside towards the PPC, shown by AD shifting right.',0],
+['Potential (long-term) growth','A rise in productive capacity: an outward shift of the PPC or a rightward shift of LRAS (Yf₁ to Yf₂).',0],
+['Actual output','The real GDP an economy is producing now: a point on or inside its PPC.',0],
+['Potential output','The real GDP an economy could produce if all its resources were fully and efficiently employed.',0],
+['Factor endowments','The quantity and quality of a country’s land, labour, capital and enterprise.',0],
+['Labour force','People of working age who are employed (including the self-employed) or unemployed and actively seeking work.',0],
+['Labour productivity','Output per worker (or per hour worked); raised by education, training, capital and technology.',0],
+['Occupational and geographical mobility','How easily workers can change to a different kind of job (occupational) or move to where the jobs are (geographical).',0],
+['Nominal economic growth','The annual percentage change in GDP at current prices, so it still includes inflation.',0],
+['Real economic growth','The annual percentage change in GDP at constant prices, after removing the effect of inflation.',0],
+['GDP deflator','A price index for everything produced in the economy, used to turn nominal GDP into real GDP.',0],
+['Real GDP per capita','Real GDP divided by the population: average real income per person.',0],
+['Absolute poverty','Income too low to meet basic needs such as food, shelter and clean water.',0],
+['Green GDP','GDP minus the estimated cost of environmental damage and resource depletion caused by production.',0],
+['Intergenerational equity','Fairness between people alive now and future generations; growth that uses up resources passes costs to the future.',0],
+['Human Development Index (HDI)','A UNDP measure that combines life expectancy, years of schooling and GNI per capita (PPP).',0]];
+const CASES=[['Macao: casino-led growth','Macao’s real GDP grew by 20.7% in 2011, 9.8% in 2012 and 14.3% in 2013. Gambling revenue reached about $38bn a year, more than Las Vegas, and firms such as Sands and MGM built huge resorts (Hoang Q18.3, p. 273). When COVID-19 closed borders, visitor numbers collapsed.',
+ ['Using an AD–AS diagram, explain how investment in new resorts leads to economic growth.','Was 2012 a recession? Explain.','Who gains and who loses from this kind of growth?'],
+ ['Building resorts is investment (I), a component of AD: AD shifts right, real GDP rises from Y₁ to Y₂ and the price level rises (actual growth). Once open, the resorts add to productive capacity, so LRAS also shifts right (potential growth).','No. Growth fell from 20.7% to 9.8%, but it was still positive, so real GDP kept rising. A recession needs negative growth.','Winners: casino owners, construction firms, tourism workers and the government through tax revenue. Losers: residents facing higher property prices, problem gamblers, and the whole economy because it depends on one industry, as the COVID-19 collapse showed.']],
+['Vietnam: growth, poverty and pollution','Vietnam’s GDP rose from $186.2bn to $245.21bn in four years (2014–18, Q18.1, p. 270) and from $6.7bn in 1990 to over $260bn by 2020. Foreign firms built factories, school enrolment rose and extreme poverty fell sharply. At the same time air pollution in Hanoi and plastic waste in rivers became serious problems.',
+ ['Which diagrams show Vietnam’s long-term growth?','How has growth affected living standards?','Is this growth sustainable?'],
+ ['An outward shift of the PPC (B to C, Fig 18.4) and a rightward shift of LRAS (Yf₁ to Yf₂, Fig 18.5), caused by FDI in factories, better education and new infrastructure.','Higher real incomes have cut absolute poverty, and higher tax revenue has paid for health care and schools, so material living standards rose for most people.','Only partly. Pollution is a negative externality that GDP does not subtract, so green GDP would be lower. Unless Vietnam invests in cleaner energy and enforces environmental rules, future generations bear the cost: a problem of intergenerational equity.']],
+['Does growth trickle down? The USA','US real GDP per person has roughly doubled since 1980, but the share of income going to the top 1% has risen strongly while median real wages grew slowly. Forbes (2017) reported that the ten richest Americans held more wealth than the poorest 3.6 billion people in the world (Hoang p. 273).',
+ ['Why might growth increase income inequality?','If the poor are still better off in absolute terms, does rising inequality matter?','What could a government do to spread the gains?'],
+ ['Growth driven by technology and capital raises the returns to owners of capital and to highly skilled workers faster than the pay of less-skilled workers.','Yes, it can. Relative poverty, weaker social mobility and social tension reduce well-being, and if poorer families cannot afford education, future growth may be lower too.','Progressive taxes, transfer payments and spending on education and health (Chapter 23). The result depends on policy, not on growth alone.']],
+['China: from 10% to 5%','China’s real GDP grew by roughly 10% a year on average from 1980 to 2010, lifting hundreds of millions of people out of extreme poverty. Growth slowed to about 5% a year by 2023–24 as the working-age population began to shrink and investment in property fell. (Figures outside Hoang are rounded: check World Bank data.)',
+ ['Is a fall in growth from 10% to 5% a recession?','Use the rule of 70 to compare doubling times at 10% and 5%.','Give two reasons China grew faster than most rich countries.'],
+ ['No. Real GDP is still rising by about 5% a year. Only negative growth reduces output.','At 10% output doubles in about 70 ÷ 10 = 7 years; at 5% it takes about 14 years. Growth is still fast by world standards.','A huge labour force moving from farms to more productive factory jobs, very high saving and investment in capital and infrastructure, and imported technology through FDI: all raised potential output.']]];
+const MCQ=[['Economic growth is best defined as an increase in…',['nominal GDP over time','real GDP over time','the general price level','the population of working age'],1,'Growth refers to real output; nominal GDP can rise just because prices rise.',0],
+['On a PPC diagram, actual growth is shown by…',['an outward shift of the PPC','a movement along the PPC','a movement from a point inside the PPC towards the curve','an inward shift of the PPC'],2,'Actual growth uses existing unused resources, so the economy moves towards its PPC (Fig 18.2).',0],
+['Which shows potential growth in the AD–AS model?',['AD shifts right','LRAS shifts right','SRAS shifts left','AD shifts left'],1,'An increase in productive capacity shifts LRAS right, from Yf₁ to Yf₂ (Fig 18.5).',0],
+['Nominal GDP is $150bn and the GDP deflator is 120. Real GDP is…',['$180bn','$150bn','$130bn','$125bn'],3,'150 ÷ 120 × 100 = $125bn.',0],
+['Real GDP rises from $400bn to $412bn. The growth rate is…',['12%','3%','2.9%','0.3%'],1,'(412 − 400) ÷ 400 × 100 = 3%.',0],
+['A country’s growth rate falls from 4% to 2%. This means…',['real GDP is falling','the economy is in recession','real GDP is still rising, but more slowly','the price level is falling'],2,'A lower but positive growth rate is still growth; a recession needs negative growth (Hoang common mistake, p. 271).',0],
+['Nominal GDP rises by 5% and inflation is 3%. Real growth is about…',['8%','5%','3%','2%'],3,'Real growth ≈ nominal growth − inflation = 2% (exactly 1.05 ÷ 1.03 − 1 = 1.94%).',0],
+['If LRAS shifts right and AD does not change, then…',['real GDP rises and the price level falls','real GDP rises and the price level rises','real GDP falls and the price level rises','nothing changes in the long run'],0,'More capacity at an unchanged AD means more output at a lower average price level (Fig 18.5).',0],
+['Which is most likely to raise potential output?',['A cut in interest rates when firms have spare capacity','A rise in consumer confidence','Government spending on education and training','A rise in exports during a boom abroad'],2,'Education raises the quality of labour and so productive capacity. The other three raise AD.',0],
+['Green GDP is…',['GDP in an economy powered by renewable energy','GDP minus the estimated cost of environmental damage and resource depletion','GDP of the farming sector','GDP adjusted for population size'],1,'Green GDP subtracts environmental costs that normal GDP ignores (Hoang p. 272).',0]];
+const QF=[['Define economic growth.','An increase in real GDP over time, usually measured as the annual percentage change in real GDP.',0],
+['How is actual growth shown on a PPC?','By a movement from a point inside the PPC towards (or onto) the curve.',0],
+['How is potential growth shown in the AD–AS model?','By a rightward shift of LRAS (Yf₁ to Yf₂), or of the vertical section of the Keynesian AS curve.',0],
+['Nominal GDP is $150bn and the deflator is 120. What is real GDP?','150 ÷ 120 × 100 = $125bn.',0],
+['Real GDP rises from $400bn to $412bn. What is the growth rate?','(412 − 400) ÷ 400 × 100 = 3%.',0],
+['Growth falls from 4% to 2%. Is this a recession?','No. Real GDP is still rising, just more slowly.',0],
+['Give two reasons why growth rates differ between countries.','Differences in factor endowments, and in the size, skills and productivity of the labour force (also investment and technology).',0],
+['State one way growth improves living standards.','Higher real incomes reduce absolute poverty and allow more spending on health and education.',0],
+['State one environmental cost of growth.','More pollution and carbon emissions (also resource depletion, deforestation, waste).',0],
+['Why might growth widen income inequality?','The gains may go mainly to owners of capital and highly skilled workers.',0],
+['What happens to the price level when LRAS shifts right with AD unchanged?','It falls, while real GDP rises.',0],
+['What is intergenerational equity?','Fairness between present and future generations, for example not using up resources that future generations will need.',0]];
+const MI=[['“Growth fell from 3% to 1%, so the economy is in recession.”','Real GDP is still rising. A recession needs negative growth: a fall in real GDP (Hoang common mistake, p. 271).'],
+['“Economic growth is an increase in GDP.”','It is an increase in <b>real</b> GDP. Nominal GDP can rise just because prices rise.'],
+['“Actual and potential growth are drawn the same way.”','Actual growth: a move from inside towards the PPC, or AD shifting right. Potential growth: the PPC shifting out, or LRAS shifting right.'],
+['“Growth benefits everyone equally.”','The gains are often uneven. Owners of capital and skilled workers may gain most, so inequality can widen.'],
+['“Higher total GDP means higher living standards.”','Use real GDP per capita: China’s total GDP is far bigger than the UK’s, but its GDP per person is much lower. Distribution, health and the environment matter too (HDI, Chapter 34).'],
+['“A rise in AD always gives lasting growth.”','Without more productive capacity (LRAS), AD growth near full employment mainly raises the price level: demand-pull inflation.']];
+const EX=[['Paper 1 (a) · 10 marks','Using a PPC diagram and an AD–AS diagram, explain the difference between actual growth and potential growth.',['Define economic growth (increase in real GDP) and both terms precisely.','PPC: point A inside the curve moving to B on it (actual, Fig 18.2); PPC₁ shifting out to PPC₂, B to C (potential, Fig 18.4).','AD–AS: AD₁ → AD₂ with Y₁ → Y₂ and a higher price level (Fig 18.3); LRAS₁ → LRAS₂ with Yf₁ → Yf₂ (Fig 18.5).','Causes: actual growth from higher C, I, G or X − M using spare capacity; potential growth from more or better factors (investment, education, technology).','Link the two: once the economy reaches its PPC or Yf, only potential growth allows further growth without inflation.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that economic growth always leads to higher living standards.',['Define growth and living standards; use real GDP per capita, not total GDP.','Benefits: higher incomes cut absolute poverty, more tax revenue for health and education, more jobs (Vietnam, China).','Costs: demand-pull inflation and housing costs (Hong Kong, Table 18.5), pollution and resource depletion (green GDP), widening inequality (USA, Macao).','Diagram: AD–AS with LRAS shifting right, or a PPC, to show where the growth comes from.','Judgement: it depends on how the gains are distributed, whether the growth is sustainable and on government policy; growth is necessary but not sufficient.']],
+['Paper 2 · 2 marks','Using the data provided, calculate the rate of real economic growth between 2019 and 2020 (Tables 18.1–18.3: nominal GDP $110.0bn and $115.5bn; deflator 100.0 and 103.5).',['Real GDP 2020 = 115.5 ÷ 103.5 × 100 = $111.59bn.','Growth = (111.59 − 110.00) ÷ 110.00 × 100 = 1.45%.','Show the working and give the unit (%).']],
+['Paper 2 · 4 marks','Using an AD–AS diagram, explain how increased investment in resorts could lead to economic growth in Macao.',['Correct axes: average price level and real GDP.','AD₁ shifts right to AD₂ because investment (I) is a component of AD; real GDP rises from Y₁ to Y₂.','Price level rises from P₁ to P₂.','Explanation linked to Macao (Sands, MGM, gambling revenue); credit also for LRAS shifting right once the resorts open.']],
+['Paper 2 · 15 marks','Using information from the text/data and your knowledge of economics, discuss the consequences of rapid economic growth for Vietnam’s environment and income distribution.',['Use the data: GDP $186.2bn → $245.21bn (2014–18) and growth rates calculated from it.','Diagram of growth (LRAS or PPC shift) and, for the environment, a negative externality of production diagram.','Environment: air and water pollution, plastic waste, resource depletion; green GDP; intergenerational equity.','Income distribution: gains to owners of capital, urban and skilled workers first; rural–urban gap; but large falls in absolute poverty.','Balanced conclusion with policies: environmental regulation, carbon taxes, spending on education and transfers.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const d2=v=>{if(Math.abs(v)<.005)v=0;return (v<0?'−':'')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})};
+const pc2=v=>d2(v)+'%', sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const niceStep=t=>{const raw=t/5,m=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/m;return (r<=1?1:r<=2?2:r<=5?5:10)*m};
+const tickLab=(y,step)=>step>=1?f0(y):String(+y.toPrecision(3));
+const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('');
+
+/* 02 sources of growth */
+const SO=shuffle([['Consumer confidence rises and households spend more, while many factories still have spare capacity.','ad','Higher consumption raises AD; idle resources are brought back into use, a move towards the PPC.'],
+['The central bank cuts interest rates in a slowdown, and firms working below capacity take on more orders.','ad','Cheaper borrowing raises C and I, so AD rises and spare capacity is used.'],
+['Trading partners boom and buy more of the country’s exports; its firms had unused capacity.','ad','Higher net exports raise AD: actual growth.'],
+['Large new oil reserves are discovered offshore.','qty','More natural resources: a bigger factor endowment, as with oil in Saudi Arabia and the USA (p. 265).'],
+['Net immigration adds 500,000 people to the labour force.','qty','A bigger labour force raises the quantity of labour, so the PPC shifts out.'],
+['New factories and machinery are completed, adding to the capital stock.','qty','More capital raises productive capacity. (While they are being built, the spending also raises AD.)'],
+['A government programme trains workers in digital skills.','qlt','Better skills raise labour productivity: an improvement in the quality of labour.'],
+['A new technology lets each worker produce more per hour.','qlt','Technology raises productivity, so more can be produced with the same resources.'],
+['Better health care cuts the days workers lose to illness.','qlt','Healthier workers are more productive: better-quality labour.'],
+['Job centres help workers find jobs in other regions and occupations.','qlt','Greater geographical and occupational mobility moves labour to where it is most productive (p. 265).'],
+['A pandemic closes borders and real GDP falls for two quarters in a row.','neg','Real GDP falls: negative growth, and two quarters of it is a recession.'],
+['A sharp rise in oil prices raises firms’ costs and real output falls.','neg','A supply shock (SRAS shifts left) reduces real GDP.'],
+['House prices collapse, households cut spending and real output falls by 3%.','neg','Falling AD reduces real GDP: negative growth and a deflationary gap.']],7);
+const SOL={ad:'Actual growth: AD rises, spare capacity is used',qty:'Potential growth: more factors of production',qlt:'Potential growth: better factors, higher productivity',neg:'Negative growth: real GDP falls'};
+
+/* 03 PPC diagram builder */
+const R1=60,R2=80,arc=r=>x=>x<=r?Math.sqrt(r*r-x*x):NaN,at=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)];
+const PA=[24,30],PB=at(R1,45),PC=at(R2,45);
+const PCS=[['Label the axes','Put one kind of good on each axis. Hoang uses <b>capital goods</b> and <b>consumer goods</b>. The PPC shows every combination of the two that the economy can produce with its resources and technology.'],
+['Draw PPC₁','Every point on PPC₁ uses all resources fully and efficiently: this is the economy’s <b>potential output</b>. Points outside the curve cannot be reached with today’s resources.'],
+['Point A: resources lie idle','The economy produces at A, inside the curve. Some workers are unemployed and some machines stand idle, as in a recession. <b>Actual output</b> is below potential output.'],
+['Actual growth: A → B','Idle resources are put back to work, often because AD rises, so the economy moves from A to B on the curve (Fig 18.2). This is <b>actual (short-term) growth</b>. Do not shift the PPC to show it. Once the economy reaches B, this kind of growth stops.'],
+['Potential growth: PPC₁ → PPC₂','More factors of production (a bigger labour force, new capital, new resources) or better ones (education, health, technology) shift the whole PPC outward (Fig 18.4). This is <b>potential (long-term) growth</b>. Draw PPC₂ outside PPC₁: the curves must not cross.'],
+['B → C, then evaluate','The economy can now move from B to C and produce more of both goods. Actual growth can only close the gap between A and the curve; growth that lasts needs the PPC to keep shifting out. A shift biased towards one axis (say, new technology only in capital goods) is also correct if you explain why.']];
+function drawPc(k){const g=Plot({xmax:100,ymax:100,xl:'Consumer goods',yl:'Capital goods',L:44});
+ if(k>=1){g.fn(arc(R1),k>=4?'ghost':'s');g.text(57,24,'PPC₁','ls')}
+ if(k>=2){g.dot(...PA);g.text(PA[0]-2,PA[1]+1,'A','lm','end')}
+ if(k>=3){g.arrow(PA[0]+1,PA[1]+.7,PB[0]-1.6,PB[1]-1.1);g.dot(...PB);g.text(40,49,'B','lm','end');g.text(30,22,'actual growth','note')}
+ if(k>=4){g.fn(arc(R2),'s');g.text(77.5,26.5,'PPC₂','ls');g.arrow(...at(R1+1.5,72),...at(R2-2,72));g.text(...at(R2+3,72),'potential growth','note')}
+ if(k>=5){g.arrow(PB[0]+1,PB[1]+1,PC[0]-1.6,PC[1]-1.6);g.dot(...PC);g.text(59,58,'C','lm')}
+ $('#pcfig').innerHTML=g.svg('PPC showing actual and potential growth')}
+
+/* 04 AD-AS: short-term and long-term growth */
+function drawAd(){const a=num('#ada'),Y=40+a/2,P=42+.4*a;$('#adao').textContent=sg(a);
+ const G=Plot({xmax:100,ymax:100,xl:'Real GDP ($bn)',yl:'Average price level'});
+ if(Y!==50)G.gap(Math.min(Y,50),Math.max(Y,50),2.5);
+ G.fn(x=>74-.8*x,a?'ghost':'d','AD₁',66);if(a)G.fn(x=>74-.8*x+.8*a,'d','AD₂',Math.min(94,66+.9*a));
+ G.fn(x=>10+.8*x,'s','SRAS',72);G.seg(50,0,50,90,'s2');G.text(50,93,'LRAS','ls','middle');
+ const nearYf=Math.abs(Y-50)<4,nearP=Math.abs(P-42)<5;
+ G.guide(40,42,'Y₁','P₁');if(!(a&&nearYf))G.xt(50,'Yf');G.dot(40,42,a?'dot2':'dot');
+ if(a){G.guide(Y,P,'',nearP?'':'P₂');G.text(Y,-9.6,nearYf?(Y===50?'Yf = Y₂':'Y₂ ≈ Yf'):'Y₂','tick','middle');G.dot(Y,P);if(a>0)G.arrow(47.5,36,46+a,36);else G.arrow(30,50,31.5+a,50)}
+ $('#adfig').innerHTML=G.svg('AD–AS diagram: AD shifts and real GDP changes');
+ const gr=(Y/40-1)*100,pi=(P/42-1)*100,gap=Y-50;
+ $('#adread').innerHTML=`<dt>Real GDP</dt><dd>$40bn → $${f1(Y)}bn</dd><dt>Real growth</dt><dd>${pc2(gr)}</dd><dt>Price level (index, start = 100)</dt><dd>100 → ${d2(P/42*100)}</dd><dt>Output gap (real GDP − Yf)</dt><dd>${gap<0?'−$'+f1(-gap)+'bn (deflationary)':gap>0?'+$'+f1(gap)+'bn (inflationary)':'none: at Yf'}</dd>`;
+ let x;
+ if(a===0)x='The economy starts at Y₁ = $40bn, below full-employment output Yf = $50bn. Resources are idle, like point A inside the PPC. Shift AD to the right.';
+ else if(a<0)x=`AD falls (for example, confidence collapses), so real GDP falls by ${d2(-gr)}% and the price level falls too. This is <b>negative growth</b>: the deflationary gap widens to $${f1(-gap)}bn and unemployment rises. If real GDP falls for two quarters in a row, it is a recession.`;
+ else if(gap<0)x=`AD rises (for example, more investment), so real GDP grows by ${d2(gr)}% and the price level rises by ${d2(pi)}%. This is <b>actual growth</b>: idle resources are used again, a move from A towards the PPC. A gap of $${f1(-gap)}bn remains.`;
+ else if(gap===0)x=`AD rises enough to take real GDP from $40bn to Yf = $50bn: growth of ${d2(gr)}%, with the price level up ${d2(pi)}%. All the spare capacity is now used, like reaching point B on the PPC. More AD from here mainly raises prices.`;
+ else x=`Real GDP rises to $${f1(Y)}bn, beyond Yf: an <b>inflationary gap</b> of $${f1(gap)}bn. Firms run overtime and the price level is up ${d2(pi)}%: demand-pull inflation. This growth cannot last unless LRAS also shifts right.`;
+ $('#adx').innerHTML=x}
+function drawLr(){const l=num('#lrl'),b=num('#lrb'),Y=50+l,P=50+.8*(b-l);$('#lrlo').textContent=sg(l);$('#lrbo').textContent=sg(b);
+ const G=Plot({xmax:100,ymax:100,xl:'Real GDP ($bn)',yl:'Average price level'});
+ G.fn(x=>90-.8*x,b?'ghost':'d','AD₁',83);if(b)G.fn(x=>90-.8*(x-b),'d','AD₂',92);
+ if(l){G.seg(50,0,50,90,'ghost');G.text(49,93,'LRAS₁','ls','end');G.seg(Y,0,Y,90,'s');G.text(Y+1,93,'LRAS₂','ls');G.arrow(51,80,Y-1.5,80)}
+ else{G.seg(50,0,50,90,'s');G.text(50,93,'LRAS','ls','middle')}
+ G.guide(50,50,'Yf₁','P₁');G.dot(50,50,(l||b)?'dot2':'dot');
+ if(l||b){G.guide(Y,P,l?'Yf₂':'',P!==50?'P₂':'');G.dot(Y,P)}
+ $('#lrfig').innerHTML=G.svg('AD–LRAS diagram: LRAS shifts and potential output grows');
+ const gr=(Y/50-1)*100,pi=(P/50-1)*100;
+ $('#lrread').innerHTML=`<dt>Full-employment output</dt><dd>Yf $50bn → $${f0(Y)}bn</dd><dt>Real growth</dt><dd>${pc2(gr)}</dd><dt>Price level (index, start = 100)</dt><dd>100 → ${d2(P/50*100)}</dd>`;
+ let x;
+ if(!l&&!b)x='The economy is in long-run equilibrium at Yf₁ = $50bn. Shift LRAS to add productive capacity.';
+ else if(!l)x=`AD rises but productive capacity does not, so in the long run real GDP stays at $50bn and only the price level rises (by ${d2(pi)}%). Without more LRAS, demand alone cannot give lasting growth.`;
+ else if(!b)x=`New capacity shifts LRAS from Yf₁ to Yf₂: <b>potential growth</b> of ${d2(gr)}%. With AD unchanged, more output is sold at a <b>lower</b> price level (down ${d2(-pi)}%), as in Fig 18.5. Causes: investment, a bigger or better-skilled labour force, new technology.`;
+ else if(b===l)x=`AD and LRAS grow by the same amount, so real GDP rises ${d2(gr)}% with a <b>stable</b> price level: growth without inflation. This is the ideal: demand grows in line with capacity.`;
+ else if(b<l)x=`Capacity grows faster than AD, so real GDP rises ${d2(gr)}% and the price level falls slightly (${pc2(pi)}).`;
+ else x=`AD grows faster than capacity: real GDP rises ${d2(gr)}% but the price level also rises by ${d2(pi)}%. Some of the extra demand turns into inflation.`;
+ $('#lrx').innerHTML=x}
+$('#ada').addEventListener('input',drawAd);['#lrl','#lrb'].forEach(id=>$(id).addEventListener('input',drawLr));
+
+/* 05 nominal and real growth calculator */
+const MSP={t1:{y:['2019','2020','2021'],n:[110,115.5,121],d:[100,103.5,105]},we:{y:['2018','2019','2020'],n:[120,126.5,136.2],d:[100,102.8,106.4]},
+ ex:{y:['Year 1','Year 2'],n:[200,212],d:[100,104]},vn:{y:['2014','2015','2016','2017','2018'],n:[186.2,193.24,205.28,223.78,245.21],d:null}};
+let msK='t1';
+function msBuild(){const p=MSP[msK];
+ $('#msbody').innerHTML=p.y.map((y,i)=>`<tr><td>${y}</td><td><input type="number" step="any" min="0" id="msn${i}" value="${p.n[i]}" aria-label="Nominal GDP ${y}"></td><td>${p.d?`<input type="number" step="any" min="0" id="msd${i}" value="${p.d[i]}" aria-label="GDP deflator ${y}">`:'—'}</td><td id="msr${i}"></td><td id="msg${i}"></td><td id="msq${i}"></td></tr>`).join('');
+ $$('#msbody input').forEach(e=>e.addEventListener('input',drawMs));drawMs()}
+function drawMs(){const p=MSP[msK],k=p.y.length,N=[],D=[],R=[];let ok=true;
+ for(let i=0;i<k;i++){const n=parseFloat($('#msn'+i).value),d=p.d?parseFloat($('#msd'+i).value):100;if(!(n>0&&n<=1e6)||!(d>0&&d<=1e4))ok=false;N.push(n);D.push(d);R.push(n/d*100)}
+ if(!ok){for(let i=0;i<k;i++){$('#msr'+i).textContent=$('#msg'+i).textContent=$('#msq'+i).textContent='—'}$('#msread').innerHTML='';$('#msfig').innerHTML='';$('#msx').textContent='Enter a positive number in every box (nominal GDP up to 1,000,000 and the deflator up to 10,000).';return}
+ const gN=N.map((n,i)=>i?(n/N[i-1]-1)*100:0),gR=R.map((r,i)=>i?(r/R[i-1]-1)*100:0),inf=D.map((d,i)=>i?(d/D[i-1]-1)*100:0);
+ for(let i=0;i<k;i++){$('#msr'+i).textContent=p.d?d2(R[i]):'—';const a=$('#msg'+i),b=$('#msq'+i);a.textContent=i?pc2(gN[i]):'—';b.textContent=i&&p.d?pc2(gR[i]):'—';a.className=i&&gN[i]<=-.005?'neg':'';b.className=i&&p.d&&gR[i]<=-.005?'neg':''}
+ const V=p.d?R:N,top=Math.max(...V),step=niceStep(top*1.2),ymax=Math.ceil(top*1.2/step)*step;
+ const G=Plot({xmax:k+1,ymax,xl:'',yl:p.d?'Real GDP ($bn)':'Nominal GDP ($bn)',h:260,L:62});
+ for(let j=1;j*step<ymax;j++)G.yt(j*step,tickLab(j*step,step));
+ V.forEach((v,i)=>{G.bar(i+1,.6,v,'',d2(v));G.xt(i+1,p.y[i])});
+ $('#msfig').innerHTML=G.svg(p.d?'Bar chart of real GDP':'Bar chart of nominal GDP');
+ const Y=p.y,L=k-1;let x='';
+ if(p.d){
+  $('#msread').innerHTML=`<dt>Real GDP ${Y[L]} = ${N[L]} ÷ ${D[L]} × 100</dt><dd>$${d2(R[L])}bn</dd><dt>Real growth ${Y[L]} = (${d2(R[L])} − ${d2(R[L-1])}) ÷ ${d2(R[L-1])} × 100</dt><dd>${pc2(gR[L])}</dd><dt>Nominal growth ${Y[L]}</dt><dd>${pc2(gN[L])}</dd><dt>Inflation ${Y[L]} (change in the deflator)</dt><dd>${pc2(inf[L])}</dd><dt>Shortcut: nominal growth − inflation</dt><dd>≈ ${pc2(gN[L]-inf[L])}</dd>`;
+  x=`Real growth: ${andList(gR.slice(1).map((g,j)=>pc2(g)+' in '+Y[j+1]))}. `;
+  const neg=Y.filter((y,i)=>i&&gR[i]<=-.005);
+  if(neg.length)x+=`Real GDP fell in ${andList(neg)}: <b>negative growth</b>. Two quarters in a row of falling real GDP is a recession. `;
+  const slow=Y.filter((y,i)=>i>=2&&gR[i]>-.005&&gR[i]<gR[i-1]);
+  if(slow.length)x+=`Growth slowed in ${andList(slow)} but stayed positive, so output still rose: that is not a recession. `;
+  const infs=inf.slice(1);
+  if(infs.every(v=>v>0))x+='Nominal growth is higher than real growth every year because the deflator rose: part of the rise in nominal GDP is only higher prices. ';
+  else if(infs.some(v=>v<0))x+='The deflator fell in at least one year (deflation), so real growth was higher than nominal growth that year. ';
+  else x+='Where the deflator does not change, nominal and real growth are equal. ';
+  const bi=D.indexOf(100);x+=bi>=0?`${Y[bi]} is the base year (deflator = 100), so real and nominal GDP are equal in that year.`:'No year has a deflator of 100, so the base year is outside this table.';
+ }else{
+  const Gn=N.map((n,i)=>i?n-N[i-1]:-Infinity);let bg=1,br=1;for(let i=1;i<k;i++){if(Gn[i]>Gn[bg])bg=i;if(gN[i]>gN[br])br=i}
+  $('#msread').innerHTML=`<dt>Largest increase in nominal GDP</dt><dd>${Y[bg]}: ${Gn[bg]<0?'−':'+'}$${d2(Math.abs(Gn[bg]))}bn</dd><dt>Highest growth rate = (${N[br]} − ${N[br-1]}) ÷ ${N[br-1]} × 100</dt><dd>${Y[br]}: ${pc2(gN[br])}</dd>`;
+  x=`The biggest rise in dollars was in ${Y[bg]} and the highest growth rate was in ${Y[br]} (${pc2(gN[br])}). `+(bg===br?'Here it is the same year, but it need not be: the same dollar rise is a smaller percentage of a bigger GDP. ':'They are different years: the same dollar rise is a smaller percentage of a bigger GDP. ');
+  const neg=Y.filter((y,i)=>i&&gN[i]<=-.005);if(neg.length)x+=`Nominal GDP fell in ${andList(neg)}. `;
+  x+='These are <b>nominal</b> figures, so part of each rise is inflation: without a GDP deflator you cannot work out real growth.';
+ }
+ $('#msx').innerHTML=x}
+$$('[data-ms]').forEach(b=>b.addEventListener('click',()=>{msK=b.dataset.ms;pressOnly('[data-ms]',b);msBuild()}));
+
+/* 06 GDP per capita and population growth */
+const PKD=[['USA',20544,327],['China',13608,1400],['Japan',4971,126],['UK',2855,66.19]];let pkM='pc';
+function drawPk(){const g=num('#pkg'),n=num('#pkn');$('#pkgo').textContent=f1(g)+'%';$('#pkno').textContent=f1(n)+'%';
+ const pcv=PKD.map(c=>c[1]*1000/c[2]),tot=pkM==='tot',V=tot?PKD.map(c=>c[1]):pcv,ymax=tot?25000:70000,step=tot?5000:10000;
+ const G=Plot({xmax:5,ymax,xl:'',yl:tot?'Nominal GDP ($ bn)':'GDP per capita ($)',h:300,L:62});
+ for(let y=step;y<ymax;y+=step)G.yt(y,tot?f0(y):'$'+f0(y/1000)+'k');
+ V.forEach((v,i)=>{G.bar(i+1,.6,v,PKD[i][0]==='China'?'dim':'',tot?f0(v):'$'+f0(v));G.xt(i+1,PKD[i][0])});
+ $('#pkfig').innerHTML=G.svg(tot?'Total GDP of four countries':'GDP per capita of four countries');
+ const p=((1+g/100)/(1+n/100)-1)*100,dbl=p>=.005?Math.log(2)/Math.log(1+p/100):null;
+ $('#pkread').innerHTML=`<dt>GDP per capita: USA = 20,544 ÷ 327.0</dt><dd>$${f0(pcv[0])}</dd><dt>GDP per capita: China = 13,608 ÷ 1,400</dt><dd>$${f0(pcv[1])}</dd><dt>Growth of real GDP per capita = (1 + g) ÷ (1 + n) − 1</dt><dd>${pc2(p)}</dd><dt>Shortcut: g − n</dt><dd>≈ ${pc2(g-n)}</dd><dt>Years for income per person to double</dt><dd>${dbl?f1(dbl):'never at this rate'}</dd>`;
+ let x=tot?`By total GDP, China ($13,608bn) is second only to the USA and ${f1(13608/2855)} times the size of the UK. Now switch to GDP per capita. `
+  :`Per person the order changes: China’s GDP per capita ($${f0(pcv[1])}) is under a quarter of the UK’s ($${f0(pcv[3])}) because its output is shared among 1.4 billion people. That is why Q18.2 asks you to take population into account. `;
+ if(Math.abs(p)<.005)x+=`Real GDP grows exactly as fast as the population, so income per person does not change${g>0?': the economy grows, but living standards do not':''}.`;
+ else if(g<=0&&p<0)x+=`Real GDP is ${g<0?'falling (negative growth)':'not growing'}${n>0?' while the population grows, so income per person falls':n<0?'; the population is shrinking too, but more slowly, so income per person still falls':', so income per person falls'}: ${pc2(p)} a year.`;
+ else if(g<=0&&p>0)x+=`Real GDP is ${g<0?'falling':'flat'}, but the population is shrinking faster, so income per person still rises by ${pc2(p)} a year.`;
+ else if(p<0)x+=`Real GDP grows by ${f1(g)}%, but the population grows faster (${f1(n)}%), so income per person <b>falls</b> by ${d2(-p)}% a year: growth without higher average living standards.`;
+ else if(n<0)x+=`The population is shrinking (as in Japan), so income per person grows faster than real GDP: ${pc2(p)} a year.`;
+ else if(n===0)x+=`With no population growth, income per person grows as fast as real GDP: ${pc2(p)} a year.`;
+ else x+=`Real GDP grows by ${f1(g)}% but the population by ${f1(n)}%, so income per person grows by only ${pc2(p)} a year and doubles in about ${f0(dbl)} years.`;
+ x+=' Remember that an average says nothing about how income is shared.';
+ $('#pkx').innerHTML=x}
+['#pkg','#pkn'].forEach(id=>$(id).addEventListener('input',drawPk));
+$$('[data-pk]').forEach(b=>b.addEventListener('click',()=>{pkM=b.dataset.pk;pressOnly('[data-pk]',b);drawPk()}));
+
+/* 07 compound growth and the rule of 70 */
+function drawCp(){const a=num('#cpa'),b=num('#cpb'),Y=num('#cpy');$('#cpao').textContent=f1(a)+'%';$('#cpbo').textContent=f1(b)+'%';$('#cpyo').textContent=Y;
+ const A=t=>100*Math.pow(1+a/100,t),B=t=>100*Math.pow(1+b/100,t),top=Math.max(A(Y),B(Y)),step=niceStep(top*1.1),ymax=Math.ceil(top*1.1/step)*step;
+ const dt=g=>g>0?Math.log(2)/Math.log(1+g/100):null;
+ const G=Plot({xmax:Y,ymax,xl:'Years',yl:'Real GDP (start = 100)',L:58});
+ for(let j=1;j*step<ymax;j++)G.yt(j*step,f0(j*step));for(let t=10;t<=Y;t+=10)G.xt(t,t);
+ if(ymax>200)G.seg(0,200,Y,200,'guide');
+ G.fn(A,'d','A',Y*.92);G.fn(B,'s','B',Y*.55);
+ [[a,'d'],[b,'s']].forEach(([g])=>{const d=dt(g);if(d&&d<=Y&&ymax>200)G.dot(d,200)});
+ $('#cpfig').innerHTML=G.svg('Real GDP of two economies growing at different rates');
+ const show=g=>g>0?`${f1(dt(g))} / ${f1(70/g)} years`:'never';
+ $('#cpread').innerHTML=`<dt>Doubling time A: exact / rule of 70</dt><dd>${show(a)}</dd><dt>Doubling time B: exact / rule of 70</dt><dd>${show(b)}</dd><dt>Real GDP after ${Y} years: A / B</dt><dd>${f0(A(Y))} / ${f0(B(Y))}</dd><dt>Larger economy as a multiple of the smaller</dt><dd>${f2(top/Math.min(A(Y),B(Y)))} ×</dd>`;
+ const hi=Math.max(a,b),lo=Math.min(a,b),desc=g=>g>0?`real GDP doubles in about ${f1(dt(g))} years`:'real GDP does not grow at all';
+ let x;
+ if(a===b)x=a>0?`Both grow at ${f1(a)}% a year, so they stay the same size: ${desc(a)}. Change one rate.`:'Neither economy grows: real GDP stays at 100. Set a growth rate.';
+ else x=`At ${f1(hi)}% ${desc(hi)}; at ${f1(lo)}% ${desc(lo)}. After ${Y} years the faster-growing economy is ${f1(top/Math.min(A(Y),B(Y)))} times the size of the other, although the rates differ by only ${f1(hi-lo)} percentage points a year. `;
+ if(hi>0)x+=` The rule of 70 gives ${f1(70/hi)} years at ${f1(hi)}%, against ${f1(dt(hi))} exactly: ${hi<=4?'very close at low rates':'less accurate at high rates, but a quick check'}. This is why decades of growth near 10% transformed China, and why a fall of one point in a rich country’s growth rate matters.`;
+ $('#cpx').innerHTML=x}
+['#cpa','#cpb','#cpy'].forEach(id=>$(id).addEventListener('input',drawCp));
+
+/* 08 consequences sorter */
+const EF=shuffle([['Higher real incomes lift millions of people out of absolute poverty.','liv','Higher incomes let people meet basic needs (Hoang p. 271).'],
+['Higher tax revenue pays for new hospitals and schools without higher tax rates.','liv','Growth raises tax revenue, so governments can provide more merit goods.'],
+['More jobs are created, so unemployment falls.','liv','Firms need more workers to produce more output (derived demand).'],
+['Firms can afford to invest in mobile broadband networks.','liv','Growth funds investment in infrastructure and technology (p. 271).'],
+['A small flat in Hong Kong costs about 22 years of average income.','inf','Fast growth in cities pushes up property prices (Table 18.5, p. 271).'],
+['AD grows faster than productive capacity and the price level rises.','inf','Demand-pull inflation: a risk when growth is driven by AD near full employment.'],
+['Factories in a fast-growing city pollute the air and rivers.','env','A negative production externality that GDP ignores (p. 272).'],
+['Fishing fleets expand and fish stocks collapse.','env','Overuse of a common resource: unsustainable growth.'],
+['Rising consumer spending creates mountains of plastic and electronic waste.','env','More consumption brings more waste (p. 272).'],
+['Forests are cleared for farms and mines, using up resources future generations will need.','env','A problem of sustainability and intergenerational equity.'],
+['Casino owners and skilled workers gain most from Macao’s boom.','ine','The gains go first to owners of capital and skilled workers (Q18.3, p. 273).'],
+['New technology raises the pay of highly skilled workers much faster than the pay of low-skilled workers.','ine','Growth can widen income gaps even when everyone gains a little.'],
+['The ten richest Americans held more wealth than the poorest 3.6 billion people in the world.','ine','Forbes 2017 data (Hoang p. 273): growth does not automatically trickle down.']],5);
+const EFL={liv:'Benefit: higher living standards',inf:'Cost: inflation and living costs',env:'Cost: environment and future generations',ine:'Cost: wider inequality'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('so',SO,SOL,'data-so');stepper('pc',PCS,drawPc);drawAd();drawLr();pressOnly('[data-ms]',$$('[data-ms]')[0]);msBuild();pressOnly('[data-pk]',$$('[data-pk]')[1]);drawPk();drawCp();sorter('ef',EF,EFL,'data-ef');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 18 · Macroeconomic objectives: economic growth", "intro": "Economic growth is a rise in real GDP over time. It can come from using idle resources (actual growth) or from having more and better resources (potential growth), and the IB expects you to show both on a PPC and in the AD–AS model. You must also calculate real growth from data and evaluate what growth does to living standards, the environment and the distribution of income.", "groups": [{"name": "Economic growth and why rates differ", "terms": [{"term": "Economic growth", "level": "SL/HL", "definition": "An increase in real GDP over time, usually measured as the annual percentage change in real GDP.", "explanation": "Growth is measured in real terms so that rising prices are not counted as more output. It can be short term, when an economy uses spare capacity, or long term, when its productive capacity rises. Growth is one of the four macroeconomic objectives, alongside low unemployment, low and stable inflation and a sustainable level of debt.", "example": "Real GDP rising from $400bn to $412bn is growth of (412 − 400) ÷ 400 × 100 = 3%.", "exam_tip": "Always write 'real GDP' in your definition; 'GDP' alone loses the mark.", "related": ["Negative economic growth", "Real economic growth", "Actual (short-term) growth", "Potential (long-term) growth"]}, {"term": "Negative economic growth", "level": "SL/HL", "definition": "A fall in real GDP; two consecutive quarters of negative growth is a recession.", "explanation": "Only a fall in real output is negative growth. A fall in the growth rate, say from 3% to 1%, still means real GDP is rising. Negative growth usually comes from a fall in AD or a supply shock and brings higher unemployment.", "example": "Macao's growth fell from 20.7% in 2011 to 9.8% in 2012; that was a slowdown, not a recession (Hoang p. 273).", "exam_tip": "Hoang's common mistake (p. 271): a slower growth rate is not a recession.", "related": ["Economic growth"]}, {"term": "Factor endowments", "level": "SL/HL", "definition": "The quantity and quality of the factors of production (land, labour, capital and enterprise) that a country has.", "explanation": "Countries with plentiful natural resources, a large or skilled labour force or a big capital stock can produce more. Differences in endowments are one reason growth rates differ between countries. Endowments can change: investment adds capital and education improves labour.", "example": "Saudi Arabia and the USA have large oil reserves, France has fertile land (Burgundy vineyards) and Australia has coal, gold and iron ore (Hoang p. 265).", "exam_tip": "Name a specific factor and a country when you explain differences in growth rates.", "related": ["Labour force", "Labour productivity", "Potential (long-term) growth"]}, {"term": "Labour force", "level": "SL/HL", "definition": "People of working age who are employed (including the self-employed) or unemployed and actively seeking work.", "explanation": "A bigger labour force means more of the factor labour, which raises potential output. It grows through population growth, migration and higher participation, for example of women. Its skills matter as much as its size.", "example": "China and India have very large labour forces; Germany's is smaller but highly skilled (Hoang p. 265).", "exam_tip": "Separate the quantity of labour (size) from its quality (skills and productivity).", "related": ["Factor endowments", "Labour productivity"]}, {"term": "Labour productivity", "level": "SL/HL", "definition": "Output per worker, or per hour worked, in a given period.", "explanation": "Productivity rises with education, training, health, better capital and new technology. Higher productivity shifts the PPC out and LRAS to the right without needing more workers. Over the long run it is the main source of higher living standards.", "example": "A government programme that trains workers in digital skills raises the output each worker can produce.", "exam_tip": "Link productivity to an LRAS shift, not an AD shift.", "related": ["Factor endowments", "Occupational and geographical mobility", "Potential (long-term) growth"]}, {"term": "Occupational and geographical mobility", "level": "SL/HL", "definition": "How easily workers can change to a different kind of job (occupational) or move to where jobs are (geographical).", "explanation": "When labour moves easily, workers end up where they are most productive, which supports growth. Immobility leaves workers stuck in declining industries or regions. Retraining, job centres and affordable housing improve mobility.", "example": "Former steelworkers in Sheffield could not easily take new service jobs elsewhere, so their skills went unused (Chapter 19).", "exam_tip": "Mobility is a reason growth rates differ, and it links to structural unemployment in Chapter 19.", "related": ["Labour productivity", "Labour force"]}]}, {"name": "Actual and potential growth", "terms": [{"term": "Actual output", "level": "SL/HL", "definition": "The real GDP an economy is currently producing; a point on or inside its PPC.", "explanation": "When actual output is below potential output, resources such as workers and machines are idle. The difference is a negative output gap. Actual output can rise quickly if demand increases.", "example": "Point A inside the PPC in Hoang Fig 18.2.", "exam_tip": "Show actual output below potential as a point inside the PPC.", "related": ["Potential output", "Actual (short-term) growth"]}, {"term": "Potential output", "level": "SL/HL", "definition": "The real GDP an economy could produce if all its resources were fully and efficiently employed.", "explanation": "Potential output is shown by any point on the PPC, or by full-employment output Yf where LRAS stands. It is a long-run idea and changes only when the quantity or quality of resources changes.", "example": "Yf₁ on the LRAS curve in Hoang Fig 18.5.", "exam_tip": "Label full-employment output Yf on every LRAS diagram.", "related": ["Actual output", "Potential (long-term) growth"]}, {"term": "Actual (short-term) growth", "level": "SL/HL", "definition": "A rise in real output from using existing resources more fully or more efficiently, shown by a move from inside towards the PPC or by AD shifting right.", "explanation": "Higher consumption, investment, government spending or net exports raise AD, so firms use idle capacity and hire unemployed workers. The price level usually rises as well. This growth stops once the economy reaches its PPC, or Yf; beyond that, more AD mainly causes inflation.", "example": "Investment in new Macao resorts raised AD from AD₁ to AD₂, taking real GDP from Y₁ to Y₂ (Hoang Q18.3).", "exam_tip": "Do not shift the PPC to show actual growth; move a point from inside towards the curve.", "related": ["Actual output", "Potential (long-term) growth", "Economic growth"]}, {"term": "Potential (long-term) growth", "level": "SL/HL", "definition": "An increase in an economy's productive capacity, shown by an outward shift of the PPC or a rightward shift of LRAS from Yf₁ to Yf₂.", "explanation": "It comes from more factors of production (a larger labour force, more capital, new resources) or better ones (education, health, technology). With AD unchanged, more output is sold at a lower price level. Lasting growth without inflation needs capacity to grow alongside demand.", "example": "FDI in factories, better schooling and new infrastructure have shifted Vietnam's PPC outward.", "exam_tip": "Draw PPC₂ outside PPC₁ without crossing it, and label Yf₁ and Yf₂ on an LRAS diagram.", "related": ["Potential output", "Actual (short-term) growth", "Labour productivity", "Factor endowments"]}]}, {"name": "Measuring growth", "terms": [{"term": "Nominal economic growth", "level": "SL/HL", "definition": "The annual percentage change in GDP measured at current prices, so it includes the effect of inflation.", "explanation": "Nominal GDP can rise because more is produced or simply because prices rise. Nominal growth is therefore usually higher than real growth. It is useful only when compared with inflation.", "example": "In Hoang's worked example nominal GDP rises from $120.0bn to $126.5bn, nominal growth of about 5.4%, but real growth is only about 2.5% (p. 269).", "exam_tip": "If a question gives only nominal data (like Q18.1 on Vietnam), say that your answer is nominal growth.", "related": ["Real economic growth", "GDP deflator"]}, {"term": "Real economic growth", "level": "SL/HL", "definition": "The annual percentage change in GDP measured at constant prices, that is after removing the effect of inflation.", "explanation": "First convert nominal GDP to real GDP with the GDP deflator, then find the percentage change. A quick estimate is nominal growth minus inflation. Real growth is the figure that tells you whether output has really risen.", "example": "Tables 18.1–18.3: real GDP rises from $110.00bn to $111.59bn, real growth of 1.45% in 2020 (Hoang p. 268).", "exam_tip": "Show the formula, substitute the numbers and give the answer to two decimal places with a % sign.", "related": ["Nominal economic growth", "GDP deflator", "Economic growth"]}, {"term": "GDP deflator", "level": "SL/HL", "definition": "A price index for all domestically produced output, used to convert nominal GDP into real GDP.", "explanation": "The base year has a deflator of 100. Real GDP = nominal GDP ÷ deflator × 100. A deflator of 104 means prices are 4% higher than in the base year.", "example": "Nominal GDP of $150bn with a deflator of 120 gives real GDP of $125bn.", "exam_tip": "Divide by the deflator and multiply by 100; do not subtract it.", "related": ["Real economic growth", "Nominal economic growth"]}, {"term": "Real GDP per capita", "level": "SL/HL", "definition": "Real GDP divided by the population: average real income per person.", "explanation": "Total GDP shows the size of an economy, not how well off its people are. If the population grows faster than real GDP, income per person falls. Per capita figures are still averages and say nothing about distribution.", "example": "From Q18.2: China's GDP is $13,608bn but per person only about $9,720, against about $43,133 in the UK (Hoang p. 270).", "exam_tip": "Use real GDP per capita, not total GDP, when you discuss living standards.", "related": ["Economic growth", "Human Development Index (HDI)", "Absolute poverty"]}]}, {"name": "Consequences of growth", "terms": [{"term": "Absolute poverty", "level": "SL/HL", "definition": "A situation in which income is too low to meet basic needs such as food, shelter and clean water.", "explanation": "Rising real incomes are the most powerful way to reduce absolute poverty. Growth also raises tax revenue that can fund health care and education. Whether the poorest gain depends on how the extra income is shared.", "example": "Rapid growth in China and Vietnam lifted hundreds of millions of people out of extreme poverty.", "exam_tip": "Use poverty reduction as the main benefit of growth in a Paper 1 (b) evaluation.", "related": ["Real GDP per capita", "Intergenerational equity"]}, {"term": "Demand-pull inflation risk", "level": "SL/HL", "definition": "The danger that AD grows faster than productive capacity, so the general price level rises.", "explanation": "Growth driven by AD near full employment pushes the economy into an inflationary gap. Fast growth can also raise particular costs of living, such as housing in booming cities. This is one way growth can lower living standards for some people.", "example": "A small flat in Hong Kong costs about 22 years of average income, the highest in Table 18.5 (Hoang p. 271).", "exam_tip": "Show it with AD shifting right beyond Yf, and say that LRAS must grow to avoid it.", "related": ["Actual (short-term) growth", "Potential (long-term) growth"]}, {"term": "Green GDP", "level": "SL/HL", "definition": "GDP minus the estimated costs of environmental damage and resource depletion caused by production.", "explanation": "Normal GDP counts the output of a polluting factory but not the damage it does. Green GDP subtracts those costs, so it is lower wherever growth harms the environment. It is hard to measure because environmental damage has no market price.", "example": "Air pollution in Hanoi and plastic in Vietnam's rivers would reduce green GDP below measured GDP.", "exam_tip": "Use green GDP to argue that measured growth overstates the gain in well-being.", "related": ["Intergenerational equity"]}, {"term": "Intergenerational equity", "level": "SL/HL", "definition": "Fairness between present and future generations, for example not using up resources that future generations will need.", "explanation": "Growth that depletes resources or damages the climate passes costs to people not yet born. This links growth to sustainability, a key concept. Sustainable growth meets today's needs without reducing the ability of future generations to meet theirs.", "example": "Overfishing and deforestation raise output now but leave fewer fish and forests for the future (Hoang p. 272).", "exam_tip": "Use the key concept of sustainability when you evaluate the environmental costs of growth.", "related": ["Green GDP", "Absolute poverty"]}, {"term": "Human Development Index (HDI)", "level": "SL/HL", "definition": "A UNDP composite measure of development combining life expectancy, years of schooling and GNI per capita (PPP).", "explanation": "The HDI looks beyond income to health and education. Two countries with similar GDP per capita can have very different HDI scores. Hoang's top tip (p. 267) reminds you that growth is not the only measure of living standards; the HDI is covered fully in Chapter 34.", "example": "Countries with high income but poor health or schooling rank lower on the HDI than on GDP per capita.", "exam_tip": "Mention the HDI when you evaluate whether growth raises living standards.", "related": ["Real GDP per capita", "Absolute poverty"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('growthlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch18.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

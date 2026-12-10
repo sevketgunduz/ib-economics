@@ -1,0 +1,555 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply-Side Policy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Supply-Side Policy Lab <span>IB Economics 3.7 · Hoang Ch 26</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 26</p><h1>Can a government make the whole economy able to produce more?</h1>
+  <p class="lead">Build the LRAS diagram that shows supply-side policy, sort the policies into market-based and interventionist families, and test a minimum wage in the labour market. Then pick a policy and see its time lag, budget cost and effect on equity, and weigh up which approach works best.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 401–418. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="lras"><div class="shead"><span class="num">02</span><h2>Diagram builder: shifting LRAS</h2><p>Supply-side policies aim at long-term growth by raising the quantity or quality of the factors of production. Hoang’s mnemonic for the goals is <b>i-CLIP</b>: Incentives, Competition, Labour market flexibility, International competitiveness (low inflation) and Productive capacity (Fig 26.1, p. 402). The IB expects you to show the effect with an AD–AS diagram and LRAS (Fig 26.2). Build it step by step.</p></div>
+  <div class="lab lab2"><div id="lrfig"></div>
+   <div><h3 id="lrt"></h3><p id="lrx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="lrprev">← Back</button><button class="btn pri" id="lrnext">Next step →</button><div class="dots" id="lrdots"></div></div></div></div>
+</section>
+
+<section class="step" id="kinds"><div class="shead"><span class="num">03</span><h2>Market-based or interventionist? Sort the policies</h2><p><b>Market-based</b> policies free up markets: they encourage competition (deregulation, privatization, trade liberalization, anti-monopoly regulation), make the labour market more flexible, and improve incentives through tax cuts (pp. 403–409). <b>Interventionist</b> policies are direct government action: education and training, healthcare, research and development, infrastructure and industrial policy (pp. 409–413). Sort each policy.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="kdn"></span><span class="score" id="kdsc"></span></div><p id="kdq"></p>
+   <div class="row"><button class="btn" data-kd="comp">Market-based: competition</button><button class="btn" data-kd="lab">Market-based: labour market</button><button class="btn" data-kd="inc">Market-based: incentives (tax cuts)</button><button class="btn" data-kd="hum">Interventionist: education and health</button><button class="btn" data-kd="rdi">Interventionist: R&amp;D, infrastructure, industrial policy</button></div><p class="fb" id="kdfb"></p><div class="row"><button class="btn pri" id="kdnext" hidden>Next card</button></div></div>
+   <p class="explain">Common mistakes: industrial policy is interventionist, not a competition policy; and supply-side policies need not be paid for by the government, because firms also train workers and fund R&amp;D (Hoang p. 413). Whatever the family, the intended effects are <b>EPIC</b>: Efficiency, Productivity, Incentives and Competitiveness (p. 415).</p></div>
+</section>
+
+<section class="step" id="minwage"><div class="shead"><span class="num">04</span><h2>The minimum wage diagram</h2><p>Abolishing a minimum wage is one of the labour-market policies in the syllabus (Hoang Fig 26.6, p. 408). A minimum wage (Wm) set above the equilibrium wage (We) means more people want to work (Ns) than firms want to hire (Nd). The gap is a surplus of labour: unemployment. Set the minimum wage, and how strongly firms respond to the wage.</p></div>
+  <div class="lab lab2"><div id="mwfig"></div><div>
+   <label class="ctl" for="mwm"><span>Minimum wage, Wm ($ an hour)</span><input type="range" id="mwm" min="6" max="13" step="0.5" value="10"><output id="mwmo"></output></label>
+   <label class="ctl" for="mwb"><span>How strongly firms cut hiring when wages rise</span><input type="range" id="mwb" min="0.1" max="0.3" step="0.05" value="0.1"><output id="mwbo"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn" id="mwabol">Abolish the minimum wage</button></div>
+   <dl class="read" id="mwread"></dl><p class="explain" id="mwx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative labour market for low-skilled workers, in thousand workers. Supply: W = 2 + 0.1N. Demand passes through the equilibrium We = $8, Ne = 60,000; the second slider changes its slope. A steeper demand curve means demand for labour is more wage-inelastic, so firms cut fewer jobs.</p></div></div>
+</section>
+
+<section class="step" id="policy"><div class="shead"><span class="num">05</span><h2>Policy simulator: lags, costs and fairness</h2><p>Pick a policy. The chart shows how potential output (LRAS) responds over 15 years; the faint lines are the other policies. Then set how long you have until the next election. Supply-side policies are slow, and some cost the budget a lot or hurt low earners (pp. 415–417).</p></div>
+  <div class="lab lab2"><div id="psfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-ps="0">Deregulate markets</button><button class="btn" data-ps="1">Privatize the railway</button><button class="btn" data-ps="2">Cut unemployment benefits</button><button class="btn" data-ps="3">Abolish the minimum wage</button><button class="btn" data-ps="4">Cut income and business taxes</button><button class="btn" data-ps="5">Education and training</button><button class="btn" data-ps="6">Infrastructure</button><button class="btn" data-ps="7">Industrial policy: chip subsidies</button></div>
+   <label class="ctl" for="pse"><span>Years until the next election</span><input type="range" id="pse" min="1" max="10" step="1" value="4"><output id="pseo"></output></label>
+   <dl class="read" id="psread"></dl><p class="explain" id="psx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative ratings to compare the policies, not estimates for any real country. Real lags and effects depend on how a policy is designed and on the state of the economy.</p></div></div>
+</section>
+
+<section class="step" id="weigh"><div class="shead"><span class="num">06</span><h2>Strengths and constraints</h2><p>Market-based policies are limited by equity issues, time lags, vested interests and environmental harm; their strengths are better resource allocation and no burden on the government budget. Interventionist policies are limited by their cost and long time lags; their strength is direct support for sectors that matter for growth (pp. 415–417). Sort each point.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="wgn"></span><span class="score" id="wgsc"></span></div><p id="wgq"></p>
+   <div class="row"><button class="btn" data-wg="ms">Market-based: strength</button><button class="btn" data-wg="ml">Market-based: constraint</button><button class="btn" data-wg="is">Interventionist: strength</button><button class="btn" data-wg="il">Interventionist: constraint</button></div><p class="fb" id="wgfb"></p><div class="row"><button class="btn pri" id="wgnext" hidden>Next card</button></div></div>
+   <p class="explain">Evaluate against the three objectives (Top tip, p. 418). <b>Growth:</b> supply-side policy raises potential output, but only if AD is high enough to use the new capacity. <b>Unemployment:</b> it cuts structural and frictional unemployment, not cyclical unemployment. <b>Inflation:</b> shifting AS to the right lets output grow without pushing up the price level.</p></div>
+</section>
+
+<section class="step hlonly" id="mix"><div class="shead"><span class="num">07</span><h2>Demand-side or supply-side? <span class="badge b-hl">HL</span></h2><p>The HL extension asks you to compare monetary and fiscal (demand-side) policy with supply-side policy. Demand-side policy works on AD and is quicker; supply-side policy works on LRAS and is slower but lasting. Some policies do both: a tax cut raises spending now and incentives later (Figs 26.11 and 26.12). Decide which kind of policy each statement describes.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="mxn"></span><span class="score" id="mxsc"></span></div><p id="mxq"></p>
+   <div class="row"><button class="btn" data-mx="dm">Demand-side policy</button><button class="btn" data-mx="sp">Supply-side policy</button><button class="btn" data-mx="bo">Both</button></div><p class="fb" id="mxfb"></p><div class="row"><button class="btn pri" id="mxnext" hidden>Next card</button></div></div>
+   <p class="explain">The usual judgement: demand-side policy is needed to manage the business cycle and close output gaps quickly, while supply-side policy is needed to raise the long-run growth rate and lower the natural rate of unemployment. Each needs the other: new capacity is wasted without enough demand, and extra demand without extra capacity ends in inflation (p. 418).</p></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Supply-Side Policy Lab · based on the IB Economics guide (3.7 Supply-side policies) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 26: Fig 26.2 (increasing productive capacity), Fig 26.6 (minimum wage), Figs 26.11 and 26.12 (demand-side effects of supply-side policies and supply-side effects of fiscal policy), the UK privatization and supermarket case studies, and the tax and Table 26.1 data (pp. 409–411). The diagrams, the labour market and the policy ratings in the simulator are illustrative, not estimates.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='supplysidelab';
+const GOALS=[['Explain the goals of supply-side policies (i-CLIP) and their intended effects (EPIC)',0],
+['Draw an AD–AS diagram with LRAS to show the effect of supply-side policies, and their short-run demand-side effects (Figs 26.2, 26.11, 26.12)',0],
+['Distinguish market-based policies (competition, labour market, incentives) from interventionist policies, with examples',0],
+['Draw and explain the minimum wage diagram (Fig 26.6)',0],
+['Evaluate the constraints and strengths of market-based and interventionist policies',0],
+['Compare demand-side and supply-side policies in achieving growth, low unemployment and low inflation',1]];
+const TERMS=[['Supply-side policies','Long-term government policies that raise productive capacity by improving the quantity or quality of factors of production, shifting LRAS right.',0],
+['i-CLIP','Hoang’s mnemonic for the goals of supply-side policies: Incentives, Competition, Labour market flexibility, International competitiveness, Productive capacity.',0],
+['EPIC','Hoang’s mnemonic for the effects of supply-side policies: Efficiency, Productivity, Incentives, Competitiveness.',0],
+['Market-based supply-side policies','Policies that reduce government intervention and free up markets to improve competition, flexibility and incentives.',0],
+['Interventionist supply-side policies','Policies in which the government acts directly to raise productive capacity, e.g. education, healthcare, R&D, infrastructure.',0],
+['Deregulation','Removing or reducing government rules and barriers to entry in an industry to increase competition and efficiency.',0],
+['Privatization','The sale or transfer of state-owned enterprises or assets to the private sector.',0],
+['Nationalization','The purchase or takeover of private-sector assets or firms by the government.',0],
+['Trade liberalization','Reducing or removing barriers to trade such as tariffs, quotas and subsidies to domestic producers.',0],
+['Anti-monopoly regulation','Laws and regulators that limit restrictive practices, block anti-competitive mergers and control dominant firms.',0],
+['Labour market flexibility','The ability of firms to adjust wages, hours and the number of workers as conditions change.',0],
+['Labour union','An organization of workers that bargains collectively with employers over pay and working conditions.',0],
+['Unemployment benefits','Transfer payments to people who are able and willing to work but cannot find a job.',0],
+['Minimum wage','The lowest wage employers may legally pay per time period; above equilibrium it creates a surplus of labour.',0],
+['Incentive-related policies','Cuts in personal income tax, business tax and capital gains tax to encourage work, enterprise and investment.',0],
+['Human capital','The skills, knowledge, experience and health of the workforce, which determine labour productivity.',0],
+['Research and development (R&D)','Activities to invent, improve and innovate products and production processes.',0],
+['Infrastructure','The physical and organizational facilities an economy needs, such as transport, telecoms, power and sewage systems.',0],
+['Industrial policy','Targeted government support, such as subsidies and tax breaks, for industries seen as important for growth and jobs.',0],
+['Vested interest','A personal stake that a person or group has in a policy outcome, which may lead them to resist reform.',0]];
+const CASES=[['India: telecoms deregulation','India opened its telecoms sector to private firms in the 1990s. After Reliance Jio entered in 2016 with free calls and very cheap data, mobile data prices fell by more than 90% and India became one of the world’s largest users of mobile data. Several rivals merged or left, and by 2023 three firms held most of the market.',
+ ['How did deregulation affect the supply side?','Who gained?','What are the risks?'],
+ ['Lower barriers to entry raised competition, forcing firms to cut costs and innovate. Cheaper data cut costs for other businesses (e-commerce, digital payments), raising productivity: LRAS shifts right.','Consumers and firms gained from lower prices and better access to information; the price level can fall while real GDP rises, helping competitiveness (Fig 26.2).','The market became an oligopoly, so anti-monopoly regulation is still needed; rural coverage raises equity concerns.']],
+['Germany’s minimum wage','Germany introduced a national minimum wage of €8.50 an hour in 2015 and raised it to €12 in 2022. The textbook model predicts lower employment of low-skilled workers. Studies found little overall job loss, although some “mini-jobs” were lost or converted, and wage inequality at the bottom fell.',
+ ['What does the minimum wage diagram predict?','Why might the prediction not hold?','Would abolishing it be a good supply-side policy?'],
+ ['With Wm above We, firms hire Nd while Ns want to work, so unemployment equals Ns − Nd (Fig 26.6).','If demand for labour is inelastic, or firms have monopsony power, employment may fall little; higher pay can raise productivity and cut staff turnover.','Abolition would lower labour costs and might raise low-skilled employment, but the equity cost is high and the job gains may be small, so it conflicts with reducing poverty.']],
+['USA: the CHIPS and Science Act','In 2022 the USA passed the CHIPS and Science Act, with about $52 bn of support for semiconductor manufacturing and research plus tax credits for investment. Firms including TSMC, Intel and Samsung announced new US factories. Critics warned that subsidies could be wasted and that the EU and South Korea would answer with subsidies of their own.',
+ ['What type of supply-side policy is this?','What are the short-run and long-run effects?','What are the constraints?'],
+ ['Interventionist: an industrial policy combined with support for R&D, aimed at a sector seen as vital for growth and security.','Short run: factory construction raises investment and AD (Fig 26.11). Long run: new capacity and technology raise productivity and shift LRAS right (Fig 26.12).','High budget cost (opportunity cost), long time lags before the factories produce, the risk of government failure in picking winners, subsidy races with other countries, and shortages of skilled workers.']],
+['UK privatization in the 1980s','The UK government sold British Telecom (1984), British Gas (1986), British Airways (1987) and British Steel (1988), among others, raising more than £29 bn (Hoang p. 405). Telephone waiting lists disappeared and real prices fell in several industries. Water privatization in England has since been criticized for high dividends, rising debt and sewage discharges into rivers.',
+ ['How is privatization meant to raise efficiency?','Why were the results different across industries?','What does this suggest about regulation?'],
+ ['Private owners have a profit incentive to cut costs and innovate, improving productive efficiency.','Where privatization came with competition (telecoms, airlines), consumers gained; where a natural monopoly remained (water), the results depended on regulation.','Weak regulation can lead to under-investment and pollution, an environmental constraint on market-based policy (p. 415). Privatization raised one-off revenue with no ongoing cost to the budget, but equity and environmental results vary.']]];
+const MCQ=[['The main aim of supply-side policies is to…',['raise aggregate demand quickly','increase the economy’s productive capacity in the long run','reduce the budget deficit','lower interest rates'],1,'They shift LRAS to the right by improving the quantity or quality of factors of production (p. 401).',0],
+['In Fig 26.2, a successful supply-side policy with AD unchanged leads to…',['higher real GDP and a higher price level','higher real GDP and a lower price level','lower real GDP and a lower price level','no change in real GDP'],1,'LRAS shifts right from Yf₁ to Yf₂, so output rises and the price level falls.',0],
+['Which is a market-based supply-side policy?',['Spending on teacher training','Building a high-speed railway','Selling a state-owned airline to private investors','Subsidizing a chip factory'],2,'Privatization frees up markets; the others are interventionist.',0],
+['Industrial policy is best described as…',['a competition policy','an interventionist policy that supports chosen industries','a type of monetary policy','a labour market reform'],1,'Common mistake: it is interventionist, not mainly about competition (p. 413).',0],
+['On the minimum wage diagram (Fig 26.6), unemployment equals…',['Ne − Nd','Ns − Nd','Ns − Ne','Wm − We'],1,'At Wm, Ns workers want jobs but firms hire only Nd.',0],
+['Cutting unemployment benefits is intended to reduce unemployment by…',['raising AD','raising the incentive to search for and accept work','reducing the minimum wage','reducing labour supply'],1,'A smaller gap between benefits and wages makes work more attractive, cutting voluntary and frictional unemployment.',0],
+['Government spending on infrastructure first affects…',['LRAS only','AD, through higher government spending, then LRAS later','neither AD nor AS','SRAS only, shifting it left'],1,'Fig 26.11: the demand-side effect comes first; capacity grows later (Fig 26.12).',0],
+['A constraint that applies mainly to interventionist supply-side policies is…',['vested interests of private monopolies','a high cost to the government budget','reduced job security','fewer rules on pollution'],1,'Interventionist policies are costly and have long time lags (p. 416).',0],
+['A strength of market-based supply-side policies is that they…',['always reduce inequality','place little or no burden on the government budget','work within weeks','raise AD directly'],1,'Deregulation costs little and privatization raises revenue (p. 417).',0],
+['Supply-side policies are least effective at reducing…',['structural unemployment','frictional unemployment','cyclical unemployment caused by weak AD','the natural rate of unemployment'],2,'Cyclical unemployment comes from too little AD; it needs demand-side policy.',1]];
+const QF=[['Define supply-side policies.','Long-term policies that increase productive capacity by improving the quantity and/or quality of factors of production, shifting LRAS right.',0],
+['What does i-CLIP stand for?','Incentives, Competition, Labour market flexibility, International competitiveness, Productive capacity.',0],
+['Distinguish market-based and interventionist supply-side policies.','Market-based policies free up markets (deregulation, privatization, tax cuts); interventionist policies are direct government action (education, R&D, infrastructure).',0],
+['Give two policies that encourage competition.','Deregulation and trade liberalization (also privatization and anti-monopoly regulation).',0],
+['On the minimum wage diagram, what is Ns − Nd?','The surplus of labour: unemployment caused by a minimum wage above equilibrium.',0],
+['How might reducing unemployment benefits reduce unemployment?','It raises the incentive to search for and accept work, reducing voluntary and frictional unemployment.',0],
+['Why can income tax cuts raise AS?','They raise the reward for working and enterprise, which may increase labour supply and investment.',0],
+['Name three interventionist supply-side policies.','Education and training, healthcare, R&D (also infrastructure and industrial policy).',0],
+['Explain the demand-side effect of spending on infrastructure.','Construction spending raises G and incomes, shifting AD right in the short run.',0],
+['Give two constraints on market-based supply-side policies.','Equity issues (e.g. weaker job security) and environmental harm (also time lags and vested interests).',0],
+['Give one strength of market-based policies.','They improve resource allocation and place no burden on the government budget.',0],
+['Give one constraint on interventionist policies.','They are costly, with an opportunity cost for the budget, and have long time lags.',0],
+['What does EPIC stand for?','Efficiency, Productivity, Incentives, Competitiveness.',0],
+['Why can supply-side policies reduce inflation?','By shifting LRAS right, they allow output to grow without upward pressure on the price level.',0]];
+const MI=[['“Supply-side policies are always paid for by the government”','Many are market-based and cost little, and firms also invest in training and R&D (Hoang common mistake, p. 413).'],
+['“Supply-side policies work quickly”','Most have long time lags: an education reform may take more than a decade to raise productivity.'],
+['“Industrial policy is a competition policy”','It is interventionist: it supports chosen industries (p. 413).'],
+['“Supply-side policies only affect AS”','Most also affect AD in the short run, e.g. infrastructure spending or tax cuts (Fig 26.11).'],
+['“Demand-side policies never affect LRAS”','Low interest rates or investment incentives can raise the capital stock and attract FDI, shifting LRAS (Top tip, p. 414).'],
+['“Market-based policies benefit everyone”','They may worsen inequality, job security and the environment (pp. 415–416).'],
+['“A supply-side policy on its own guarantees growth”','Without enough AD the new capacity may sit unused (p. 418).'],
+['“Showing an AD shift to explain a supply-side policy”','The long-run effect is a shift of LRAS (and SRAS) to the right; label Yf₁ and Yf₂.']];
+const EX=[['Paper 1 (a) · 10 marks','Explain how a cut in income tax can be both a demand-side and a supply-side policy.',['Define demand-side and supply-side policy, and income tax.','Demand side: higher disposable income raises consumption, AD shifts right (Fig 26.11).','Supply side: a higher reward for work raises labour supply and enterprise, LRAS shifts right (Fig 26.12).','Two diagrams, or one diagram with both shifts, correctly labelled.','Note that the demand-side effect comes first and the supply-side effect takes longer.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the effectiveness of interventionist supply-side policies in achieving economic growth, low unemployment and low inflation.',['Define interventionist policies: education, healthcare, R&D, infrastructure, industrial policy.','AD–AS diagram with LRAS shifting right: growth with low inflation.','Examples: the US CHIPS Act; Table 26.1 health staffing; national infrastructure plans.','Constraints: budget cost and opportunity cost, long time lags, government failure in picking winners.','Judgement for each objective: strong for long-run growth and structural unemployment, weak for cyclical unemployment and short-run inflation.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, discuss the effectiveness of market-based supply-side policies in reducing unemployment.',['Define market-based policies and the types of unemployment.','Labour market reforms: lower benefits, weaker unions, abolishing the minimum wage (Fig 26.6).','Competition policies and tax cuts that raise investment and hiring.','Examples: UK reforms in the 1980s, Germany’s minimum wage evidence, Hong Kong’s low taxes.','Constraints: equity, job security, vested interests; they cut structural and frictional, not cyclical, unemployment. Judgement.']],
+['Paper 2 · 4 marks','Using a diagram, explain how abolishing a minimum wage may reduce unemployment.',['Labour market diagram: wage and quantity of labour, D and S of labour, We and Ne.','Wm above We gives Nd and Ns; unemployment Ns − Nd.','Abolition lets the wage fall to We: employment rises to Ne and the surplus disappears.']],
+['Paper 2 · 4 marks','Using an AD/AS diagram, explain how investment in education can increase potential output.',['AD–AS diagram with LRAS₁ shifting right to LRAS₂ (Yf₁ to Yf₂).','Explain: better skills raise labour productivity, the quality of a factor of production.','Note the long time lag before the effect appears.']],
+['Paper 2 · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the government’s plan to privatize the state railway company.',['Use the text’s data on costs, subsidies, passenger numbers or prices.','Benefits: profit incentive and efficiency, one-off revenue, no ongoing budget cost; LRAS diagram.','Risks: a private monopoly, higher fares, cuts to unprofitable rural routes (equity), under-investment.','Regulation and competition (e.g. franchises) as conditions for success; UK evidence.','Judgement: short run against long run, and the stakeholders affected.']],
+['Paper 1 (b) · 15 marks · HL extension','Using real-world examples, evaluate whether supply-side policies are more effective than demand-side policies in reducing unemployment.',['Distinguish cyclical from structural and frictional unemployment.','Demand-side: quick, closes deflationary gaps, but may raise inflation and does not lower the NRU (LRPC link).','Supply-side: lowers the NRU and shifts LRAS and the LRPC left, but slowly, at a cost, and with equity effects.','Examples for both (e.g. 2008–09 stimulus; training and labour-market reforms).','Judgement: they work best together; which matters more depends on the type of unemployment.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+
+/* 02 LRAS diagram builder (Figs 26.2, 26.11, 26.12) */
+const LRS=[['Start: long-run equilibrium','Label the axes: average price level and real GDP. Draw AD, SRAS₁ and a vertical LRAS₁ at full-employment output Yf₁. The economy is in long-run equilibrium at price level P₁.'],
+['A market-based policy shifts LRAS (Fig 26.2)','Deregulation, privatization or a labour-market reform raises efficiency and productivity. Productive capacity grows, so LRAS shifts right to LRAS₂, and SRAS with it. With AD unchanged, real GDP rises from Yf₁ to Yf₂ and the price level falls from P₁ to P₂: growth with lower inflation and better international competitiveness. On a PPC the same change is an outward shift of the frontier (Fig 26.3).'],
+['The same policy with a Keynesian AS curve','In the Keynesian model the policy shifts the whole AS curve right: the vertical section moves from Yf₁ to Yf₂. This economy was close to full capacity, so real GDP rises and the price level falls. If it had been in the flat section, with lots of spare capacity, extra capacity would add little output: supply-side policy needs enough AD to work (p. 418).'],
+['An interventionist policy: AD first, LRAS later','Spending on infrastructure or training is government spending, so AD shifts right first, from AD₁ to AD₂. In the short run the economy moves from A to B: real GDP and the price level rise (Fig 26.11). Years later the new roads and skills raise productive capacity and LRAS shifts to LRAS₂ (Fig 26.12). At C output is higher, at Yf₂, and the price level is below its short-run peak.'],
+['Check your labels','<b>Label checklist:</b> axes (average price level, real GDP); AD; SRAS₁ and SRAS₂; LRAS₁ and LRAS₂; Yf₁ and Yf₂; P₁ and P₂; an arrow showing the LRAS shift. A common error is to show only an AD shift, or only an SRAS shift, for a supply-side policy.']];
+const kas=(x,f)=>{const t=(x-(f-40))/40;return t<=0?30:t<1?30+40*(1-Math.sqrt(1-t*t)):70};
+const kasPath=f=>{const q=[[0,30]];for(let i=0;i<=40;i++){const t=i/40;q.push([f-40+40*t,30+40*(1-Math.sqrt(1-t*t))])}q.push([f,92]);return q};
+function kEq(f){let lo=0,hi=f;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(kas(m,f)>100-0.8*m)hi=m;else lo=m}const x=(lo+hi)/2;return [x,kas(x,f)]}
+function drawLr(k){const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});const c=k===4?1:k;
+ if(c===0){G.fn(x=>90-0.8*x,'d','AD',88);G.fn(x=>10+0.8*x,'s','SRAS₁',85);G.seg(50,0,50,92,'s2');G.text(50,94,'LRAS₁','ls','middle');G.guide(50,50,'Yf₁','P₁');G.dot(50,50)}
+ else if(c===1){G.fn(x=>90-0.8*x,'d','AD',88);G.fn(x=>10+0.8*x,'ghost','SRAS₁',85);G.fn(x=>0.8*x-14,'s','SRAS₂',85);
+  G.seg(50,0,50,92,'ghost');G.text(50,94,'LRAS₁','lg','middle');G.seg(65,0,65,92,'s2');G.text(65,94,'LRAS₂','ls','middle');
+  G.yt(50,'P₁');G.xt(50,'Yf₁');G.dot(50,50,'dot2');G.guide(65,38,'Yf₂','P₂');G.dot(65,38);G.arrow(52,8,63,8)}
+ else if(c===2){const e1=kEq(50),e2=kEq(65);G.pts(kasPath(50),'ghost');G.text(48.5,88,'AS₁','lg','end');G.pts(kasPath(65),'s');G.text(66.5,88,'AS₂','ls');
+  G.fn(x=>100-0.8*x,'d','AD',88);G.xt(50,'Yf₁');G.xt(65,'Yf₂');G.guide(e1[0],e1[1],'','P₁');G.dot(e1[0],e1[1],'dot2');G.guide(e2[0],e2[1],'','P₂');G.dot(e2[0],e2[1]);G.arrow(52,8,63,8)}
+ else{G.fn(x=>90-0.8*x,'ghost','AD₁',8);G.fn(x=>106-0.8*x,'d','AD₂',88);G.fn(x=>10+0.8*x,'s','SRAS₁',85);G.fn(x=>0.8*x+2,'s2','SRAS₂',80);
+  G.seg(50,0,50,92,'ghost');G.text(50,94,'LRAS₁','lg','middle');G.seg(65,0,65,92,'s2');G.text(65,94,'LRAS₂','ls','middle');
+  G.guide(50,50,'Yf₁','P₁');G.dot(50,50,'dot2');G.text(48,46,'A','lm','end');G.guide(60,58,'','P₂');G.dot(60,58,'dot2');G.text(58,60,'B','lm','end');G.guide(65,54,'Yf₂','');G.dot(65,54);G.text(67,51,'C','lm');
+  G.arrow(21,74,38,74);G.arrow(52,8,63,8)}
+ $('#lrfig').innerHTML=G.svg('AD–AS diagram showing the effect of supply-side policy')}
+
+/* 03 market-based or interventionist */
+const KD=shuffle([['US airlines are allowed to choose their own routes and fares, and budget airlines enter the market.','comp','Deregulation removes rules and barriers to entry (Hoang p. 404).'],
+['British Telecom is sold to private shareholders.','comp','Privatization: the UK sold BT in 1984 (p. 405).'],
+['Japan cuts its import tax on rice, which has been as high as 778%.','comp','Trade liberalization exposes farmers to foreign competition (p. 406).'],
+['The competition regulator blocks a merger between two of the four largest supermarket chains.','comp','Anti-monopoly regulation, as when the UK CMA blocked Sainsbury’s–Asda (p. 407).'],
+['A new law requires a secret ballot before any strike.','lab','Reducing the power of labour unions increases labour market flexibility (p. 407).'],
+['Jobseeker’s allowance is cut and paid for a shorter time.','lab','Reducing unemployment benefits raises the incentive to take work (p. 408).'],
+['The national minimum wage is abolished.','lab','Lower labour costs for low-skilled jobs (Fig 26.6).'],
+['The top rate of income tax is cut from 45% to 35%.','inc','A personal income tax cut raises the reward for work and enterprise (p. 408).'],
+['Corporation tax is cut to attract investment.','inc','A business tax cut leaves firms more profit to invest (p. 409).'],
+['Capital gains tax is set at zero, as in Hong Kong.','inc','No tax on gains from selling assets encourages saving and investment (p. 409).'],
+['The government pays for free vocational training for unemployed adults.','hum','Education and training raise human capital (p. 409).'],
+['Medical schools are funded to train more doctors and nurses.','hum','Better healthcare raises the quality and quantity of labour (Table 26.1, p. 411).'],
+['The state subsidizes new semiconductor factories.','rdi','Industrial policy: targeted support for a strategic industry, like the US CHIPS Act.'],
+['The government builds a new high-speed rail line and expands the electricity grid.','rdi','Infrastructure lowers costs for all firms (p. 412).']],5);
+const KDL={comp:'Market-based: competition',lab:'Market-based: labour market',inc:'Market-based: incentives (tax cuts)',hum:'Interventionist: education and health',rdi:'Interventionist: R&D, infrastructure, industrial policy'};
+
+/* 04 minimum wage (Fig 26.6) */
+function drawMw(){const wm=num('#mwm'),b=num('#mwb');$('#mwmo').textContent='$'+f1(wm);$('#mwbo').textContent=b<=0.12?'strongly':b>=0.25?'weakly':'moderately';
+ const bind=wm>8,nd=bind?60-(wm-8)/b:60,ns=bind?(wm-2)/0.1:60,w=bind?wm:8;
+ const G=Plot({xmax:120,ymax:16,xl:'Quantity of labour (thousand workers)',yl:'Wage rate ($ an hour)'});[20,40,60,80,100,120].forEach(v=>G.xt(v,v));[4,12].forEach(v=>G.yt(v,v));
+ G.fn(n=>8+b*(60-n),'d','D',60+5/b);G.fn(n=>2+0.1*n,'s','S',114);
+ if(bind){G.seg(0,wm,120,wm,'sm');G.text(1,wm+0.35,'Wm','lm');G.gap(nd,ns,wm);G.text((nd+ns)/2,wm-0.75,'unemployment','note','middle');
+  G.guide(60,8,'','We');G.dot(60,8,'dot2');G.seg(nd,0,nd,wm,'guide');G.seg(ns,0,ns,wm,'guide');G.dot(nd,wm);G.dot(ns,wm);G.text(nd,0.5,'Nd','lm','middle');G.text(ns,0.5,'Ns','lm','middle')}
+ else{G.guide(60,8,'','We');G.dot(60,8);G.text(61.5,0.5,'Ne','lm');if(wm<8){G.seg(0,wm,120,wm,'ghost');G.text(119,wm-0.7,'Wm below We: no effect','note','end')}}
+ $('#mwfig').innerHTML=G.svg('Labour market with a minimum wage');
+ const inc=w*nd;
+ $('#mwread').innerHTML=`<dt>Wage paid</dt><dd>$${f2(w)} an hour</dd><dt>Workers employed (Nd)</dt><dd>${f1(nd)}k</dd><dt>Workers wanting jobs (Ns)</dt><dd>${f1(ns)}k</dd><dt>Unemployment (Ns − Nd)</dt><dd>${f1(ns-nd)}k</dd><dt>Jobs compared with no minimum wage</dt><dd>${bind?'−'+f1(60-nd)+'k':'no change'}</dd><dt>Total pay of these workers</dt><dd>$${f0(inc)}k an hour (was $480k)</dd>`;
+ let t;
+ if(!bind)t=`A minimum wage of $${f1(wm)} is ${wm<8?'below':'equal to'} the equilibrium wage of $8, so it has no effect: firms already pay $8 and employ 60,000 workers. This is the same outcome as abolishing it. `+(wm<8?'':'Raise it above $8 to see the surplus of labour.');
+ else{t=`At Wm = $${f1(wm)}, ${f1(ns)}k people want to work but firms hire only ${f1(nd)}k, so ${f1(ns-nd)}k are unemployed (Ns − Nd). `;
+  t+=`Abolishing the minimum wage would let the wage fall to $8: employment would rise by ${f1(60-nd)}k to 60k and the surplus would disappear. That is the market-based case: lower labour costs and a more flexible labour market. `;
+  t+=inc>=480?`Here demand for labour is fairly inelastic: few jobs are lost compared with the rise in pay, so the total pay of this group rises to $${f0(inc)}k an hour. Abolition would leave low-paid workers worse off as a group. `:`Here demand for labour is fairly elastic: many jobs are lost compared with the rise in pay, so the total pay of this group falls to $${f0(inc)}k an hour. `;
+  t+='Evaluate: Germany’s minimum wage (2015) cost few jobs overall, and if employers have monopsony power a minimum wage may not cut jobs at all. Abolition would also widen inequality among low earners.'}
+ $('#mwx').innerHTML=t}
+['#mwm','#mwb'].forEach(id=>$(id).addEventListener('input',drawMw));
+$('#mwabol').addEventListener('click',()=>{setv('#mwm',6);drawMw()});
+
+/* 05 policy simulator: [name, type, lag (years), long-run rise in potential output (%), budget cost (% of GDP a year; negative = saves), equity (-2..2), short-run AD effect, note] — illustrative */
+const PS=[['Deregulating markets','market-based (competition)',2,1.2,0,0,'changes little','Lower barriers to entry raise competition and efficiency. But deregulated bus services led to wasteful duplication of routes and congestion (p. 404), so some regulation is still needed.'],
+['Privatizing the railway','market-based (competition)',3,0.8,-1,-1,'changes little','The profit motive can cut costs, but a private monopoly may raise fares or cut unprofitable rural routes. Rail workers and their unions may resist: a vested interest.'],
+['Cutting unemployment benefits','market-based (labour market)',1,0.6,-0.3,-2,'falls a little, as the unemployed spend less','A smaller gap between benefits and wages raises the incentive to take a job and cuts frictional unemployment, but it hurts the poorest households.'],
+['Abolishing the minimum wage','market-based (labour market)',1,0.4,0,-2,'falls a little, as low earners spend less','Labour costs fall for low-skilled jobs (Fig 26.6), but low earners lose pay, and evidence from Germany suggests the job gains may be small.'],
+['Cutting income and business taxes','market-based (incentives)',2,1.0,1.2,-1,'rises, as disposable income and investment rise','Higher rewards for work and investment, as in low-tax Hong Kong (top income tax 17%, against 57.2% in Sweden, p. 409). The gains go mostly to higher earners, and the lost revenue has an opportunity cost.'],
+['Education and training','interventionist',8,3.0,1.0,2,'rises, as the government spends more','The largest long-run gain, and it widens opportunity, so it helps equity. But today’s pupils join the workforce in ten years or more.'],
+['Building infrastructure','interventionist',4,2.0,1.5,1,'rises at once, as construction spending begins','New roads, power and broadband cut every firm’s costs. Big projects are expensive and often run late and over budget.'],
+['Industrial policy: chip subsidies','interventionist',5,1.8,0.6,0,'rises, as firms build factories','Direct support for a strategic sector is the key strength of interventionist policy (p. 417), as in the US CHIPS Act. But governments can back the wrong firms, and other countries may answer with subsidies.']];
+const EQ={'-2':'worse for low earners','-1':'slightly worse','0':'little effect','1':'slightly better','2':'better: widens opportunity'};
+let psI=5;
+const psGain=(p,t)=>t<=p[2]?0:t>=p[2]+3?p[3]:p[3]*(t-p[2])/3;
+function drawPs(){const p=PS[psI],E=num('#pse');$('#pseo').textContent=E+(E===1?' year':' years');
+ const G=Plot({xmax:15,ymax:3.6,xl:'Years after the policy starts',yl:'Rise in potential output (%)',L:50});[5,10,15].forEach(v=>G.xt(v,v));[1,2,3].forEach(v=>G.yt(v,v+'%'));
+ PS.forEach((q,i)=>{if(i!==psI)G.pts([[0,0],[q[2],0],[q[2]+3,q[3]],[15,q[3]]],'ghost')});
+ G.seg(E,0,E,3.25,'guide');G.text(E,3.35,'election','note','middle');
+ G.pts([[0,0],[p[2],0],[p[2]+3,p[3]],[15,p[3]]],'d');G.text(15,p[3]+0.12,'potential output','ld','end');
+ const gE=psGain(p,E);G.dot(E,gE);
+ $('#psfig').innerHTML=G.svg('Rise in potential output over time');
+ const cost=p[4]>0?`costs about ${f1(p[4])}% of GDP a year`:p[4]<0?(psI===1?'raises one-off revenue from the sale':`saves about ${f1(-p[4])}% of GDP a year`):'very little';
+ $('#psread').innerHTML=`<dt>Type</dt><dd>${p[1]}</dd><dt>Short-run effect on AD</dt><dd>${p[6].split(',')[0]}</dd><dt>Years before capacity starts to grow</dt><dd>${p[2]}</dd><dt>Long-run rise in potential output</dt><dd>${f1(p[3])}%</dd><dt>Rise by the election (year ${E})</dt><dd>${f1(gE)}%</dd><dt>Cost to the budget</dt><dd>${cost}</dd><dt>Effect on equity</dt><dd>${EQ[p[5]]}</dd>`;
+ let t=`${p[0]} is ${/^[aeiou]/.test(p[1])?'an':'a'} ${p[1]} policy. In the short run AD ${p[6]}. `;
+ t+=gE===0?`Capacity does not start to grow until after year ${p[2]}, so none of the gain shows before the election in year ${E}. A government facing an election may prefer quicker policies, even when this one would do more good in the long run. `
+  :gE<p[3]?`By the election in year ${E}, potential output is up ${f1(gE)}% of an eventual ${f1(p[3])}%. `
+  :`The full gain of ${f1(p[3])}% arrives before the election in year ${E}. `;
+ t+=p[4]>0?`It ${cost}: money that cannot be spent on something else (opportunity cost). `:p[4]<0?`It ${cost}, so there is no burden on the budget. `:'It costs the budget very little. ';
+ t+=p[5]<0?'It is likely to widen inequality. ':p[5]>0?'It is likely to reduce inequality. ':'';
+ t+=p[7];
+ $('#psx').innerHTML=t}
+$('#pse').addEventListener('input',drawPs);
+$$('[data-ps]').forEach(b=>b.addEventListener('click',()=>{psI=+b.dataset.ps;pressOnly('[data-ps]',b);drawPs()}));
+
+/* 06 strengths and constraints */
+const WG=shuffle([['Prices and competition steer resources to the firms that use them best.','ms','Improved resource allocation is the main strength of market-based policy (p. 417).'],
+['Deregulation costs the government almost nothing, and privatization raises revenue.','ms','No burden on the government budget (p. 417).'],
+['Lower costs make exports cheaper, improving international competitiveness.','ms','Efficiency gains can lower the price level (Fig 26.2).'],
+['Workers on zero-hours contracts and in weaker unions see their pay and job security fall.','ml','Equity issues: labour-market reforms can lower the living standards of low earners (p. 416).'],
+['Unions and firms that profit from the old rules lobby hard against reform.','ml','Vested interests, such as the Hong Kong government’s stakes in Disneyland and the MTR (pp. 415–416).'],
+['A privatized water company releases sewage into rivers to cut costs.','ml','Environmental impact: less regulation can mean more pollution (p. 415).'],
+['Deregulated bus companies all run the busiest routes, causing congestion.','ml','Wasteful competition and time lags limit the gains (p. 404).'],
+['Subsidies help a strategic industry, such as semiconductors, get started.','is','Direct support for sectors important for growth (p. 417).'],
+['Better schools and clinics raise the productivity of everyone, including the poor.','is','Human capital helps growth and equity together.'],
+['New roads and broadband cut costs for every firm in the country.','is','Infrastructure has wide positive externalities.'],
+['A national training scheme costs 1% of GDP every year.','il','Cost: an opportunity cost and a burden on the budget (p. 416).'],
+['A school reform will not affect productivity for more than a decade.','il','Long time lags (p. 416).'],
+['The state backs a technology that private investors had good reason to avoid.','il','Government failure: the risk of “picking losers”.']],7);
+const WGL={ms:'Market-based: strength',ml:'Market-based: constraint',is:'Interventionist: strength',il:'Interventionist: constraint'};
+
+/* 07 HL demand-side or supply-side */
+const MX=shuffle([['Can close a deflationary gap within a year or two.','dm','Monetary and fiscal policy act on AD and work faster than supply-side policy.'],
+['Cutting interest rates to boost spending in a recession.','dm','Expansionary monetary policy is a demand-side policy.'],
+['Reduces cyclical unemployment caused by weak spending.','dm','Cyclical unemployment comes from too little AD.'],
+['Fighting inflation this way raises unemployment in the short run.','dm','Contractionary demand-side policy creates the trade-off of Chapter 22.'],
+['Reduces structural and frictional unemployment.','sp','Training, job information and labour-market reforms lower the natural rate.'],
+['Lowers the natural rate of unemployment and shifts the LRPC left.','sp','Only supply-side policy shifts the LRPC (Fig 22.8).'],
+['Can lower inflation and raise output at the same time.','sp','Shifting AS right avoids the growth–inflation conflict (Fig 26.2).'],
+['Its benefits may be wasted if AD is too weak to use the new capacity.','sp','Supply-side policy alone is not enough (p. 418).'],
+['A cut in corporation tax that raises investment spending now and capacity later.','bo','Investment is part of AD, and the new capital raises LRAS.'],
+['Government spending on new railways.','bo','AD rises during construction (Fig 26.11); LRAS rises once the line is used (Fig 26.12).'],
+['A cut in income tax.','bo','Disposable income and consumption rise now; incentives to work rise over time.']],4);
+const MXL={dm:'Demand-side policy',sp:'Supply-side policy',bo:'Both'};
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+stepper('lr',LRS,drawLr);sorter('kd',KD,KDL,'data-kd');drawMw();pressOnly('[data-ps]',$$('[data-ps]')[5]);drawPs();sorter('wg',WG,WGL,'data-wg');sorter('mx',MX,MXL,'data-mx');
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 26 · Supply-side policies", "intro": "Supply-side policies try to raise the economy's productive capacity, so that LRAS shifts right and output can grow without inflation. Some are market-based: they free up markets through more competition, a more flexible labour market and lower taxes. Others are interventionist: the government invests directly in people, research, infrastructure and chosen industries. In an exam, show the effect with an AD–AS diagram and LRAS, then weigh time lags, costs, equity and the state of aggregate demand.", "groups": [{"name": "Goals and effects", "terms": [{"term": "Supply-side policies", "level": "SL/HL", "definition": "Long-term government policies that aim to increase the economy's productive capacity by improving the quantity and/or quality of factors of production, shifting LRAS to the right.", "explanation": "They work on aggregate supply rather than aggregate demand. If they succeed, real GDP can rise with a stable or falling price level, and structural and frictional unemployment fall. Most take years to work, and they cannot cure a recession caused by weak demand.", "example": "Education reforms, privatization of state firms and investment in broadband are all supply-side policies with very different costs and time lags.", "exam_tip": "Draw LRAS1 shifting to LRAS2 and label Yf1 and Yf2 (Fig 26.2).", "related": ["i-CLIP", "EPIC", "Market-based supply-side policies", "Interventionist supply-side policies"]}, {"term": "i-CLIP", "level": "SL/HL", "definition": "Hoang's mnemonic for the goals of supply-side policies: Incentives, Competition, Labour market flexibility, International competitiveness and Productive capacity.", "explanation": "Each letter is a goal: better incentives to work and invest, more competition and efficiency, a labour market that adjusts to change, lower inflation that makes exports more competitive, and growth in potential output. It is a quick checklist when explaining why a policy is supply-side.", "example": "A cut in corporation tax targets Incentives (to invest) and, through new capital, Productive capacity.", "exam_tip": "Name the goal a policy targets before explaining how it shifts LRAS.", "related": ["Supply-side policies", "EPIC"]}, {"term": "EPIC", "level": "SL/HL", "definition": "Hoang's mnemonic for the intended effects of supply-side policies: Efficiency, Productivity, Incentives and Competitiveness.", "explanation": "Supply-side policies are meant to make firms more efficient, raise output per worker, strengthen incentives and improve international competitiveness. Use the effects to structure analysis, then evaluate whether they happen in practice.", "example": "Trade liberalization exposes firms to foreign rivals, pushing them to raise efficiency and productivity.", "exam_tip": "Use EPIC to organize the analysis paragraph of a Paper 1 (b) answer.", "related": ["i-CLIP", "Supply-side policies"]}]}, {"name": "Market-based policies: competition", "terms": [{"term": "Market-based supply-side policies", "level": "SL/HL", "definition": "Policies that reduce government intervention and free up markets to improve competition, flexibility and incentives, such as deregulation, privatization and tax cuts.", "explanation": "They rely on the price mechanism and the profit motive to allocate resources efficiently. Their strengths are better resource allocation and little or no burden on the budget. Their constraints are equity issues, time lags, vested interests and environmental harm.", "example": "The UK in the 1980s privatized state firms, weakened trade unions and cut top income tax rates.", "exam_tip": "Group them as competition, labour market and incentive-related policies.", "related": ["Deregulation", "Privatization", "Labour market flexibility", "Incentive-related policies"]}, {"term": "Deregulation", "level": "SL/HL", "definition": "The removal or reduction of government rules and barriers to entry in an industry to increase competition and efficiency.", "explanation": "New firms can enter, so prices fall and quality and choice improve. But too little regulation can lead to wasteful competition, risk-taking or pollution, so some rules are usually kept.", "example": "Deregulation of US airlines in the late 1970s allowed budget airlines to enter; the UK Royal Mail lost its monopoly on letters in 2006 (Hoang p. 404).", "exam_tip": "Give a benefit and a risk, such as duplicated bus routes and congestion.", "related": ["Privatization", "Anti-monopoly regulation"]}, {"term": "Privatization", "level": "SL/HL", "definition": "The sale or transfer of state-owned enterprises or assets to the private sector.", "explanation": "Private owners have a profit incentive to cut costs and innovate, and the sale raises one-off revenue. If a natural monopoly is sold without competition or strong regulation, prices may rise and investment may fall.", "example": "The UK sold British Telecom (1984), British Gas (1986), British Airways (1987) and British Steel (1988), raising more than £29 bn (Hoang p. 405).", "exam_tip": "Explain why privatization is market-based: it reduces the role of the state.", "related": ["Nationalization", "Deregulation"]}, {"term": "Nationalization", "level": "SL/HL", "definition": "The purchase or takeover of private-sector assets or firms by the government.", "explanation": "It is the opposite of privatization. Governments nationalize to rescue firms seen as vital, to control natural monopolies or for strategic reasons. It can protect jobs and stability but may weaken incentives to be efficient.", "example": "During the 2008 financial crisis the UK government took large stakes in banks such as RBS and Lloyds (Hoang p. 406).", "exam_tip": "Do not call nationalization a supply-side policy to boost competition.", "related": ["Privatization"]}, {"term": "Trade liberalization", "level": "SL/HL", "definition": "The reduction or removal of barriers to international trade, such as tariffs, quotas and subsidies to domestic producers.", "explanation": "Foreign competition forces domestic firms to become more efficient, and cheaper imported inputs lower costs. Some protected firms and workers lose out, so there are adjustment costs.", "example": "Japan has taxed rice imports at rates as high as 778% (Hoang p. 406); cutting this would expose its rice farmers to competition.", "exam_tip": "Link to the tariff diagram from Chapter 28 if you need a diagram.", "related": ["Deregulation", "Anti-monopoly regulation"]}, {"term": "Anti-monopoly regulation", "level": "SL/HL", "definition": "Laws and regulators that limit restrictive practices, block anti-competitive mergers and control the market power of dominant firms.", "explanation": "Competition keeps prices down and pushes firms to innovate. Regulators investigate firms with large market shares and can block mergers or fine firms for abusing their power.", "example": "The UK Competition and Markets Authority blocked the merger of Sainsbury's and Asda in 2019 (Hoang p. 407).", "exam_tip": "Use it as the competition policy that still needs a government role.", "related": ["Deregulation", "Trade liberalization"]}]}, {"name": "Market-based policies: labour market and incentives", "terms": [{"term": "Labour market flexibility", "level": "SL/HL", "definition": "The ability of firms to adjust wages, hours and the number of workers in response to changing economic conditions.", "explanation": "A flexible labour market lowers labour costs and helps firms hire, which can cut unemployment. The cost is less job security and lower pay for some workers, an equity constraint.", "example": "Zero-hours contracts and easier hiring and firing rules make labour markets more flexible but less secure.", "exam_tip": "Name the three syllabus reforms: union power, unemployment benefits, minimum wages.", "related": ["Labour union", "Unemployment benefits", "Minimum wage"]}, {"term": "Labour union", "level": "SL/HL", "definition": "An organization of workers that bargains collectively with employers over pay and working conditions.", "explanation": "Strong unions can push wages above the market level and resist changes in working practices, raising costs. Laws that limit strikes aim to increase flexibility, but unions also protect workers from unfair treatment.", "example": "UK laws in the 1980s required secret ballots before strikes and reduced union membership.", "exam_tip": "Evaluate with the equity effect on low-paid workers.", "related": ["Labour market flexibility"]}, {"term": "Unemployment benefits", "level": "SL/HL", "definition": "Transfer payments to people who are able and willing to work but cannot find a job.", "explanation": "If benefits are high compared with wages, some people may search less hard for work. Cutting benefits raises the incentive to take a job, reducing voluntary and frictional unemployment, but it increases hardship for the unemployed.", "example": "Many countries pay benefits only for a limited period and require claimants to show they are looking for work.", "exam_tip": "Say which type of unemployment the policy reduces.", "related": ["Labour market flexibility", "Minimum wage"]}, {"term": "Minimum wage", "level": "SL/HL", "definition": "The lowest wage per time period that employers may legally pay; set above the equilibrium wage it creates a surplus of labour.", "explanation": "At Wm, more people want to work (Ns) than firms want to hire (Nd), so unemployment is Ns minus Nd (Fig 26.6). Abolishing it lowers labour costs. How many jobs are lost depends on the wage elasticity of demand for labour, and on whether employers have monopsony power.", "example": "Germany introduced a minimum wage of €8.50 an hour in 2015 and raised it to €12 in 2022; studies found little overall job loss.", "exam_tip": "Label the axes wage rate and quantity of labour, and the gap Ns − Nd as unemployment.", "related": ["Labour market flexibility", "Unemployment benefits"]}, {"term": "Incentive-related policies", "level": "SL/HL", "definition": "Cuts in personal income tax, business (corporation) tax and capital gains tax designed to encourage work, enterprise and investment.", "explanation": "Lower taxes raise the reward for working, starting firms and investing, so labour supply and capital can grow. They also raise disposable income, so AD rises first. They cost tax revenue and tend to benefit higher earners most.", "example": "Hong Kong's income tax rates are 2–17%, with no capital gains tax; Sweden's top income tax rate is about 57% (Hoang p. 409).", "exam_tip": "Show both the demand-side and the supply-side effect of a tax cut.", "related": ["Market-based supply-side policies"]}]}, {"name": "Interventionist policies", "terms": [{"term": "Interventionist supply-side policies", "level": "SL/HL", "definition": "Policies in which the government acts directly to raise productive capacity, such as spending on education, healthcare, R&D, infrastructure and industrial policy.", "explanation": "They fix market failures: markets under-provide education, research and infrastructure because of positive externalities. Their strength is direct support for what matters for growth; their constraints are high costs and long time lags.", "example": "South Korea's long-term investment in education and in strategic industries such as electronics.", "exam_tip": "Explain the demand-side effect first and the LRAS effect later (Figs 26.11 and 26.12).", "related": ["Human capital", "Research and development (R&D)", "Infrastructure", "Industrial policy"]}, {"term": "Human capital", "level": "SL/HL", "definition": "The skills, knowledge, experience and health of the workforce, which determine labour productivity.", "explanation": "Education, training and healthcare raise the quality of labour, so each worker produces more. Benefits take many years to appear but also improve equity by widening opportunity.", "example": "Norway has about 5.5 doctors per 1,000 people, against about 1.9 in Turkey (Hoang Table 26.1, p. 411).", "exam_tip": "Link human capital to labour productivity and an LRAS shift.", "related": ["Interventionist supply-side policies"]}, {"term": "Research and development (R&D)", "level": "SL/HL", "definition": "Activities to invent, improve and innovate products and production processes.", "explanation": "R&D creates new technology, which raises productivity and potential output. Because firms cannot capture all the benefits, markets under-invest, so governments fund research or give tax credits.", "example": "Products such as smartphones, energy-saving light bulbs and electric cars came from R&D (Hoang pp. 411–412).", "exam_tip": "Explain the positive externality that justifies government support.", "related": ["Industrial policy", "Interventionist supply-side policies"]}, {"term": "Infrastructure", "level": "SL/HL", "definition": "The physical and organizational facilities an economy needs to function, such as transport, telecommunications, power, waste and sewage systems.", "explanation": "Good infrastructure cuts costs for every firm and connects workers to jobs. Building it raises AD at once; the capacity effect comes later. Projects are expensive and often run late.", "example": "Wireless broadband networks lower the costs of doing business and of finding work (Hoang p. 412).", "exam_tip": "Show AD rising during construction and LRAS rising once it is in use.", "related": ["Interventionist supply-side policies"]}, {"term": "Industrial policy", "level": "SL/HL", "definition": "Targeted government support, such as subsidies, tax breaks and public investment, for industries considered important for growth and employment.", "explanation": "It aims to build strategic or emerging industries faster than the market would. The risk is government failure: officials may back the wrong firms, and other countries may answer with subsidies of their own.", "example": "The US CHIPS and Science Act of 2022 provided about $52 bn of support for semiconductor manufacturing and research.", "exam_tip": "Industrial policy is interventionist, not a competition policy.", "related": ["Research and development (R&D)", "Interventionist supply-side policies"]}]}, {"name": "Evaluating supply-side policies", "terms": [{"term": "Vested interest", "level": "SL/HL", "definition": "A personal stake that an individual or group has in a policy outcome, which may lead them to resist reforms.", "explanation": "Firms protected by regulation, workers in state firms and even governments that own firms may lobby against reforms that would cut their profits, jobs or revenue. This slows or blocks market-based policies.", "example": "The Hong Kong government owns a majority stake in Hong Kong Disneyland and is the main shareholder in the MTR rail company (Hoang pp. 415–416).", "exam_tip": "Name the group that would lose and how it could block the reform.", "related": ["Time lag", "Market-based supply-side policies"]}, {"term": "Time lag", "level": "SL/HL", "definition": "The delay between introducing a policy and its full effect on the economy.", "explanation": "Supply-side policies have long lags: a school reform may take more than a decade to raise productivity, and infrastructure takes years to build. Governments facing elections may therefore prefer quicker, demand-side policies.", "example": "New semiconductor factories announced in the USA in 2022 were expected to take several years to start production.", "exam_tip": "Compare lags with demand-side policy when you evaluate.", "related": ["Vested interest", "Interventionist supply-side policies"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('supplysidelab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch26.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

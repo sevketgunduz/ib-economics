@@ -1,0 +1,587 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Government Debt Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.cpt input{width:100%;min-width:64px;font:14px var(--mono);padding:5px 7px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);text-align:right}
+.cpt td{vertical-align:middle}
+.small{font-size:12.5px;margin-top:8px}
+.legend{font-size:12.5px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Government Debt Lab <span>IB Economics 3.3 · Hoang Ch 21 · HL only</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <span class="badge b-hl">HL</span>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 21 · Higher Level</p><h1>How much government debt is too much?</h1>
+  <p class="lead">You will watch yearly deficits pile up into a stock of debt, compare debts fairly using the debt-to-GDP ratio, and work out what interest costs a government. Then you will test whether austerity really brings the debt ratio down.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 310–315. HL material is marked <span class="badge b-hl">HL</span>. This whole chapter is HL.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="flow"><div class="shead"><span class="num">02</span><h2>Deficit or debt? Flow or stock?</h2><p>A budget deficit is a <b>flow</b>: the gap between government spending and revenue in one year. Government debt is a <b>stock</b>: everything still owed from all the deficits of the past, minus any surpluses used to repay it (Hoang pp. 310–312). Sort each statement.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="fln"></span><span class="score" id="flsc"></span></div><p id="flq"></p>
+   <div class="row"><button class="btn" data-fl="def">Budget deficit (flow)</button><button class="btn" data-fl="sur">Budget surplus (flow)</button><button class="btn" data-fl="debt">Government debt (stock)</button></div><p class="fb" id="flfb"></p><div class="row"><button class="btn pri" id="flnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="bath"><div class="shead"><span class="num">03</span><h2>From deficits to debt</h2><p>Think of debt as water in a bath. Each year’s deficit pours more in; only a surplus lets some out. Whether the debt is a growing <i>burden</i> depends on how fast the economy grows too, so we divide by nominal GDP (Hoang pp. 311–312). Change the yearly balances and GDP figures.</p></div>
+ <div class="lab">
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-bd="0">Worked example</button><button class="btn" data-bd="1">Exit ticket: 75% start</button><button class="btn" data-bd="2">Recession, then recovery</button><button class="btn" data-bd="3">Shrinking deficits</button></div>
+  <div class="tblwrap"><table class="cpt"><thead><tr><th>$ billion</th><th>Year 0</th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>Year 4</th><th>Year 5</th></tr></thead><tbody>
+   <tr><td>Deficit (+) or surplus (−)</td><td>—</td><td><input type="number" id="bdb1" step="1" aria-label="Budget balance, year 1"></td><td><input type="number" id="bdb2" step="1" aria-label="Budget balance, year 2"></td><td><input type="number" id="bdb3" step="1" aria-label="Budget balance, year 3"></td><td><input type="number" id="bdb4" step="1" aria-label="Budget balance, year 4"></td><td><input type="number" id="bdb5" step="1" aria-label="Budget balance, year 5"></td></tr>
+   <tr><td>Nominal GDP</td><td><input type="number" id="bdy0" min="1" step="1" aria-label="Nominal GDP, year 0"></td><td><input type="number" id="bdy1" min="1" step="1" aria-label="Nominal GDP, year 1"></td><td><input type="number" id="bdy2" min="1" step="1" aria-label="Nominal GDP, year 2"></td><td><input type="number" id="bdy3" min="1" step="1" aria-label="Nominal GDP, year 3"></td><td><input type="number" id="bdy4" min="1" step="1" aria-label="Nominal GDP, year 4"></td><td><input type="number" id="bdy5" min="1" step="1" aria-label="Nominal GDP, year 5"></td></tr>
+   <tr><td>Government debt</td><td><input type="number" id="bdd0" min="0" step="1" aria-label="Government debt, year 0"></td><td id="bdk1"></td><td id="bdk2"></td><td id="bdk3"></td><td id="bdk4"></td><td id="bdk5"></td></tr>
+   <tr><td>Debt-to-GDP ratio</td><td id="bdr0"></td><td id="bdr1"></td><td id="bdr2"></td><td id="bdr3"></td><td id="bdr4"></td><td id="bdr5"></td></tr>
+  </tbody></table></div>
+  <div class="two" style="margin-top:14px"><div><div id="bdfig1"></div><p class="legend"><b style="color:var(--demand)">■ Debt carried over</b><b style="color:var(--supply)">■ Added by this year’s deficit</b><span class="muted">▭ Repaid from a surplus</span></p></div><div id="bdfig2"></div></div>
+  <dl class="read" id="bdread"></dl><p class="explain" id="bdx"></p>
+  <p class="muted small">Illustrative figures. The “Worked example” years 1–3 are the plan’s calculation (debt $500bn, GDP $1,000bn); years 4–5 extend it. Here the deficit includes interest payments, so debt next year = debt this year + deficit (or − surplus).</p>
+ </div>
+</section>
+
+<section class="step" id="ratio"><div class="shead"><span class="num">04</span><h2>Absolute debt or debt-to-GDP?</h2><p>A bigger economy earns more income and raises more tax, so it can carry a bigger debt. That is why debts are compared as a percentage of GDP: debt ÷ nominal GDP × 100 (Hoang p. 311, Table 21.2).</p></div>
+ <div class="lab">
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-ra="0">Spain vs Brazil (Table 21.2)</button><button class="btn" data-ra="1">USA vs Italy (Tables 21.1, 21.3)</button><button class="btn" data-ra="2">Same debt, different size</button></div>
+  <div class="two"><div><label class="ctl" for="raA"><span>Name of country A</span><input type="text" id="raA" class="nm" style="font:15px var(--sans);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)"></label>
+    <label class="ctl" for="raAd"><span>A: government debt ($ trillion)</span><input type="number" id="raAd" min="0" step="0.0001"></label><label class="ctl" for="raAy"><span>A: nominal GDP ($ trillion)</span><input type="number" id="raAy" min="0" step="0.01"></label></div>
+   <div><label class="ctl" for="raB"><span>Name of country B</span><input type="text" id="raB" class="nm" style="font:15px var(--sans);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)"></label>
+    <label class="ctl" for="raBd"><span>B: government debt ($ trillion)</span><input type="number" id="raBd" min="0" step="0.0001"></label><label class="ctl" for="raBy"><span>B: nominal GDP ($ trillion)</span><input type="number" id="raBy" min="0" step="0.01"></label></div></div>
+  <div class="two" style="margin-top:8px"><div id="rafig1"></div><div id="rafig2"></div></div>
+  <dl class="read" id="raread"></dl><p class="explain" id="rax"></p>
+  <p class="muted small">Spain and Brazil: Hoang Table 21.2, March 2020 (the book gives Spain as 91.07%; rounded correctly it is 91.08%). USA and Italy: debt from Table 21.1; GDP implied by the ratios in Table 21.3 (107% and 135%), so approximate. The 60% line is the EU’s reference value for government debt.</p>
+ </div>
+</section>
+
+<section class="step" id="cost"><div class="shead"><span class="num">05</span><h2>Debt servicing costs and credit ratings</h2><p>Interest on the debt must be paid every year, before any new school or hospital. Credit-rating agencies such as Moody’s, S&amp;P and Fitch judge how likely a government is to repay. A downgrade makes lenders demand a higher interest rate (Hoang pp. 313–314).</p></div>
+ <div class="lab lab2"><div><div id="cifig"></div><p class="muted small">Illustrative interest rates for each rating. Ratings of BB and below are “junk” (sub-investment grade).</p></div><div>
+  <div class="row" style="margin-bottom:8px"><button class="btn" data-ci="0">USA at 0.5% (p. 313)</button><button class="btn" data-ci="1">USA at 4.75% (p. 313)</button><button class="btn" data-ci="2">$800bn debt, 3% rate</button></div>
+  <p class="muted" style="font-size:13px;margin:6px 0">Or pick a credit rating:</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-cr="0">AAA</button><button class="btn" data-cr="1">AA</button><button class="btn" data-cr="2">A</button><button class="btn" data-cr="3">BBB</button><button class="btn" data-cr="4">BB</button><button class="btn" data-cr="5">B</button></div>
+  <label class="ctl" for="ciD"><span>Government debt ($ billion)</span><input type="number" id="ciD" min="0" step="10"></label>
+  <label class="ctl" for="ciR"><span>Average interest rate on the debt (%)</span><input type="range" id="ciR" min="0" max="12" step="0.25" value="3"><output id="ciRo"></output></label>
+  <label class="ctl" for="ciT"><span>Government revenue ($ billion a year)</span><input type="number" id="ciT" min="1" step="10"></label>
+  <dl class="read" id="ciread"></dl><p class="explain" id="cix"></p>
+  <p class="muted small"><b>Errata (p. 313):</b> $120bn a year is about $328.8 <i>million</i> a day, not $328,767. The 4.75% example uses a bank lending rate; the US government borrowed much more cheaply in 2020 (bond yields below 2%), so it shows what <i>could</i> happen. US federal revenue in 2020 was about $3.4tn.</p></div></div>
+</section>
+
+<section class="step" id="sustain"><div class="shead"><span class="num">06</span><h2>Is the debt sustainable? Growth, interest and austerity</h2><p>The debt ratio rises when the interest rate on the debt (r) is above nominal GDP growth (g), unless the government runs a primary surplus: revenue above spending <i>before</i> interest. Austerity (spending cuts and tax rises) raises the primary balance but, through the multiplier, also shrinks GDP, the bottom of the ratio (Hoang pp. 314–315).</p></div>
+ <div class="lab lab2"><div><div id="sufig"></div><p class="legend"><b style="color:var(--muted)">┄ No austerity</b><b style="color:var(--demand)">━ With austerity</b></p></div><div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" data-su="0">Greece-like, 2010</button><button class="btn" data-su="1">Japan-like</button><button class="btn" data-su="2">Growing out of debt</button><button class="btn" data-su="3">Rates rise</button></div>
+  <label class="ctl" for="sd0"><span>Debt today (% of GDP)</span><input type="range" id="sd0" min="20" max="250" step="5" value="145"><output id="sd0o"></output></label>
+  <label class="ctl" for="sr"><span>Interest rate on the debt, r (%)</span><input type="range" id="sr" min="0" max="10" step="0.25" value="4.5"><output id="sro"></output></label>
+  <label class="ctl" for="sg"><span>Nominal GDP growth, g (%)</span><input type="range" id="sg" min="-2" max="10" step="0.25" value="1"><output id="sgo"></output></label>
+  <label class="ctl" for="spb"><span>Primary balance before austerity (% of GDP)</span><input type="range" id="spb" min="-6" max="6" step="0.5" value="-5"><output id="spbo"></output></label>
+  <label class="ctl" for="sc"><span>Austerity: cuts and tax rises (% of GDP)</span><input type="range" id="sc" min="0" max="6" step="0.5" value="4"><output id="sco"></output></label>
+  <label class="ctl" for="sm"><span>Fiscal multiplier</span><input type="range" id="sm" min="0.2" max="2" step="0.1" value="1.5"><output id="smo"></output></label>
+  <dl class="read" id="suread"></dl><p class="explain" id="sux"></p>
+  <p class="muted small">Illustrative model. Each year: debt ratio × (1 + r) ÷ (1 + g) − primary balance. Austerity lowers GDP by multiplier × cuts in year 1 and half that in year 2, then GDP returns to trend; 40% of lost GDP is lost tax revenue.</p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Government Debt Lab · based on the IB Economics guide (3.3 Macroeconomic objectives – sustainable level of government (national) debt (HL only)) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 21: Tables 21.1–21.3 (absolute debt and debt-to-GDP ratios, March 2020), Fig 21.1 (Spain’s debt ratio), the US debt-servicing example (p. 313) and the discussion of credit ratings and austerity (pp. 313–315). The deficit, credit-rating, debt-dynamics and austerity models are illustrative; implied GDP figures for the USA and Italy are derived from Hoang’s tables and are approximate. Errata: on p. 313, $120bn a year is about $328.8 million a day, not $328,767; the 4.75% figure is a bank lending rate, not what the US government paid on its bonds in 2020.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='debtlab';
+const GOALS=[['I can distinguish a budget deficit (a flow) from government debt (a stock) and explain how one builds the other.',1],
+['I can calculate and interpret a debt-to-GDP ratio, and explain why it is better than absolute debt for comparisons.',1],
+['I can calculate debt servicing costs and explain how a credit rating affects them.',1],
+['I can explain how interest rates, growth and the primary balance decide whether debt is sustainable.',1],
+['I can evaluate austerity and the costs of high government debt for future taxes and spending.',1]];
+const TERMS=[['Budget deficit','When government spending exceeds government revenue in a given period, usually a year (G > T).',1],
+['Budget surplus','When government revenue exceeds government spending in a given period (T > G); it can be used to repay debt.',1],
+['Balanced budget','When government revenue equals government spending in a given period.',1],
+['Government (national) debt','The total a government owes to domestic and foreign lenders: past deficits minus past surpluses.',1],
+['Debt-to-GDP ratio','Government debt as a percentage of nominal GDP: (debt ÷ GDP) × 100.',1],
+['Sustainable debt','Debt that can be serviced from future income without huge tax rises, spending cuts, default or ever more borrowing.',1],
+['Primary balance','Government revenue minus spending excluding interest payments; a primary surplus helps reduce the debt ratio.',1],
+['Debt servicing costs','Interest payments plus repayment of the principal as loans fall due.',1],
+['Credit rating','An agency’s judgement (Moody’s, S&amp;P, Fitch) of a borrower’s ability and willingness to repay.',1],
+['Default','Failure to make interest or principal repayments on time.',1],
+['Government bond','A security the government sells to borrow money, paying regular interest and repaying the principal at maturity.',1],
+['Bond yield','The effective annual return on a bond; for a government, the cost of new borrowing.',1],
+['Austerity measures','Spending cuts and/or tax rises designed to reduce a budget deficit and the growth of debt.',1],
+['Opportunity cost of debt servicing','The health, education or infrastructure spending given up because revenue goes on interest.',1],
+['Crowding out','When heavy government borrowing raises interest rates and reduces private investment and consumption.',1]];
+const CASES=[['Spain and Brazil: similar debt, different burden','In March 2020 Spain’s government debt was about $1.33tn and Brazil’s about $1.11tn (Hoang Table 21.1, p. 311). Spain’s GDP was about $1.46tn and Brazil’s about $2.02tn.',
+ ['Calculate each debt-to-GDP ratio.','Whose debt is more affordable on this measure?','Why is the ratio alone not enough to judge affordability?'],
+ ['Spain: 1.3297 ÷ 1.46 × 100 ≈ 91.1%. Brazil: 1.1092 ÷ 2.02 × 100 ≈ 54.9%.','Brazil’s, because its debt is smaller relative to the income (and tax base) available to service it, even though the absolute amounts are similar.','Affordability also depends on interest rates (Brazil pays much higher yields than Spain), the currency the debt is in, who holds it and how fast the economy grows.']],
+['Greece: downgrade, bailout and austerity','Greece’s debt ratio rose above 150% of GDP after 2008. Rating agencies cut Greek bonds to junk, yields passed 20% in 2012, and Greece needed bailouts. In return it cut spending and raised taxes; unemployment reached about 27% in 2013 (Hoang pp. 314–315).',
+ ['How did the downgrade affect Greece’s debt?','Show the effect of austerity on the economy.','Did austerity cut the debt ratio quickly?'],
+ ['Lenders saw a higher risk of default and demanded higher yields, so debt servicing costs rose, adding to the deficit.','Cuts in G and higher T shift AD left; through the multiplier real GDP falls by more than the cuts, opening a deflationary gap and raising cyclical unemployment.','No: nominal GDP fell, so the ratio rose (the denominator shrank) even as borrowing slowed; Greek debt passed 175% of GDP. Many economists argue a slower adjustment would have done less damage.']],
+['Japan: about 238% and no crisis?','Japan’s government debt was about 238% of GDP in 2020, the highest in the world (Hoang p. 312), yet its 10-year bond yields were close to zero and it has never defaulted. Most Japanese government bonds are held by Japanese banks, pension funds and the Bank of Japan.',
+ ['What does a ratio of 238% mean?','Why can Japan carry such a high ratio?','What are the risks?'],
+ ['The government owes about $2.38 for every $1 of a year’s GDP.','Very low interest rates keep servicing costs small; the debt is in its own currency and mostly owed to domestic lenders, so a sudden stop in lending is unlikely.','If interest rates rise, servicing costs climb quickly; an ageing population raises pension and health spending while shrinking the tax base.']],
+['COVID-19: borrowing to protect the economy','In 2020 many governments ran record deficits. The US federal deficit was about $3.1tn, and US government debt rose above $27tn by the end of 2020. UK debt passed 100% of GDP.',
+ ['Why was the borrowing justified?','What future costs may follow?'],
+ ['Lockdowns cut consumption, investment and exports; without support AD would have fallen much further, with more bankruptcies and long-term unemployment. Borrowing was cheap, with interest rates near zero.','The deficits added to the stock of debt. When interest rates rose in 2022–23, servicing costs rose sharply, forcing choices between higher taxes and lower spending in future.']]];
+const MCQ=[['A government spends $420bn and collects $380bn in taxes this year. Which is correct?',['It has a budget surplus of $40bn','It has a budget deficit of $40bn, which adds to its debt','Its government debt is $40bn','Its debt falls by $40bn'],1,'G > T, so there is a $40bn deficit (a flow). Borrowing to cover it adds $40bn to the stock of debt.',1],
+['Government debt is best described as',['the gap between spending and revenue this year','the accumulation of past deficits minus past surpluses','the interest paid on loans each year','the value of government bonds sold this year'],1,'Debt is a stock built up over many years; the deficit is the annual flow.',1],
+['Debt is $300bn and nominal GDP is $500bn. The debt-to-GDP ratio is',['40%','60%','167%','$200bn'],1,'300 ÷ 500 × 100 = 60%.',1],
+['A country’s budget deficit falls from 6% to 3% of GDP. Its government debt',['falls','is unchanged','still rises, but more slowly','becomes zero'],2,'Any deficit still adds to debt. Only a surplus reduces the stock of debt.',1],
+['Why is the debt-to-GDP ratio used to compare countries?',['It shows the debt in US dollars','It relates debt to the income available to service it','It includes private debt','It ignores interest rates'],1,'A larger economy can carry a larger debt; the ratio adjusts for size.',1],
+['After a credit downgrade, a government is most likely to face',['lower bond yields','higher interest rates on new borrowing','an automatic budget surplus','lower debt servicing costs'],1,'Lenders see more risk of default and demand a higher yield, raising servicing costs.',1],
+['US debt of $24tn at an interest rate of 0.5% costs about',['$12bn a year','$120bn a year, about $329 million a day','$1.2tn a year','$328,767 a day'],1,'24,000bn × 0.005 = $120bn; ÷ 365 ≈ $328.8 million a day. The book’s “$328,767 a day” is a misprint.',1],
+['The debt ratio can fall while the government runs a deficit if',['nominal GDP grows faster than the debt','interest rates rise','the currency depreciates','tax revenue falls'],0,'The ratio is debt ÷ GDP; if the denominator grows faster, the ratio falls.',1],
+['Why might austerity raise the debt-to-GDP ratio in the short run?',['It increases government spending','Spending cuts reduce AD and GDP through the multiplier, shrinking the denominator','It lowers interest rates','It always causes default'],1,'If GDP falls by more than debt growth slows, the ratio rises, as in Greece after 2010.',1],
+['Which is an opportunity cost of high debt servicing?',['Higher private investment','Less revenue available for health and education','A higher credit rating','Lower bond yields'],1,'Revenue spent on interest cannot fund public services or investment.',1]];
+const QF=[['Define a budget deficit.','When government spending is greater than government revenue in a given year.',1],
+['What is government (national) debt?','The total amount the government owes: the accumulation of past deficits minus past surpluses.',1],
+['How does a budget deficit affect national debt?','It adds to it, because the government borrows to cover the gap.',1],
+['Debt = $300bn, GDP = $500bn. What is the debt-to-GDP ratio?','60%.',1],
+['Why is the debt-to-GDP ratio better than absolute debt for comparisons?','It relates debt to the size of the economy, and so to the income available to service it.',1],
+['Name the three costs of high government debt in the IB guide.','Debt servicing costs, credit ratings, and impacts on future taxation and government spending.',1],
+['What are debt servicing costs?','Interest payments plus repayment of the principal on government debt.',1],
+['How does a credit downgrade affect a government?','Lenders see higher risk, so interest rates on new borrowing rise, increasing servicing costs.',1],
+['Give one opportunity cost of high interest payments.','Less money for public services such as health, education or infrastructure.',1],
+['Why might austerity fail to cut the debt ratio?','Spending cuts reduce AD and GDP through the multiplier, so the denominator falls.',1],
+['Can the debt ratio fall while the government runs a deficit?','Yes, if nominal GDP grows faster than the debt.',1],
+['Why can Japan sustain a debt ratio above 200%?','Very low interest rates, debt in its own currency, and mostly domestic creditors.',1]];
+const MI=[['“A budget deficit and national debt are the same thing.”','The deficit is a yearly flow; the debt is the accumulated stock. Deficits add to debt.'],
+['“A country with a larger debt is always in more trouble.”','Compare debt to GDP. The USA owes far more than Italy in dollars, but Italy’s debt ratio is higher. Interest rates and who holds the debt matter too.'],
+['“Deficits are always harmful.”','In a recession a deficit supports AD, jobs and future tax revenue (Hoang p. 315).'],
+['“Budget surpluses are always good.”','A surplus may mean taxes are higher than needed or that public investment is too low.'],
+['“Austerity always reduces the debt-to-GDP ratio.”','If cuts make GDP fall, the ratio can rise, at least in the short run.'],
+['“A smaller deficit means the debt is falling.”','Debt still rises while there is any deficit; only a surplus reduces it.'],
+['“Paying off debt quickly has no costs.”','Spending cuts and tax rises have opportunity costs and often hit low-income households hardest, and leave the government less able to respond to a crisis.']];
+const EX=[['Paper 1 (a) [10]','Explain the relationship between a budget deficit and government (national) debt.',['Define both: the deficit is an annual flow (G > T); the debt is the accumulated stock.','Deficits are financed by borrowing (selling bonds), so each deficit adds to the debt; surpluses can be used to repay it.','Interest on the debt is part of spending, so high debt can widen future deficits.','Use the debt-to-GDP ratio: the ratio can fall even with a deficit if nominal GDP grows faster than debt.','A diagram is not essential; a clear numerical example or the deficit/debt chart earns credit.']],
+['Paper 1 (b) [15]','Using real-world examples, evaluate the view that a high level of government debt is always harmful to an economy.',['Costs: servicing costs and their opportunity cost, credit downgrades and higher yields, future tax rises or spending cuts, crowding out, risk of default (Greece).','Benefits: borrowing in a recession supports AD and protects potential output (COVID-19); borrowing for productive investment can raise future growth and tax revenue.','Evaluate: it depends on interest rates vs growth, the currency of the debt, who holds it (Japan), and what the money was spent on.','Use real data: Japan about 238%, Greece about 181%, Spain over 100% in 2014.','A justified conclusion: “high” debt is harmful when servicing costs crowd out spending or markets lose confidence, not at a single threshold.']],
+['Paper 2 [2]','Using the data provided, calculate the country’s debt-to-GDP ratio in 2020.',['Ratio = government debt ÷ nominal GDP × 100, with both in the same units.','Show the working and give the answer as a percentage (e.g. 1.3297 ÷ 1.46 × 100 ≈ 91.1%).']],
+['Paper 2 [4]','Explain how a downgrade in a country’s credit rating could affect its government’s ability to finance public services.',['A downgrade signals higher default risk, so lenders demand higher yields on government bonds.','Debt servicing costs rise, so more revenue goes on interest.','The opportunity cost: less revenue for health, education or infrastructure, or higher taxes.','Possible vicious circle: higher deficits lead to further downgrades.']],
+['Paper 3 HL [10]','Using the data provided on debt, deficits, bond yields and unemployment, recommend whether the government should introduce austerity measures now or delay them.',['Calculate the relevant ratios from the data (debt ratio, interest as % of revenue).','Compare r and g: if r > g and yields are rising, delay is risky; if unemployment is high and yields are low, cuts may be self-defeating through the multiplier.','Consider credit ratings and market confidence, and the effect on low-income households.','Make a clear recommendation (e.g. a gradual, credible plan that starts when unemployment falls) and justify it with the data.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0}, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const unpress=sel=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',false));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const rnd=(v,d)=>{const m=Math.pow(10,d),r=Math.round(+(v*m).toFixed(6))/m;return r===0?0:r};
+const sg=(v,d)=>{const r=rnd(v,d);return (r<0?'−':'')+Math.abs(r).toLocaleString(undefined,{maximumFractionDigits:d})};
+const F1=v=>sg(v,1), F2=v=>sg(v,2), pc1=v=>sg(v,1)+'%';
+const bn=v=>{const a=Math.abs(v),s=v<0?'−$':'$';return a>=1000?s+sg(a/1000,2)+'tn':s+sg(a,1)+'bn'};
+const niceMax=m=>{if(!(m>0))m=1;const raw=m/5,p=Math.pow(10,Math.floor(Math.log10(raw))),q=raw/p,step=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p;return [Math.ceil(m/step-1e-9)*step,step]};
+const yTicks=(G,ym,stp,fmt)=>{for(let j=1;j*stp<ym-1e-9;j++)G.yt(j*stp,fmt(j*stp))};
+const short=s=>{s=String(s).trim()||'?';return esc(s.length>12?s.slice(0,11)+'…':s)};
+
+/* 02 flow or stock sorter */
+const FL=shuffle([['In 2020 the US federal government spent about $3.1 trillion more than it collected.','def','Spending above revenue in one year: a deficit.'],
+['US government debt: $23.41 trillion in March 2020 (Hoang Table 21.1).','debt','A total owed at a point in time: a stock.'],
+['Spain’s debt passed 100% of GDP in 2014 (Hoang Fig 21.1).','debt','The accumulated amount owed, measured relative to GDP.'],
+['Germany collected more in taxes than it spent in 2019.','sur','Revenue above spending in one year: a surplus.'],
+['Norway’s oil revenues usually leave its government with more income than spending each year.','sur','T > G each year: a surplus, which Norway saves in its oil fund.'],
+['Japan’s government owes about 238% of a year’s GDP (Hoang p. 312).','debt','A ratio of a stock (debt) to a flow (GDP).'],
+['COVID-19 support packages pushed spending far above tax revenue in 2020.','def','A deficit for that year, which then added to debt.'],
+['The total that Italy owes to bondholders at home and abroad.','debt','Everything still owed: the stock of debt.'],
+['G − T = $40bn this year.','def','A positive gap between spending and revenue in one year.'],
+['T − G = $25bn this year, used to repay bonds as they mature.','sur','A surplus: it can reduce the stock of debt.'],
+['The sum of all past deficits minus all past surpluses.','debt','This is the definition of the national debt.'],
+['In a recession tax revenue falls while unemployment benefits rise, so spending exceeds revenue.','def','A cyclical deficit for that year.'],
+['Greece’s national debt in euros, 2007–20 (Hoang Fig 21.5).','debt','A series of stock values over time.']],5);
+const FLL={def:'Budget deficit (flow)',sur:'Budget surplus (flow)',debt:'Government debt (stock)'};
+
+/* 03 deficits to debt */
+const BDP=[[500,1000,[40,50,30,20,-10],[1040,1060,1110,1150,1190]],
+ [900,1200,[60,45,30,15,0],[1260,1310,1360,1410,1460]],
+ [800,1000,[150,90,50,20,-10],[940,1010,1060,1100,1140]],
+ [600,1000,[80,60,40,20,10],[1020,1040,1061,1082,1104]]];
+function loadBd(i){const p=BDP[i];setv('#bdd0',p[0]);setv('#bdy0',p[1]);p[2].forEach((v,k)=>setv('#bdb'+(k+1),v));p[3].forEach((v,k)=>setv('#bdy'+(k+1),v));drawBd()}
+function drawBd(){const Y=[0,1,2,3,4,5].map(k=>num('#bdy'+k)),B=[0,1,2,3,4,5].map(k=>k?num('#bdb'+k):0),D=[Math.max(0,num('#bdd0'))];
+ for(let k=1;k<=5;k++)D.push(Math.max(0,D[k-1]+B[k]));
+ const R=D.map((d,k)=>Y[k]>0?d/Y[k]*100:null);
+ for(let k=1;k<=5;k++)$('#bdk'+k).textContent=F1(D[k]);
+ R.forEach((r,k)=>{$('#bdr'+k).textContent=r==null?'—':F1(r)+'%'});
+ const [ym,stp]=niceMax(Math.max(1,...D)*1.15);
+ const G=Plot({xmax:6.6,ymax:ym,xl:'',yl:'Government debt ($bn)',h:320,L:58});yTicks(G,ym,stp,v=>sg(v,0));
+ D.forEach((d,k)=>{const x=k+.8,x0=x-.3,x1=x+.3;
+  if(k===0||d>=D[k-1]){const base=k===0?d:D[k-1];G.bar(x,.6,base,'');if(k>0&&d>base)G.poly([[x0,base],[x1,base],[x1,d],[x0,d]],'bar dim')}
+  else{G.bar(x,.6,d,'');G.poly([[x0,d],[x1,d],[x1,D[k-1]],[x0,D[k-1]]],'ghost')}
+  G.xt(x,'Y'+k)});
+ $('#bdfig1').innerHTML=G.svg('Government debt each year');
+ const ok=R.filter(r=>r!=null);
+ if(ok.length){const [ym2,st2]=niceMax(Math.max(...ok)*1.2);const H=Plot({xmax:6.6,ymax:ym2,xl:'',yl:'Debt-to-GDP ratio (%)',h:320,L:50});yTicks(H,ym2,st2,v=>sg(v,0));
+  const pts=R.map((r,k)=>[k+.8,r]).filter(p=>p[1]!=null);H.pts(pts,'s');pts.forEach(p=>H.dot(p[0],p[1]));
+  const f=pts[0],l=pts[pts.length-1];H.text(f[0],f[1]+ym2*.05,F1(f[1])+'%','note','middle');if(pts.length>1)H.text(l[0],l[1]+ym2*.05,F1(l[1])+'%','note','middle');
+  R.forEach((r,k)=>H.xt(k+.8,'Y'+k));$('#bdfig2').innerHTML=H.svg('Debt-to-GDP ratio each year')}
+ else $('#bdfig2').innerHTML=Plot({xmax:6.6,ymax:100,xl:'',yl:'Debt-to-GDP ratio (%)',h:320,L:50}).svg('No ratio');
+ const borrowed=B.reduce((s,b)=>s+Math.max(0,b),0),repaid=B.reduce((s,b)=>s+Math.max(0,-b),0);
+ $('#bdread').innerHTML=`<dt>Total borrowed (deficits), years 1–5</dt><dd>${bn(borrowed)}</dd><dt>Total repaid (surpluses)</dt><dd>${bn(repaid)}</dd><dt>Debt, year 0 → year 5</dt><dd>${bn(D[0])} → ${bn(D[5])}</dd><dt>Debt-to-GDP ratio, year 0 → year 5</dt><dd>${R[0]==null?'—':F1(R[0])+'%'} → ${R[5]==null?'—':F1(R[5])+'%'}</dd>`;
+ let x='';
+ if(R.some(r=>r==null))x+='Nominal GDP must be above 0 in every year to calculate a ratio. ';
+ if(R[0]!=null&&R[1]!=null)x+=D[0]+B[1]<0?`In year 1 the surplus of ${bn(-B[1])} is larger than the ${bn(D[0])} debt, so debt falls to $0 and the ratio to 0%. `:`In year 1 debt becomes ${bn(D[0])} ${B[1]>=0?'+':'−'} ${bn(Math.abs(B[1]))} = ${bn(D[1])}, and the ratio ${bn(D[1])} ÷ ${bn(Y[1])} × 100 = ${F1(R[1])}%. `;
+ let k1=0;for(let k=2;k<=5;k++)if(B[k]>0&&B[k]<B[k-1]){k1=k;break}
+ if(k1)x+=`In year ${k1} the deficit shrank from ${bn(B[k1-1])} to ${bn(B[k1])}, yet debt still rose: a smaller deficit only slows the growth of debt. `;
+ let k2=0;for(let k=1;k<=5;k++)if(B[k]>0&&R[k]!=null&&R[k-1]!=null&&rnd(R[k],1)<rnd(R[k-1],1)&&D[k-1]>0){k2=k;break}
+ if(k2)x+=`In year ${k2} the government still borrowed, but the ratio fell, because nominal GDP grew ${F1((Y[k2]/Y[k2-1]-1)*100)}% while debt grew only ${F1((D[k2]/D[k2-1]-1)*100)}%. `;
+ let k3=0;for(let k=1;k<=5;k++)if(B[k]<0&&R[k]!=null&&R[k-1]!=null&&rnd(R[k],1)>rnd(R[k-1],1)){k3=k;break}
+ if(k3)x+=`In year ${k3} there was a surplus, yet the ratio rose, because GDP fell faster than the debt. `;
+ if(repaid>0&&!k3)x+='Only a surplus reduces the stock of debt. ';
+ if(D.some((d,k)=>k>0&&d===0&&D[k-1]+B[k]<0))x+='The surplus was bigger than the remaining debt: the debt is fully repaid (shown as 0) and the extra is saved. ';
+ if(R[4]!=null&&R[5]!=null&&D[4]>0&&Y[4]>0&&B[5]>0)x+=`In the last year debt grew ${F1((D[5]/D[4]-1)*100)}% and GDP ${F1((Y[5]/Y[4]-1)*100)}%, so the ratio ${rnd(R[5],1)>rnd(R[4],1)?'rose':rnd(R[5],1)<rnd(R[4],1)?'fell':'stayed the same'}.`;
+ if(!x)x='Change the balances to see how deficits and surpluses move the stock of debt.';
+ $('#bdx').innerHTML=x}
+['#bdd0','#bdy0','#bdy1','#bdy2','#bdy3','#bdy4','#bdy5','#bdb1','#bdb2','#bdb3','#bdb4','#bdb5'].forEach(id=>$(id).addEventListener('input',()=>{unpress('[data-bd]');drawBd()}));
+$$('[data-bd]').forEach(b=>b.addEventListener('click',()=>{pressOnly('[data-bd]',b);loadBd(+b.dataset.bd)}));
+
+/* 04 absolute vs ratio */
+const RAP=[['Spain',1.3297,1.46,'Brazil',1.1092,2.02],['USA',23.41,21.88,'Italy',2.65,1.96],['Country A',1,0.8,'Country B',1,2.5]];
+function drawRa(){const nA=$('#raA').value,nB=$('#raB').value,dA=Math.max(0,num('#raAd')),yA=Math.max(0,num('#raAy')),dB=Math.max(0,num('#raBd')),yB=Math.max(0,num('#raBy'));
+ const A=short(nA),B=short(nB),rA=yA>0?dA/yA*100:null,rB=yB>0?dB/yB*100:null;
+ let [ym,stp]=niceMax(Math.max(dA,dB,.1)*1.2);const G=Plot({xmax:3,ymax:ym,xl:'',yl:'Debt ($ trillion)',h:300,L:56});yTicks(G,ym,stp,v=>sg(v,2));
+ G.bar(1,.6,dA,'',sg(dA,2));G.bar(2,.6,dB,'dim',sg(dB,2));G.xt(1,A);G.xt(2,B);$('#rafig1').innerHTML=G.svg('Absolute government debt');
+ const mr=Math.max(rA||0,rB||0,110);[ym,stp]=niceMax(mr*1.15);const H=Plot({xmax:3,ymax:ym,xl:'',yl:'Debt-to-GDP ratio (%)',h:300,L:50});yTicks(H,ym,stp,v=>sg(v,0));
+ H.seg(0,60,3,60,'ghost');H.text(2.97,61.5+ym*.01,'60%','note','end');H.seg(0,100,3,100,'ghost');H.text(2.97,101.5+ym*.01,'100%','note','end');
+ if(rA!=null)H.bar(1,.6,rA,'',F1(rA)+'%');if(rB!=null)H.bar(2,.6,rB,'dim',F1(rB)+'%');H.xt(1,A);H.xt(2,B);$('#rafig2').innerHTML=H.svg('Debt-to-GDP ratio');
+ const per=r=>r==null?'—':'$'+sg(r/100,2);
+ $('#raread').innerHTML=`<dt>${A}: debt-to-GDP</dt><dd>${rA==null?'—':F2(rA)+'%'}</dd><dt>${B}: debt-to-GDP</dt><dd>${rB==null?'—':F2(rB)+'%'}</dd><dt>${A} owes per $1 of yearly GDP</dt><dd>${per(rA)}</dd><dt>${B} owes per $1 of yearly GDP</dt><dd>${per(rB)}</dd>`;
+ let x;
+ if(rA==null||rB==null)x='Enter a GDP above 0 for both countries: the ratio divides by GDP. ';
+ else{x=`${A}: ${sg(dA,4)} ÷ ${sg(yA,2)} × 100 = <b>${F2(rA)}%</b>. ${B}: ${sg(dB,4)} ÷ ${sg(yB,2)} × 100 = <b>${F2(rB)}%</b>. `;
+  const big=dA>=dB?A:B,small=dA>=dB?B:A,rBig=dA>=dB?rA:rB,rSmall=dA>=dB?rB:rA;
+  if(rnd(dA,4)===rnd(dB,4))x+=`Both owe the same amount, but ${rA<rB?A:B} has the bigger economy, so its debt is the lighter burden. `;
+  else if(rBig<rSmall)x+=`${big} owes more in dollars, yet its debt is <i>more</i> affordable: relative to its economy it is smaller. Absolute figures alone would give the wrong answer. `;
+  else x+=`${big} owes more in dollars and also has the higher ratio, so on both measures its debt is the heavier burden. `;
+  const hi=Math.max(rA,rB);x+=hi>=200?'A ratio above 200% is rare: only Japan was this high in Hoang’s Table 21.3 (238%). ':hi>=100?'A ratio above 100% means the debt is larger than a whole year’s output, like Greece (181%), Italy (135%) or the USA (107%) in Table 21.3. ':'';}
+ x+='The ratio is still only a start: affordability also depends on the interest rate, how fast GDP grows, which currency the debt is in and who holds it.';
+ $('#rax').innerHTML=x}
+['#raA','#raB','#raAd','#raAy','#raBd','#raBy'].forEach(id=>$(id).addEventListener('input',()=>{unpress('[data-ra]');drawRa()}));
+$$('[data-ra]').forEach(b=>b.addEventListener('click',()=>{const p=RAP[+b.dataset.ra];['#raA','#raAd','#raAy','#raB','#raBd','#raBy'].forEach((id,j)=>setv(id,p[j]));pressOnly('[data-ra]',b);drawRa()}));
+
+/* 05 debt servicing and ratings */
+const CIP=[[24000,0.5,3420],[24000,4.75,3420],[800,3,400]];
+const CRR=[1.5,2.5,3.5,5,7,10],CRN=['AAA','AA','A','BBB','BB','B'];
+const ratingOf=r=>r<=2?'AAA':r<=3?'AA':r<=4?'A':r<=6?'BBB':r<=8.5?'BB (junk)':'B or lower (junk)';
+function drawCi(){const D=Math.max(0,num('#ciD')),r=num('#ciR'),T=num('#ciT');$('#ciRo').textContent=sg(r,2)+'%';
+ const I=D*r/100,I2=D*(r+2)/100,day=I/365,sh=T>0?I/T*100:null,sh2=T>0?I2/T*100:null;
+ const dayS=day<1?'$'+sg(day*1000,1)+' million':'$'+sg(day,2)+'bn';
+ if(sh==null){$('#cifig').innerHTML=Plot({xmax:3,ymax:20,xl:'',yl:'Interest as % of revenue',h:300}).svg('No revenue');}
+ else{const [ym,stp]=niceMax(Math.max(sh2,5)*1.25);const G=Plot({xmax:3,ymax:ym,xl:'',yl:'Interest as % of revenue',h:300});yTicks(G,ym,stp,v=>sg(v,1)+'%');
+  G.bar(1,.6,sh,'',F1(sh)+'%');G.bar(2,.6,sh2,'dim',F1(sh2)+'%');G.xt(1,'At '+sg(r,2)+'%');G.xt(2,'At '+sg(r+2,2)+'%');
+  $('#cifig').innerHTML=G.svg('Interest payments as a share of government revenue')}
+ $('#ciread').innerHTML=`<dt>Interest a year</dt><dd>${bn(I)}</dd><dt>Interest a day</dt><dd>${dayS}</dd><dt>Share of revenue</dt><dd>${sh==null?'—':F1(sh)+'%'}</dd><dt>After a 2-point rise in the rate</dt><dd>${bn(I2)} (${sh2==null?'—':F1(sh2)+'%'})</dd><dt>Rate typical of a rating of</dt><dd>${ratingOf(r)}</dd>`;
+ let x;
+ if(D===0)x='With no debt there is no interest to pay. Enter a debt to see the servicing cost. ';
+ else{x=`Interest = ${bn(D)} × ${sg(r,2)}% = <b>${bn(I)}</b> a year, about ${dayS} a day. `;
+  if(r===0)x+='At a zero interest rate the debt costs nothing to service for now, but rates can rise. ';
+  if(sh!=null&&r>0)x+=`That is ${F1(sh)}% of revenue: money that cannot be spent on health, education or infrastructure (the opportunity cost of debt servicing). `;
+  if(sh2!=null)x+=`If a downgrade raised the rate by 2 points, interest would rise by ${bn(I2-I)} a year to ${F1(sh2)}% of revenue, to be paid for by higher taxes, spending cuts or more borrowing. `;
+  if(sh!=null)x+=sh>=20?'Above about a fifth of revenue, lenders start to fear default and demand still higher rates: a vicious circle, as Greece found when its yields passed 20% in 2012. ':sh>=10?'This is a heavy burden that limits what the government can do in a crisis. ':sh>0?'This is manageable, especially if the borrowing paid for productive investment. ':'';
+  if(r>=6.5)x+='At junk-level rates many investors will not lend at all, and high government borrowing pushes up interest rates across the economy, crowding out private investment. ';
+  x+='Debt servicing also means repaying the principal as bonds mature; governments usually borrow again to do this, which is risky when rates are high.'}
+ if(T<=0)x+=' Enter revenue above 0 to see the share of revenue.';
+ $('#cix').innerHTML=x}
+['#ciD','#ciR','#ciT'].forEach(id=>$(id).addEventListener('input',()=>{unpress('[data-ci]');unpress('[data-cr]');drawCi()}));
+$$('[data-ci]').forEach(b=>b.addEventListener('click',()=>{CIP[+b.dataset.ci].forEach((v,j)=>setv(['#ciD','#ciR','#ciT'][j],v));pressOnly('[data-ci]',b);unpress('[data-cr]');drawCi()}));
+$$('[data-cr]').forEach(b=>b.addEventListener('click',()=>{setv('#ciR',CRR[+b.dataset.cr]);pressOnly('[data-cr]',b);unpress('[data-ci]');drawCi()}));
+
+/* 06 sustainability and austerity */
+const SUP=[[145,4.5,1,-5,4,1.5],[240,0.5,1.5,-3,0,1],[60,3,6,-1,0,1],[100,5,3.5,-1,1.5,0.8]];
+const SUI=['#sd0','#sr','#sg','#spb','#sc','#sm'];
+function path(d0,r,g,pb,c,m){const D=[d0/100],R=[d0];
+ for(let t=1;t<=10;t++){const L=t===1?1-m*c/100:t===2?1-m*c/200:1,y=Math.pow(1+g/100,t)*L,PB=pb+c-0.4*(1-L)*100,d=Math.max(0,D[t-1]*(1+r/100)-PB/100*y);D.push(d);R.push(d/y*100)}
+ return R}
+function drawSu(){const d0=num('#sd0'),r=num('#sr'),g=num('#sg'),pb=num('#spb'),c=num('#sc'),m=num('#sm');
+ $('#sd0o').textContent=sg(d0,0)+'%';$('#sro').textContent=sg(r,2)+'%';$('#sgo').textContent=sg(g,2)+'%';$('#spbo').textContent=(pb>0?'+':'')+sg(pb,1)+'%';$('#sco').textContent=sg(c,1)+'%';$('#smo').textContent=sg(m,1);
+ const B=path(d0,r,g,pb,0,m),A=path(d0,r,g,pb,c,m),stab=d0*(r-g)/(100+g);
+ const [ym,stp]=niceMax(Math.max(...A,...B,1)*1.12);const G=Plot({xmax:10,ymax:ym,xl:'Years',yl:'Debt (% of GDP)'});yTicks(G,ym,stp,v=>sg(v,0)+'%');[2,4,6,8,10].forEach(t=>G.xt(t,t));
+ if(ym>100){G.seg(0,100,10,100,'guide');G.text(.2,100+ym*.015,'100% of GDP','note')}
+ if(c>0)G.pts(B.map((v,t)=>[t,v]),'ghost');G.pts(A.map((v,t)=>[t,v]),'d');G.dot(0,d0);G.dot(10,A[10]);
+ $('#sufig').innerHTML=G.svg('Debt-to-GDP ratio over ten years, with and without austerity');
+ $('#suread').innerHTML=`<dt>r − g</dt><dd>${sg(r-g,2)} percentage points</dd><dt>Primary balance that keeps the ratio stable</dt><dd>${stab>0?'+':''}${sg(stab,1)}% of GDP</dd><dt>GDP lost in year 1 (multiplier × cuts)</dt><dd>${sg(m*c,1)}%</dd><dt>Debt ratio after 1 year: none / austerity</dt><dd>${F1(B[1])}% / ${F1(A[1])}%</dd><dt>Debt ratio after 10 years: none / austerity</dt><dd>${F1(B[10])}% / ${F1(A[10])}%</dd>`;
+ const rg=rnd(r-g,2);let x;
+ if(rg>0)x=`The interest rate (${sg(r,2)}%) is above growth (${sg(g,2)}%), so interest makes the ratio “snowball” upwards unless the government runs a primary surplus of at least ${sg(stab,1)}% of GDP. `;
+ else if(rg<0)x=`Growth (${sg(g,2)}%) is above the interest rate (${sg(r,2)}%), so the economy can “grow out of” its debt: even a primary deficit of up to ${sg(-stab,1)}% of GDP keeps the ratio stable. ${d0>=150?'This is how Japan carries a very high ratio while its interest rates stay near zero. ':''}`;
+ else x='Interest and growth are equal, so only the primary balance moves the ratio. ';
+ const trend=rnd(B[10]-d0,0);x+=`Without austerity the ratio ${trend>0?'rises':trend<0?'falls':'stays'} ${trend===0?'about level':'from '+sg(d0,0)+'% to '+F1(B[10])+'%'} over ten years. `;
+ if(c>0){const y1=rnd(A[1]-B[1],1);
+  x+=y1>0?`In year 1, austerity <b>raises</b> the ratio (${F1(A[1])}% instead of ${F1(B[1])}%): cuts of ${sg(c,1)}% of GDP shrink GDP by ${sg(m*c,1)}%, and lost tax revenue offsets part of the saving.${d0>=120&&m>=1?' Greece saw exactly this after 2010.':''} `:`Austerity lowers the ratio from year 1 (${F1(A[1])}% instead of ${F1(B[1])}%), because the multiplier is small enough that GDP falls only ${sg(m*c,1)}%. `;
+  x+=`After ten years the ratio is ${F1(A[10])}% with austerity against ${F1(B[10])}% without. `;
+  x+=m>=1?`With a multiplier of ${sg(m,1)}, each $1 of cuts removes at least $1 of output, so unemployment rises and low-income households, who rely most on public services and benefits, bear much of the cost (Hoang p. 315). `:'A small multiplier means the economy absorbs the cuts with little loss of output, so austerity is less painful. '}
+ else x+='Add some austerity to compare the two paths.';
+ $('#sux').innerHTML=x}
+SUI.forEach(id=>$(id).addEventListener('input',()=>{unpress('[data-su]');drawSu()}));
+$$('[data-su]').forEach(b=>b.addEventListener('click',()=>{SUP[+b.dataset.su].forEach((v,j)=>setv(SUI[j],v));pressOnly('[data-su]',b);drawSu()}));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('fl',FL,FLL,'data-fl');$$('[data-bd]')[0].click();$$('[data-ra]')[0].click();$$('[data-ci]')[0].click();$$('[data-su]')[0].click();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 21 · Macroeconomic objectives: sustainable level of government (national) debt (HL)", "intro": "Governments borrow whenever they spend more than they raise, and each year's deficit adds to the stock of debt. Whether that debt is a problem depends less on its size in dollars than on its size relative to GDP, the interest rate paid on it, how fast the economy grows and who holds it. This chapter covers how debt is measured, its costs (servicing costs, credit ratings, and future taxes and spending) and the case for and against austerity.", "groups": [{"name": "Deficits, surpluses and debt", "terms": [{"term": "Budget deficit", "level": "HL", "definition": "When government spending exceeds government revenue (mainly taxes) in a given period, usually a year (G > T).", "explanation": "A deficit is a flow: it measures one year's gap. The government covers it by borrowing, usually by selling bonds, so every deficit adds to the stock of debt. Deficits rise automatically in recessions as tax revenue falls and benefit payments rise, and they can support AD when the economy is weak.", "example": "In 2020 the US federal government spent about $3.1 trillion more than it collected, as COVID-19 support packages pushed spending far above revenue.", "exam_tip": "Always describe the deficit as an annual flow and the debt as an accumulated stock.", "related": ["Budget surplus", "Government (national) debt", "Primary balance"]}, {"term": "Budget surplus", "level": "HL", "definition": "When government revenue exceeds government spending in a given period (T > G); a surplus can be used to repay debt.", "explanation": "Only a surplus actually reduces the stock of debt; a smaller deficit just slows its growth. Surpluses are not always good: they may mean taxes are higher than needed or that public investment is being neglected. Running surpluses in booms gives room to borrow in recessions.", "example": "Norway's oil revenues usually leave its government with a surplus, which it saves in its sovereign wealth fund; Germany ran surpluses in the years before 2020.", "exam_tip": "Evaluate surpluses: they cut debt but may reduce AD or public services.", "related": ["Budget deficit", "Balanced budget", "Government (national) debt"]}, {"term": "Balanced budget", "level": "HL", "definition": "When government revenue equals government spending in a given period.", "explanation": "With a balanced budget the stock of debt does not change in money terms. If nominal GDP grows, the debt-to-GDP ratio then falls. Some countries have balanced-budget rules, which can force spending cuts in a recession when AD is already weak.", "example": "Germany's 'debt brake' limits the federal structural deficit to 0.35% of GDP, close to a balanced budget over the cycle.", "exam_tip": "Link a balanced budget to an unchanged stock of debt but a falling ratio when the economy grows.", "related": ["Budget deficit", "Budget surplus", "Debt-to-GDP ratio"]}, {"term": "Government (national) debt", "level": "HL", "definition": "The total amount a government owes to domestic and foreign lenders; the accumulation of past budget deficits minus past surpluses.", "explanation": "Debt is a stock: it is measured at a point in time. Debt this year = debt last year + this year's deficit (or − surplus). It is owed to holders of government bonds, including banks, pension funds, the central bank and foreign investors.", "example": "Hoang Table 21.1 (March 2020): USA $23.41tn, Italy $2.65tn, Spain $1.33tn, Brazil $1.11tn.", "exam_tip": "Absolute debt figures mean little on their own; convert them to a percentage of GDP.", "related": ["Budget deficit", "Debt-to-GDP ratio", "Government bond"]}, {"term": "Primary balance", "level": "HL", "definition": "Government revenue minus government spending excluding interest payments on the debt.", "explanation": "A government can have an overall deficit but a primary surplus if interest costs are large. The debt ratio stays stable when the primary surplus just covers the gap between the interest rate and the growth rate. When the interest rate exceeds growth, a primary surplus is needed to stop the ratio rising.", "example": "Under its bailout programmes Greece was required to run primary surpluses, with targets of up to 3.5% of GDP.", "exam_tip": "Use the primary balance with r and g to explain why some high debts are sustainable and others are not.", "related": ["Budget deficit", "Sustainable debt", "Debt servicing costs"]}]}, {"name": "Measuring and judging debt", "terms": [{"term": "Debt-to-GDP ratio", "level": "HL", "definition": "Government debt expressed as a percentage of nominal GDP: (debt ÷ GDP) × 100; the standard measure of how affordable a country's debt is.", "explanation": "GDP measures the income, and so the tax base, available to service the debt. The ratio rises when debt grows faster than nominal GDP and can fall even while the government borrows. A ratio of 238% means the government owes $2.38 for every $1 of a year's output.", "example": "Hoang Table 21.2: Spain $1.3297tn ÷ $1.46tn ≈ 91.1%; Brazil $1.1092tn ÷ $2.02tn ≈ 54.9%. Similar debts, very different burdens.", "exam_tip": "Show the formula with both figures in the same units and give the answer as a percentage.", "related": ["Government (national) debt", "Sustainable debt"]}, {"term": "Sustainable debt", "level": "HL", "definition": "A level of government debt that can be serviced from future income without needing large tax rises, spending cuts, default or ever-greater borrowing.", "explanation": "There is no single safe ratio. Sustainability depends on the interest rate compared with growth, the primary balance, the currency the debt is in and who holds it. Japan carries about 238% of GDP because interest rates are near zero and lenders are mostly domestic; countries with far lower ratios have defaulted when rates soared.", "example": "Spain's ratio rose from 39.5% in 2007 to over 100% in 2014 as unemployment passed 26% (Hoang Fig 21.1); Japan's 238% has not caused a crisis.", "exam_tip": "Judge sustainability with several factors (r vs g, currency, creditors, credibility), not one threshold.", "related": ["Debt-to-GDP ratio", "Primary balance", "Credit rating"]}]}, {"name": "Costs of government debt", "terms": [{"term": "Debt servicing costs", "level": "HL", "definition": "The cost of financing government debt: interest payments plus repayment of the principal as loans fall due.", "explanation": "Interest must be paid before money is spent on anything else, so high servicing costs squeeze other spending. Governments usually repay maturing bonds by borrowing again (rolling over), which becomes expensive if interest rates rise. Servicing costs rise with both the size of the debt and the interest rate.", "example": "Hoang p. 313: US debt of $24tn at 0.5% costs $120bn a year, about $328.8 million a day (the book misprints this as $328,767); at 4.75% it would be $1.14tn a year.", "exam_tip": "Calculate interest as debt × rate, and express it as a share of revenue to show its opportunity cost.", "related": ["Opportunity cost of debt servicing", "Bond yield", "Credit rating"]}, {"term": "Government bond", "level": "HL", "definition": "A financial security sold by the government to borrow money, promising regular interest and repayment of the principal at maturity.", "explanation": "Bonds are how most governments finance deficits. They are bought by banks, pension funds, insurers, central banks and foreign investors. Their market price and yield move with lenders' confidence in the government.", "example": "US Treasury bonds, UK gilts and German Bunds are seen as very safe and are used as benchmarks around the world.", "exam_tip": "Link bond sales to the deficit and bond yields to the cost of new borrowing.", "related": ["Bond yield", "Government (national) debt"]}, {"term": "Bond yield", "level": "HL", "definition": "The effective annual return an investor receives on a bond; for the government it is the cost of new borrowing.", "explanation": "When investors fear default or inflation, they demand higher yields, so new borrowing costs more. Rising yields feed through to servicing costs as old bonds are replaced by new ones. Yields on government bonds also influence interest rates across the economy.", "example": "Greek 10-year bond yields passed 20% in 2012, while Japanese yields stayed close to zero despite a much higher debt ratio.", "exam_tip": "Explain the chain: lower confidence → higher yields → higher servicing costs → larger deficits.", "related": ["Government bond", "Credit rating", "Crowding out"]}, {"term": "Credit rating", "level": "HL", "definition": "An assessment by an agency (e.g. Moody's, S&P, Fitch) of a borrower's ability and willingness to repay; lower ratings mean higher interest rates on borrowing.", "explanation": "Ratings run from AAA (very safe) down to 'junk' (BB and below) and default. A downgrade makes lenders demand higher yields, and some investors, such as many pension funds, may not hold junk-rated bonds at all. This can create a vicious circle in which higher costs lead to further downgrades.", "example": "Greek government bonds were downgraded to junk in 2010 during its debt crisis.", "exam_tip": "Use credit ratings as one of the three IB costs of high debt, linked to servicing costs.", "related": ["Bond yield", "Default", "Debt servicing costs"]}, {"term": "Default", "level": "HL", "definition": "Failure by a borrower, including a government, to make interest or principal repayments on time.", "explanation": "A government in default loses access to borrowing, often faces a currency and banking crisis, and may need an IMF programme. Lenders take losses, and future borrowing costs stay high for years. The risk of default is what credit ratings try to measure.", "example": "Argentina defaulted in 2001 and again in 2020; Lebanon defaulted in March 2020 with a debt ratio of about 151% (Hoang Table 21.3).", "exam_tip": "Mention default as the extreme outcome of unsustainable debt.", "related": ["Credit rating", "Sustainable debt"]}, {"term": "Opportunity cost of debt servicing", "level": "HL", "definition": "The alternative spending, such as on health, education or infrastructure, given up because revenue is used to pay interest on debt.", "explanation": "Every dollar of interest is a dollar not spent on public services or investment, now or in the future. This is the main way high debt affects future taxation and government spending. It hits hardest where revenue is low and interest rates are high.", "example": "If interest takes 10% of revenue instead of 6% (debt $800bn, rate 3% → 5%, revenue $400bn), an extra $16bn a year must come from tax rises, cuts or more borrowing.", "exam_tip": "Name the specific spending forgone and who loses from it.", "related": ["Debt servicing costs", "Austerity measures"]}, {"term": "Crowding out", "level": "HL", "definition": "When heavy government borrowing raises interest rates and reduces private sector investment and consumption.", "explanation": "The government competes with firms and households for loanable funds. If its borrowing pushes interest rates up, some private investment becomes unprofitable, which can reduce long-run growth. Crowding out is weaker when there is a lot of spare saving, as in a deep recession.", "example": "Critics of large deficits in the 1980s USA argued that high real interest rates crowded out private investment.", "exam_tip": "Evaluate: crowding out is more likely near full employment than in a recession.", "related": ["Bond yield", "Budget deficit"]}]}, {"name": "Reducing debt", "terms": [{"term": "Austerity measures", "level": "HL", "definition": "Government spending cuts and/or tax increases designed to reduce a budget deficit and the growth of government debt.", "explanation": "Austerity raises the primary balance and can restore lenders' confidence. But it reduces AD, and through the multiplier GDP falls by more than the cuts, so the debt ratio can rise in the short run. Spending cuts often fall hardest on low-income households and leave the government less able to respond to a crisis.", "example": "Greece and Spain cut spending and raised taxes after 2008; Greek unemployment reached about 27% in 2013 while its debt ratio kept rising (Hoang pp. 314–315).", "exam_tip": "Show austerity as AD shifting left and explain why the debt ratio may rise before it falls.", "related": ["Primary balance", "Opportunity cost of debt servicing", "Sustainable debt"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('debtlab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch21.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

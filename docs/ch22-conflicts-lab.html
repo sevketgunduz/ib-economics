@@ -1,0 +1,587 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conflicting Objectives Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Conflicting Objectives Lab <span>IB Economics 3.3 · Hoang Ch 22</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 22</p><h1>Can a government have fast growth, full employment, stable prices, clean air and fairness all at once?</h1>
+  <p class="lead">Sort real situations into the four conflicts in the syllabus, then push aggregate demand and capacity around to see when growth brings inflation. Test whether growth can be green and fair, and (HL) build the short-run and long-run Phillips curves step by step.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 316–324. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="clash"><div class="shead"><span class="num">02</span><h2>Four conflicts: sort the situations</h2><p>A government wants high growth, low unemployment, low and stable inflation, a sustainable environment and a fair income distribution. Often, moving one objective in the right direction pushes another the wrong way (Hoang p. 316). Decide which conflict each situation shows.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="cfn"></span><span class="score" id="cfsc"></span></div><p id="cfq"></p>
+   <div class="row"><button class="btn" data-cf="ui">Low unemployment vs low inflation</button><button class="btn" data-cf="gi">High growth vs low inflation</button><button class="btn" data-cf="ge">High growth vs the environment</button><button class="btn" data-cf="gq">High growth vs equity</button></div><p class="fb" id="cffb"></p><div class="row"><button class="btn pri" id="cfnext" hidden>Next card</button></div></div>
+   <p class="explain">Why low unemployment can mean higher inflation, in words: when almost everyone has a job, incomes and spending rise, so aggregate demand grows faster than output (<b>demand-pull</b>). Firms also compete for scarce workers by raising pay, and pass the higher wage costs on in prices (<b>wage cost-push</b>) (p. 317). And one policy tool cannot hit two targets: a central bank that raises interest rates to fight inflation also slows growth and raises unemployment (p. 321).</p></div>
+</section>
+
+<section class="step hlonly" id="tradeoff"><div class="shead"><span class="num">03</span><h2>The trade-off on two diagrams <span class="badge b-hl">HL</span></h2><p>The left panel is Hoang Fig 22.1: AD shifts along an upward-sloping SRAS. The right panel is the short-run Phillips curve (SRPC, Fig 22.2), with the inflation rate and the unemployment rate on its axes. Move AD and watch the point move along the SRPC. Then add an oil-price shock (Figs 22.3 and 22.5).</p></div>
+  <div class="lab"><div class="two"><div id="tofig1"></div><div id="tofig2"></div></div>
+   <div class="two" style="margin-top:16px"><div>
+    <label class="ctl" for="toad"><span>Shift in aggregate demand</span><input type="range" id="toad" min="60" max="100" step="1" value="75"><output id="toado"></output></label>
+    <label class="ctl" for="tosh"><span>Negative supply shock: rise in oil prices</span><input type="range" id="tosh" min="0" max="5" step="0.5" value="0"><output id="tosho"></output></label>
+    <div class="row"><button class="btn" id="toreset">Back to point A</button></div></div>
+    <div><dl class="read" id="toread"></dl></div></div>
+   <p class="explain" id="tox"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model. Expected inflation is 3% and the natural rate of unemployment (NRU) is 5%. Real GDP is an index with full-employment output Yf = 100; each 2% of output above Yf lowers unemployment by about 1 point. The price level is an index with last year = 100, so it equals 100 + this year’s inflation rate.</p></div>
+</section>
+
+<section class="step hlonly" id="lrpc"><div class="shead"><span class="num">04</span><h2>Diagram builder: the long-run Phillips curve <span class="badge b-hl">HL</span></h2><p>Why can a government not keep unemployment below the natural rate for ever? Build Hoang Fig 22.7 (p. 320) one step at a time, then Fig 22.8, which shows how supply-side policy moves the LRPC.</p></div>
+  <div class="lab lab2"><div id="lpfig"></div>
+   <div><h3 id="lpt"></h3><p id="lpx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="lpprev">← Back</button><button class="btn pri" id="lpnext">Next step →</button><div class="dots" id="lpdots"></div></div></div></div>
+</section>
+
+<section class="step" id="growth"><div class="shead"><span class="num">05</span><h2>Growth and inflation: does it depend where you start?</h2><p>Hoang Fig 22.9 (p. 320) uses a Keynesian AS curve: flat when there is lots of spare capacity, rising as the economy nears full employment, and vertical at full-employment output Yf. Push aggregate demand to the right in small steps. Then raise capacity, which shifts the whole AS curve right, as investment and productivity growth do.</p></div>
+  <div class="lab lab2"><div id="grfig"></div><div>
+   <label class="ctl" for="grad"><span>Aggregate demand</span><input type="range" id="grad" min="50" max="150" step="2" value="70"><output id="grado"></output></label>
+   <label class="ctl" for="grcap"><span>Productive capacity: full-employment output Yf</span><input type="range" id="grcap" min="80" max="95" step="1" value="80"><output id="grcapo"></output></label>
+   <div class="row" style="margin-bottom:10px"><button class="btn" id="grreset">Reset</button></div>
+   <dl class="read" id="grread"></dl><p class="explain" id="grx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model. Changes are measured from the starting point (AD = 70, Yf = 80). The unemployment rate is illustrative: 5% at Yf, plus 0.2 points for each unit of spare capacity.</p></div></div>
+</section>
+
+<section class="step" id="green"><div class="shead"><span class="num">06</span><h2>Growth and the environment: can growth be green?</h2><p>More output usually means more energy, transport and waste, and so more negative externalities of production, such as carbon emissions and river pollution (pp. 321–322). Whether emissions rise depends on two things: how fast GDP grows, and how fast the emissions produced by each unit of GDP fall (cleaner energy, efficiency, the 3 Rs). Set both and look 20 years ahead.</p></div>
+  <div class="lab lab2"><div id="gnfig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-gn="0">Fast-growing emerging economy</button><button class="btn" data-gn="1">Slow-growing high-income economy</button></div>
+   <label class="ctl" for="gng"><span>Real GDP growth (% a year)</span><input type="range" id="gng" min="0" max="8" step="0.5" value="6.5"><output id="gngo"></output></label>
+   <label class="ctl" for="gnd"><span>Fall in emissions per unit of GDP (% a year)</span><input type="range" id="gnd" min="0" max="8" step="0.5" value="3"><output id="gndo"></output></label>
+   <dl class="read" id="gnread"></dl><p class="explain" id="gnx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model; both lines start at 100. The two preset economies are invented. A real comparison: the UK’s territorial CO₂ emissions roughly halved between 1990 and the early 2020s while its real GDP grew by roughly three-quarters (approximate; see Our World in Data). Emissions linked to the goods the UK imports fell by less.</p></div></div>
+</section>
+
+<section class="step" id="fair"><div class="shead"><span class="num">07</span><h2>Growth and equity: who gets the gains?</h2><p>Between 2017 and 2019 the combined wealth of the world’s ten richest people rose by 74% to $743.8 bn, while real GDP grew by about 7.5% in the USA and 6.4% in the EU (Hoang Table 22.1, p. 323). Growth raises average income, but the gains may go mostly to owners of capital and the highly skilled. Decide how fast the economy grows for 10 years, who gets the gains, and how much a progressive tax-and-transfer system passes from the top to the bottom.</p></div>
+  <div class="lab lab2"><div id="frfig"></div><div>
+   <label class="ctl" for="frg"><span>Real GDP growth (% a year, for 10 years)</span><input type="range" id="frg" min="0" max="8" step="0.5" value="3"><output id="frgo"></output></label>
+   <label class="ctl" for="frs"><span>Share of the extra income going to the top 10%</span><input type="range" id="frs" min="10" max="80" step="5" value="55"><output id="frso"></output></label>
+   <label class="ctl" for="frt"><span>Progressive tax: share of the top 10%’s gain taxed and paid to the bottom 50%</span><input type="range" id="frt" min="0" max="60" step="5" value="0"><output id="frto"></output></label>
+   <dl class="read" id="frread"></dl><p class="explain" id="frx"></p>
+   <p class="muted" style="font-size:12.5px;margin-top:8px">Illustrative model. At the start the bottom 50% of households receive 20% of income, the middle 40% receive 45% and the top 10% receive 35%. Gains not taken by the top 10% are split between the other two groups in proportion to their starting incomes.</p></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Conflicting Objectives Lab · based on the IB Economics guide (3.3 Macroeconomic objectives – potential conflict between macroeconomic objectives) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 22: Fig 22.1 (AD/AS and the unemployment–inflation trade-off), Figs 22.2, 22.3 and 22.5 (the SRPC and stagflation), Figs 22.7 and 22.8 (the LRPC), Fig 22.9 (Keynesian AS) and Table 22.1 (Forbes data, 2019). The Phillips-curve, growth, emissions and income-distribution models are illustrative, not real data. UK emissions and GDP figures are approximate (Our World in Data).</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='conflictslab';
+const GOALS=[['Explain why macroeconomic objectives can conflict, and why one policy tool cannot hit two targets at once',0],
+['Explain in words why low unemployment can lead to higher inflation (demand-pull and wage cost-push)',0],
+['Use a Keynesian AS diagram to show when growth does and does not cause inflation (Fig 22.9)',0],
+['Evaluate the conflicts between high growth and the environment, and between high growth and equity',0],
+['Draw the AD/AS diagram and the short-run Phillips curve for the unemployment–inflation trade-off, including stagflation',1],
+['Explain why the long-run Phillips curve is vertical at the natural rate, and how supply-side policy shifts it',1]];
+const TERMS=[['Conflicting macroeconomic objectives','When achieving one macroeconomic objective makes another harder to achieve, so policymakers face trade-offs.',0],
+['Demand-pull inflation','A rise in the general price level caused by aggregate demand growing faster than aggregate supply, often near full employment.',0],
+['Cost-push (wage) inflation','A rise in the general price level caused by higher production costs, such as higher wages in a tight labour market; SRAS shifts left.',0],
+['Natural rate of unemployment (NRU)','Unemployment at full-employment output: frictional + seasonal + structural, with no cyclical unemployment.',0],
+['Stagflation','Rising inflation at the same time as falling real output and rising unemployment, usually caused by a negative supply shock.',0],
+['Supply shock','A sudden event, such as an oil crisis, pandemic or natural disaster, that changes production costs and shifts SRAS.',0],
+['Phillips curve','A curve showing an inverse relationship between unemployment and (wage) inflation, from A.W. Phillips’ 1958 study of UK data.',1],
+['Short-run Phillips curve (SRPC)','A downward-sloping curve: in the short run, lower unemployment comes with higher inflation, for given inflation expectations.',1],
+['Long-run Phillips curve (LRPC)','A vertical line at the natural rate of unemployment: in the long run there is no trade-off between unemployment and inflation.',1],
+['Inflation expectations','The inflation rate workers and firms expect; when real wages fall, workers demand higher nominal wages and the SRPC shifts up.',1],
+['Accelerating inflation','Ever-rising inflation caused by repeatedly using demand-side policy to hold unemployment below the natural rate.',1],
+['Sustainable economic growth','Growth in real GDP that can be kept up without high inflation or using up resources needed by future generations.',0],
+['Negative externality of production','A cost of production paid by third parties outside the transaction, such as harm from carbon emissions or river pollution.',0],
+['Green GDP','GDP adjusted for the depletion of natural resources and the environmental damage caused by production.',0],
+['Equity in income distribution','A fair, not necessarily equal, distribution of income; growth may widen gaps if its gains go mainly to the rich.',0],
+['Progressive tax','A tax whose average rate rises as income rises, so higher earners pay a larger share of their income.',0],
+['Zero-hours contract','An employment contract in which the employer does not guarantee any minimum number of working hours.',0]];
+const CASES=[['Euro area: the 2022 energy shock','In 2022 wholesale gas prices in Europe rose several-fold after supplies from Russia were cut. Euro-area inflation reached about 10% in late 2022 and growth forecasts were cut sharply, while unemployment stayed close to 6.5%. Energy-intensive firms warned of lay-offs. The European Central Bank had to decide whether to raise interest rates.',
+ ['Is this demand-pull or cost-push inflation?','What happens on an AD/AS diagram, and (HL) on a Phillips curve diagram?','Why does this create a dilemma for the central bank?'],
+ ['Cost-push: higher energy costs raise costs for almost all firms, so SRAS shifts left.','The price level rises and real GDP falls or grows more slowly: stagflation (Fig 22.3). HL: the economy does not move along SRPC₁; the SRPC shifts outwards to SRPC₂, so every unemployment rate now comes with higher inflation (Fig 22.5).','Raising rates lowers AD and inflation but raises unemployment further; keeping rates low protects jobs but risks inflation becoming built into expectations. One tool cannot fix both problems (p. 321).']],
+['India: growth versus clean air','India’s real GDP grew by roughly 6–7% a year in the 2010s and it became the world’s third-largest emitter of CO₂. Many Indian cities regularly exceed WHO air-quality limits, and the Yamuna River near the Taj Mahal is badly polluted by industrial and household waste (Hoang p. 322). The government has set a target of net-zero emissions by 2070 and is expanding solar power.',
+ ['Why does fast growth tend to harm the environment?','Who bears the costs of the pollution, and what does this mean for GDP as a measure of well-being?','How could growth be made more compatible with sustainability?'],
+ ['More production, energy use (much of it from coal) and transport create negative production externalities.','Third parties (residents, farmers downstream, future generations) bear health and clean-up costs that producers do not pay, so GDP growth overstates the rise in well-being; green GDP would subtract the damage.','Carbon taxes, regulation, the 3 Rs and investment in renewables cut emissions per unit of GDP. Clean technology is costly for a lower-middle-income country, so the conflict is sharper in the short run than in the long run.']],
+['Growth and the billionaire gap','Forbes data show the combined wealth of the world’s ten richest people rose by 74% between 2017 and 2019 to $743.8 bn, larger than the GDP of Switzerland ($715 bn) or Turkey ($740 bn). Over the same period real GDP grew by about 7.5% in the USA and 6.4% in the EU (Hoang Table 22.1, p. 323).',
+ ['Why can growth widen inequality?','Which policies allow growth with equity?','Does it matter if the rich get richer faster, as long as the poor are not worse off?'],
+ ['Much of the gain goes to owners of capital (shares, property, technology platforms), whose assets rise in value faster than wages; low-paid workers on minimum wages or zero-hours contracts gain little (p. 324).','Progressive taxes, transfer payments and spending on education and health spread the gains without stopping growth.','It is a normative question. Relative poverty and social tension rise when the gap widens, but very high tax rates may reduce incentives to work and invest; the balance is a value judgement.']],
+['Two central bankers (HL)','Country X has unemployment of 5%, which economists estimate to be its natural rate, and inflation of 2%. A new government wants unemployment down to 3% before the next election and pressures the central bank to cut interest rates. Trade unions say they will demand pay rises that match any increase in inflation.',
+ ['What happens in the short run if interest rates are cut?','What happens in the long run?','What would be a better way to reduce unemployment permanently?'],
+ ['AD rises, firms hire, and the economy moves up SRPC₁ from A (5%, 2%) to B (3%, higher inflation).','Workers see that prices have risen faster than expected, so real wages have fallen; they win higher nominal wages, SRAS shifts left and unemployment returns to 5% with higher inflation: point C on a higher SRPC₂ (Fig 22.7). Repeating the policy only accelerates inflation.','Supply-side policies such as training and better job matching lower the natural rate and shift the LRPC left (Fig 22.8).']]];
+const MCQ=[['Why can very low unemployment lead to higher inflation?',['Firms cut wages to hire more workers','Spending rises and firms raise pay to attract scarce workers','Imports become cheaper','Interest rates fall automatically'],1,'Demand-pull (more spending) and wage cost-push (higher labour costs) both raise the price level (p. 317).',0],
+['High economic growth is most likely to occur with low inflation when…',['AD grows faster than AS','aggregate supply grows at a similar pace to aggregate demand','the economy is already at full employment','the central bank cuts interest rates'],1,'If AS keeps pace with AD, output rises with a stable or even falling price level (Top tip, p. 321).',0],
+['On a Keynesian AS curve, an increase in AD in the horizontal section…',['raises only the price level','raises real GDP with no rise in the price level','reduces real GDP','shifts LRAS to the right'],1,'There is spare capacity, so firms can expand output without raising prices (Fig 22.9).',0],
+['Smoke from a coal-fired power station that harms local residents’ health is…',['a positive consumption externality','a negative production externality','a merit good','a supply shock'],1,'Third parties bear a cost of production that the firm does not pay (p. 321).',0],
+['Which policy is most likely to allow growth with greater equity?',['A regressive sales tax','A progressive income tax with transfer payments','Cutting the top rate of income tax','Abolishing the minimum wage'],1,'Higher earners pay a larger share of their income, which funds transfers to the poor (p. 324).',0],
+['Stagflation is best described as…',['falling inflation and falling unemployment','rising inflation with falling output and rising unemployment','rising output with stable prices','a fall in AD'],1,'It usually follows a negative supply shock such as the 1970s oil crisis (p. 318).',0],
+['On a Phillips curve diagram, the vertical axis shows…',['the price level','real GDP','the inflation rate (%)','the unemployment rate (%)'],2,'Inflation rate on the vertical axis, unemployment rate on the horizontal. Do not use the price level.',1],
+['A sharp rise in world oil prices will…',['cause a movement down the SRPC','shift the SRPC outwards (up and to the right)','shift the LRPC to the left','have no effect on the Phillips curve'],1,'SRAS shifts left, so every unemployment rate comes with higher inflation (Fig 22.5).',1],
+['The long-run Phillips curve is vertical at…',['zero unemployment','the natural rate of unemployment','2% inflation','full employment of all workers'],1,'Once expectations adjust, unemployment returns to the NRU whatever the inflation rate.',1],
+['A government that keeps using expansionary policy to hold unemployment below the natural rate will most likely cause…',['a permanent fall in unemployment','accelerating inflation','a leftward shift of the LRPC','deflation'],1,'Each time expectations catch up, the SRPC shifts up again (p. 320). Only supply-side policy shifts the LRPC left.',1]];
+const QF=[['Why can low unemployment lead to inflation?','Higher employment raises incomes and AD (demand-pull), and a tight labour market pushes up wages (cost-push).',0],
+['Under what condition can high growth be achieved with low inflation?','When AS (LRAS) increases at a similar pace to AD, for example through productivity gains, or when there is spare capacity.',0],
+['Give two ways fast growth can harm the environment.','More emissions and air pollution from production and transport; depletion of resources and waste such as plastics in rivers and oceans.',0],
+['Why may growth worsen income equity?','The gains may go mostly to owners of capital and high-skilled workers, while low-paid workers see little rise in real income.',0],
+['What is on the axes of a Phillips curve?','Inflation rate (%) on the vertical axis and unemployment rate (%) on the horizontal axis.',1],
+['What causes a movement along the SRPC?','A change in AD, which moves output and unemployment one way and the inflation rate the other way.',1],
+['What causes the SRPC to shift outwards?','A negative supply shock, or a rise in inflation expectations that raises nominal wage demands.',1],
+['Why is the LRPC vertical?','Once workers adjust their expectations, nominal wages rise with prices, so unemployment returns to the NRU whatever the inflation rate.',1],
+['Define the natural rate of unemployment.','Unemployment at full-employment output: the sum of frictional, seasonal and structural unemployment.',0],
+['What shifts the LRPC to the left?','Supply-side policies that reduce the NRU, such as training, better job information and labour-market flexibility.',1],
+['What is stagflation and what usually causes it?','Rising inflation with falling output and rising unemployment; usually a negative supply shock such as the 1970s oil crisis.',0],
+['Name one policy that reconciles growth with equity.','A progressive income tax system (or transfer payments, or investment in education).',0],
+['Why did economists doubt the Phillips curve in the 1970s?','Oil shocks produced high inflation and high unemployment together, which the original curve could not explain.',1]];
+const MI=[['“Growth always causes inflation”','Growth driven by rising AS, or growth when there is spare capacity, can happen with stable or even falling prices (Hoang common mistake, p. 321).'],
+['“A Phillips curve is an AD/AS diagram with new labels”','Its axes are the inflation rate and the unemployment rate, not the price level and real GDP.'],
+['“Stagflation is a movement along the SRPC”','It is a shift of the SRPC, caused by a leftward shift of SRAS.'],
+['“The LRPC is at zero unemployment”','It is vertical at the natural rate, which includes frictional, seasonal and structural unemployment.'],
+['“Demand-side policy can keep unemployment below the NRU for ever”','In the long run it only raises inflation, and repeated attempts make inflation accelerate.'],
+['“Equity means equal incomes for all”','Equity means fairness. Growth with equity usually means a fairer share of the gains, not equal incomes.'],
+['“Monetary policy can cure a recession and high inflation at the same time”','One instrument cannot hit two conflicting targets (p. 321).'],
+['“Putting unemployment on the x-axis of an AD/AS diagram”','The x-axis is real GDP. Explain that unemployment falls because firms hire more workers to produce more output.']];
+const EX=[['Paper 1 (a) · 10 marks','Explain the potential conflict between high economic growth and low inflation.',['Define economic growth and inflation (demand-pull).','Keynesian AS diagram (Fig 22.9): AD shifts right; in the horizontal section output rises with no inflation; near Yf the same AD shift mainly raises the price level.','Explain the mechanism: shortages of labour and capacity raise costs and prices.','Show the case with no conflict: AD and LRAS shift right together, output rises with a stable price level.','Conclude: the conflict depends on spare capacity and on whether AS grows with AD.']],
+['Paper 1 (a) · 10 marks · HL','Explain, using a short-run Phillips curve, why there may be a trade-off between low unemployment and low inflation.',['Correct axes: inflation rate (%) and unemployment rate (%).','AD/AS diagram (Fig 22.1): AD shifts right along SRAS, real GDP rises so unemployment falls, and the price level rises.','SRPC (Fig 22.2): movement from A to B, lower unemployment and higher inflation.','Mechanism: demand-pull and a tight labour market pushing up wages.','Note that it is a short-run relationship, given inflation expectations.']],
+['Paper 1 (b) · 15 marks','Using real-world examples, evaluate the view that high economic growth is incompatible with environmental sustainability.',['Define sustainable growth and negative production externalities.','Diagram: growth (LRAS or PPC shift), optionally a negative production externality diagram (MSC above MPC).','Examples: India’s emissions and air quality; the Yamuna River; plastic waste.','Counter-argument: decoupling through renewables, carbon taxes, regulation and the 3 Rs; green GDP as a better measure.','Judgement: the conflict is sharper for lower-income countries and in the short run; it depends on the composition of growth and on policy.']],
+['Paper 1 (b) · 15 marks · HL','Using real-world examples, evaluate the claim that there is no long-run trade-off between unemployment and inflation.',['SRPC and LRPC diagram (Fig 22.7): A to B along SRPC₁, then B to C as expectations adjust; LRPC vertical at the NRU.','Explain inflation expectations and nominal wages rising from W₁ to W₂.','Evidence: 1970s stagflation after the oil shocks; 1993–2008 low unemployment with low inflation.','Limits: how quickly expectations adjust, hysteresis, a flatter Phillips curve in the 2010s.','Judgement: demand-side policy cannot cut unemployment permanently; supply-side policy shifts the LRPC left (Fig 22.8).']],
+['Paper 2 · 4 marks','Using an AD/AS diagram, explain how rising oil prices could lead to stagflation.',['Correctly labelled diagram: SRAS₁ shifts left to SRAS₂.','The price level rises from P₁ to P₂ and real GDP falls from Y₁ to Y₂.','Explain: higher energy costs raise production costs; lower output means firms need fewer workers, so unemployment rises with inflation.']],
+['Paper 2 · 15 marks','Using information from the text/data and your knowledge of economics, evaluate the government’s decision to prioritise economic growth over a more equitable distribution of income.',['Use data from the text, e.g. growth rates and income shares or Gini coefficients.','Benefits of growth: higher average incomes, jobs, tax revenue for public services.','Costs: gains go to capital owners and the highly skilled; relative poverty and social tension rise (Table 22.1).','Policies that combine both: progressive taxes, transfers, education spending; possible disincentive effects.','Judgement: short run against long run, the stakeholders affected, and whether growth is inclusive.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const sgn=v=>(Math.round(v*10)===0?'':v>0?'+':'−')+f1(Math.abs(v));
+
+/* 02 conflict sorter */
+const CF=shuffle([['Unemployment falls to a 50-year low and firms compete for scarce workers by raising pay.','ui','A tight labour market pushes wages up, and firms pass the cost on in prices: wage cost-push inflation (p. 317).'],
+['With almost everyone in work, household spending surges and shops raise their prices.','ui','More jobs mean more income and spending: demand-pull inflation.'],
+['A central bank raises interest rates to bring inflation down, and lay-offs rise.','ui','Fighting inflation reduces AD, so output falls and unemployment rises (p. 321).'],
+['An economy already close to full capacity grows by 6% a year, and the price level rises quickly.','gi','Near full employment, extra demand mainly raises prices (Fig 22.9).'],
+['The government cuts taxes to speed up growth while output is already above its potential level, and inflation climbs.','gi','Boosting AD with a positive output gap is inflationary: growth versus low inflation.'],
+['Rapid growth raises demand for raw materials, and their prices rise sharply.','gi','Fast growth bids up input prices, adding to inflation.'],
+['New coal-fired power stations keep factories running, but city air regularly exceeds WHO limits.','ge','More output means more emissions: a negative externality of production (p. 321).'],
+['Factories along the Yamuna River expand output and release more waste into the water.','ge','Third parties downstream bear the cost (Hoang p. 322).'],
+['Rising incomes mean more cars, flights and plastic packaging.','ge','Higher consumption from growth adds to emissions and waste.'],
+['Forest is cleared for cattle farms to raise beef exports.','ge','Growth that uses up natural resources is not sustainable.'],
+['Share prices and property values soar during a boom, while cleaners’ wages barely change.','gq','The gains go mainly to owners of capital: growth versus equity.'],
+['Many new jobs are on zero-hours contracts with no guaranteed hours.','gq','Low-paid, insecure workers gain little from growth (p. 324).'],
+['The wealth of the world’s ten richest people rose by 74% in two years, while US real GDP grew by about 7.5%.','gq','Table 22.1 (p. 323): wealth at the top grew far faster than the economy.'],
+['Technology firms’ profits grow fast, but the gains go mostly to shareholders and highly skilled staff.','gq','Growth can widen the income gap between high- and low-skilled workers.']],3);
+const CFL={ui:'Low unemployment vs low inflation',gi:'High growth vs low inflation',ge:'High growth vs the environment',gq:'High growth vs equity'};
+
+/* 03 HL AD/AS and SRPC (illustrative): x = real GDP in plot units (Yf at 50), u = unemployment, pi = inflation */
+const uOf=x=>5-0.12*(x-50);
+const piOf=(x,s)=>{const u=uOf(x);return u>0.3?30/u-3+s:NaN};
+const pOf=(x,s)=>{const p=piOf(x,s);return isFinite(p)?45+2.5*(p-3):NaN};
+function toEq(a,s){let lo=0,hi=85;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pOf(m,s)>a-0.6*m)hi=m;else lo=m}return (lo+hi)/2}
+function drawTo(){const a=num('#toad'),s=num('#tosh'),d=a-75,moved=d!==0||s>0;
+ $('#toado').textContent=d===0?'none':(d>0?'+':'−')+Math.abs(d);$('#tosho').textContent=s===0?'none':'+'+f1(s);
+ const x=toEq(a,s),u=uOf(x),pi=piOf(x,s),P=pOf(x,s),Y=100+(x-50)/4;
+ const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Price level',w:440,h:340,L:40});
+ if(d!==0)G.fn(z=>75-0.6*z,'ghost','AD₁',8);
+ G.fn(z=>a-0.6*z,'d',d!==0?'AD₂':'AD₁',88);
+ if(s>0)G.fn(z=>pOf(z,0),'ghost','SRAS₁',80);
+ G.fn(z=>pOf(z,s),'s',s>0?'SRAS₂':'SRAS₁',72);
+ const fx=Math.abs(x-50)>=7,fy=Math.abs(P-45)>=5;
+ if(moved){G.guide(50,45,fx?'Yf':'',fy?'P₁':'');G.dot(50,45,'dot2');G.text(44,44.5,'A','lm','end');G.guide(x,P,'Y₂','P₂');G.dot(x,P);G.text(x+5,P-1,'B','lm')}
+ else{G.guide(50,45,'Yf','P₁');G.dot(50,45);G.text(44,44.5,'A','lm','end')}
+ $('#tofig1').innerHTML=G.svg('AD/AS diagram: AD and SRAS shifts');
+ const H=Plot({xmax:10,ymax:16,xl:'Unemployment rate (%)',yl:'Inflation rate (%)',w:440,h:340,L:40});
+ [2,4,6,8,10].forEach(v=>H.xt(v,v));[4,8,12].forEach(v=>H.yt(v,v));H.text(5,0.5,'NRU','note','middle');
+ if(s>0)H.fn(v=>30/v-3,'ghost','SRPC₁',7.5);
+ H.fn(v=>30/v-3+s,'d',s>0?'SRPC₂':'SRPC₁',3.4);
+ if(moved){H.dot(5,3,'dot2');H.text(4.7,2.1,'A','lm','end')}
+ H.dot(u,pi);H.text(u+0.25,pi+0.5,moved?'B':'A','lm');
+ $('#tofig2').innerHTML=H.svg('Short-run Phillips curve');
+ $('#toread').innerHTML=`<dt>Real GDP (Yf = 100)</dt><dd>${f1(Y)}</dd><dt>Unemployment rate</dt><dd>${f1(u)}%</dd><dt>Inflation rate</dt><dd>${f1(pi)}%</dd><dt>Price level (last year = 100)</dt><dd>${f1(100+pi)}</dd><dt>Phillips curve</dt><dd>${s>0?'SRPC shifted out':'on SRPC₁'}</dd>`;
+ let t;
+ if(!moved)t='Point A: output is at full employment (Yf), unemployment is at the natural rate of 5%, and inflation equals the 3% that people expected. Shift AD to see the trade-off.';
+ else if(s===0)t=d>0?`Higher AD (for example lower interest rates or a tax cut) raises real GDP to ${f1(Y)}. Firms hire more workers, so unemployment falls from 5% to ${f1(u)}%, but prices rise faster: inflation goes from 3% to ${f1(pi)}%. On the right this is a movement up along SRPC₁ from A to B: lower unemployment is bought with higher inflation. Unemployment is now below the natural rate, which cannot last: see the next section.`
+  :`Lower AD (for example higher interest rates) cuts real GDP to ${f1(Y)}. Inflation falls from 3% to ${f1(pi)}%, but firms need fewer workers and unemployment rises from 5% to ${f1(u)}%: a movement down along SRPC₁. Lower inflation is bought with higher unemployment.`;
+ else{t=`The oil-price rise raises firms’ costs, so SRAS shifts left to SRAS₂. On the right the whole curve shifts outwards to SRPC₂: every unemployment rate now comes with ${f1(s)} percentage points more inflation. `;
+  if(d===0)t+=`With AD unchanged, inflation rises to ${f1(pi)}% and unemployment rises to ${f1(u)}% at the same time: stagflation (Figs 22.3 and 22.5). This is a shift of the curve, not a movement along it.`;
+  else if(d>0)t+=`Expanding AD as well ${u>5.05?`limits the rise in unemployment (to ${f1(u)}%)`:u<4.95?`pushes unemployment down to ${f1(u)}%, below the natural rate,`:'keeps unemployment at about 5%'} but pushes inflation even higher, to ${f1(pi)}%.`;
+  else t+=`Cutting AD to fight the shock holds inflation to ${f1(pi)}%, but unemployment rises further, to ${f1(u)}%.`;
+  t+=' This is the central bank’s dilemma: one tool cannot bring inflation and unemployment back to where they were at the same time.'}
+ $('#tox').innerHTML=t}
+['#toad','#tosh'].forEach(id=>$(id).addEventListener('input',drawTo));
+$('#toreset').addEventListener('click',()=>{setv('#toad',75);setv('#tosh',0);drawTo()});
+
+/* 04 HL LRPC stepper (Figs 22.7, 22.8) */
+const LPS=[['Axes, the NRU and SRPC₁','Label the axes: inflation rate (%) up the side, unemployment rate (%) along the bottom. Draw the long-run Phillips curve (LRPC) as a vertical line at the natural rate of unemployment (NRU). Draw SRPC₁ through point A on the LRPC: unemployment is at the NRU and inflation is π₁, the rate everyone expected.'],
+['AD rises: A to B along SRPC₁','The government boosts AD to push unemployment below the NRU. Firms raise prices and hire more workers, so the economy moves up SRPC₁ from A to B: unemployment falls to U₂ and inflation rises to π₂. Workers are still on nominal wages W₁, agreed when they expected inflation of only π₁.'],
+['Expectations catch up: B to C','Prices have risen faster than workers expected, so their real wages have fallen. In the next pay round they win higher nominal wages: W₁ rises to W₂. Firms’ costs rise, SRAS shifts left and firms lay off the extra workers. Unemployment returns to the NRU at C, but inflation stays at π₂. Because people now expect π₂, the short-run curve has shifted up to SRPC₂.'],
+['Try again: accelerating inflation','If the government again pushes unemployment below the NRU, the economy moves from C to D on SRPC₂, then back to the NRU at E on SRPC₃, with even higher inflation π₃. Each attempt raises inflation without lowering unemployment for long. Only points on the LRPC can last: the LRPC is the Phillips-curve twin of the vertical LRAS.'],
+['Supply-side policy shifts the LRPC (Fig 22.8)','Policies that cut frictional and structural unemployment, such as training, better information about vacancies and more flexible labour markets, reduce the natural rate from NRU₁ to NRU₂. The LRPC shifts left. This lowers unemployment for good without raising inflation. Demand-side policy cannot shift the LRPC.'],
+['Evaluate, and check your labels','Evidence for the model: the 1970s, when inflation and unemployment rose together after oil prices rose several-fold, and 1993–2008, when many economies had low unemployment with low inflation, often linked to supply-side reforms (p. 320). Limits: expectations may adjust slowly, so the “short run” can last years; long spells of unemployment can raise the NRU itself; and the SRPC looked very flat in the 2010s. In 2022–23 US inflation fell from about 9% to about 3% while unemployment stayed below 4%. <b>Label checklist:</b> both axes, LRPC at the NRU, SRPC₁ and SRPC₂, points A, B and C with arrows, π₁, π₂ and U₂.']];
+function drawLp(k){const G=Plot({xmax:10,ymax:14,xl:'Unemployment rate (%)',yl:'Inflation rate (%)'});const c=k===5?2:k;
+ if(c===4){G.seg(5,0,5,12.6,'ghost');G.text(5,13,'LRPC₁','lg','middle');G.seg(3.5,0,3.5,12.6,'s');G.text(3.5,13,'LRPC₂','ls','middle');G.xt(5,'NRU₁');G.xt(3.5,'NRU₂');G.arrow(4.85,6,3.65,6);G.text(5.3,5.8,'supply-side policies','note')}
+ else{G.seg(5,0,5,12.6,'s');G.text(5,13,'LRPC','ls','middle');
+  G.fn(u=>30/u-3,'d','SRPC₁',7.5);if(c>=2)G.fn(u=>30/u+1,'d2','SRPC₂',7.5);if(c>=3)G.fn(u=>30/u+5,'d2','SRPC₃',7.5);
+  G.guide(5,3,'NRU','π₁');G.dot(5,3,c?'dot2':'dot');G.text(5.25,3.5,'A','lm');
+  if(c>=1){G.guide(3,7,'U₂','π₂');G.dot(3,7,c>1?'dot2':'dot');G.text(2.7,7.3,'B','lm','end');G.arrow(4.8,3.4,3.2,6.6)}
+  if(c>=2){G.dot(5,7,c>2?'dot2':'dot');G.text(5.25,7.5,'C','lm');G.arrow(3.2,7,4.8,7);G.text(4,6.1,'W₁→W₂','note','middle')}
+  if(c>=3){G.guide(3,11,'','π₃');G.dot(3,11,'dot2');G.text(2.7,11.3,'D','lm','end');G.dot(5,11);G.text(5.25,11.5,'E','lm');G.arrow(4.8,7.4,3.2,10.6);G.arrow(3.2,11,4.8,11)}}
+ $('#lpfig').innerHTML=G.svg('Short-run and long-run Phillips curves')}
+
+/* 05 growth and inflation on a Keynesian AS curve (Fig 22.9) */
+const KAS=(y,yf)=>{const y1=yf-40;if(y<=y1)return 40;if(y<yf){const t=(y-y1)/40;return 40+30*(1-Math.sqrt(1-t*t))}return 70};
+function grEq(a,yf){if(a-0.8*yf>=70)return [yf,a-0.8*yf,'v'];if(a-0.8*(yf-40)<=40)return [(a-40)/0.8,40,'h'];
+ let lo=yf-40,hi=yf;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(KAS(m,yf)>a-0.8*m)hi=m;else lo=m}const y=(lo+hi)/2;return [y,KAS(y,yf),'m']}
+const asPath=f=>{const q=[[0,40]];for(let i=0;i<=40;i++){const t=i/40;q.push([f-40+40*t,40+30*(1-Math.sqrt(1-t*t))])}q.push([f,92]);return q};
+function drawGr(){const a=num('#grad'),yf=num('#grcap');$('#grado').textContent=a;$('#grcapo').textContent=yf;
+ const [y,p,ph]=grEq(a,yf),[y0,p0]=grEq(70,80),start=a===70&&yf===80;
+ const G=Plot({xmax:110,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ if(yf!==80){G.pts(asPath(80),'ghost');G.text(78.5,88,'AS₁','lg','end')}
+ G.pts(asPath(yf),'s');G.text(yf+1.5,88,yf!==80?'AS₂':'AS','ls');
+ if(a!==70)G.fn(z=>70-0.8*z,'ghost','AD₁',80);
+ G.fn(z=>a-0.8*z,'d',a!==70?'AD₂':'AD',Math.min(105,(a-16)/0.8));
+ G.xt(yf,'Yf');
+ if(!start){G.dot(y0,p0,'dot2')}
+ G.guide(y,p,Math.abs(y-yf)>6?'Y':'','P');G.dot(y,p);
+ $('#grfig').innerHTML=G.svg('Keynesian AS curve with AD shifts');
+ const dY=(y/y0-1)*100,dP=(p/p0-1)*100,sec=ph==='h'?'flat: spare capacity':ph==='m'?'rising: nearing capacity':'vertical: full capacity';
+ $('#grread').innerHTML=`<dt>Section of AS</dt><dd>${sec}</dd><dt>Real GDP (Yf = ${yf})</dt><dd>${f1(y)}</dd><dt>Spare capacity (Yf − Y)</dt><dd>${f1(yf-y)}</dd><dt>Change in real GDP since start</dt><dd>${sgn(dY)}%</dd><dt>Change in price level since start</dt><dd>${sgn(dP)}%</dd><dt>Unemployment (illustrative)</dt><dd>${f1(5+0.2*(yf-y))}%</dd>`;
+ let t=ph==='h'?'The economy is on the flat part of AS: there are idle workers and machines, so firms can produce more without raising prices. More AD raises real GDP and cuts unemployment with no inflation, so here there is no conflict. '
+  :ph==='m'?'The economy is on the rising part of AS. Some firms are running short of workers and capacity, so extra demand raises output and prices together: growth now comes with some inflation. '
+  :`The economy is at full capacity (Yf = ${yf}). More AD cannot raise real output; it only raises the price level. This is where growth and low inflation clash most sharply. `;
+ t+=start?'Push AD to the right in small steps and watch where prices start to rise.':`Since the start, real GDP has changed by ${sgn(dY)}% and the price level by ${sgn(dP)}%. `;
+ if(yf>80)t+=ph==='v'?'Capacity has grown, which raises the ceiling on output, but AD has grown even faster. To avoid inflation, AD should grow no faster than AS (Hoang Top tip, p. 321).':'Higher capacity has shifted AS to the right, so any level of AD now meets AS at a price level no higher than before. When AD and AS grow together, output can rise with stable prices: sustainable growth (Top tip, p. 321).';
+ else if(!start&&ph!=='h')t+='Now raise productive capacity as well and see what happens to the price level.';
+ $('#grx').innerHTML=t}
+['#grad','#grcap'].forEach(id=>$(id).addEventListener('input',drawGr));
+$('#grreset').addEventListener('click',()=>{setv('#grad',70);setv('#grcap',80);drawGr()});
+
+/* 06 growth and the environment */
+const GNP=[[6.5,3],[1.5,4]];
+function drawGn(){const g=num('#gng')/100,dd=num('#gnd')/100;$('#gngo').textContent=f1(g*100)+'%';$('#gndo').textContent=f1(dd*100)+'%';
+ const T=20,gdp=t=>100*Math.pow(1+g,t),em=t=>100*Math.pow((1+g)*(1-dd),t),yg=gdp(T),ye=em(T);
+ const ymax=Math.max(150,Math.ceil(Math.max(yg,ye,100)*1.12/50)*50);
+ const G=Plot({xmax:T,ymax,xl:'Years from now',yl:'Index (start = 100)',L:50});
+ [5,10,15,20].forEach(v=>G.xt(v,v));for(let v=50;v<ymax-20;v+=50)G.yt(v,v);
+ G.seg(0,100,T,100,'ghost');G.fn(gdp,'d');G.fn(em,'s');
+ G.text(T,yg+ymax*0.03,'Real GDP','ld','end');G.text(T,Math.max(ye-ymax*0.05,ymax*0.03),'CO₂ emissions','ls','end');
+ $('#gnfig').innerHTML=G.svg('Real GDP and CO₂ emissions over 20 years');
+ const e=(1+g)*(1-dd)-1;
+ $('#gnread').innerHTML=`<dt>Real GDP after 20 years</dt><dd>${f0(yg)}</dd><dt>Emissions after 20 years</dt><dd>${f0(ye)}</dd><dt>Emissions per unit of GDP after 20 years</dt><dd>${f0(100*Math.pow(1-dd,T))}</dd><dt>Change in emissions each year</dt><dd>${sgn(e*100)}%</dd><dt>Fall per unit of GDP needed to stop emissions rising</dt><dd>${f1(g/(1+g)*100)}% a year</dd>`;
+ let t;
+ if(g===0&&dd===0)t='With no growth and no cleaner technology, emissions stay where they are. ';
+ else if(g===0)t=`With no growth, cleaner production cuts emissions to ${f0(ye)}. But zero growth has its own costs: no rise in incomes or jobs. `;
+ else if(dd===0)t=`No decoupling: emissions grow exactly as fast as GDP, ${f1(g*100)}% a year, and reach ${f0(ye)} after 20 years. Here growth and sustainability clash directly. `;
+ else if(e>0.00005)t=`Relative decoupling: each unit of GDP is cleaner, but GDP grows faster than emissions per unit fall, so total emissions still rise, to ${f0(ye)}. The conflict is smaller, but it has not gone. `;
+ else if(e<-0.00005)t=`Absolute decoupling: real GDP rises to ${f0(yg)} while emissions fall to ${f0(ye)}. Here growth and a cleaner environment are compatible. `;
+ else t='Emissions stay flat while GDP grows: cleaner production exactly offsets growth. ';
+ if(g>0)t+=`At ${f1(g*100)}% growth, emissions per unit of GDP must fall by at least ${f1(g/(1+g)*100)}% a year just to stop total emissions rising. `;
+ t+='Policies that help: carbon taxes and tradable permits, regulation, subsidies for renewable energy, and the 3 Rs (reduce, reuse, recycle). Green GDP would subtract environmental damage from measured output (p. 322).';
+ $('#gnx').innerHTML=t}
+['#gng','#gnd'].forEach(id=>$(id).addEventListener('input',()=>{$$('[data-gn]').forEach(x=>x.setAttribute('aria-pressed','false'));drawGn()}));
+$$('[data-gn]').forEach(b=>b.addEventListener('click',()=>{const p=GNP[+b.dataset.gn];setv('#gng',p[0]);setv('#gnd',p[1]);pressOnly('[data-gn]',b);drawGn()}));
+
+/* 07 growth and equity */
+function drawFr(){const g=num('#frg')/100,s=num('#frs')/100,tx=num('#frt')/100;
+ $('#frgo').textContent=f1(g*100)+'%';$('#frso').textContent=f0(s*100)+'%';$('#frto').textContent=f0(tx*100)+'%';
+ const N=100*(Math.pow(1+g,10)-1),topG=s*N,rest=(1-s)*N,moved=tx*topG;
+ const b1=20+rest*20/65+moved,m1=45+rest*45/65,t1=35+topG-moved,T1=100+N,sh=[20,45,35],sh1=[b1,m1,t1].map(v=>v/T1*100);
+ const G=Plot({xmax:9,ymax:70,xl:'',yl:'Share of total income (%)',h:330,L:50});[10,20,30,40,50,60].forEach(v=>G.yt(v,v));
+ [[1.5,0],[4.5,1],[7.5,2]].forEach(([c,i])=>{G.bar(c-0.47,.85,sh[i],'dim',f1(sh[i]));G.bar(c+0.47,.85,sh1[i],'',f1(sh1[i]))});
+ G.xt(1.5,'Bottom 50%');G.xt(4.5,'Middle 40%');G.xt(7.5,'Top 10%');G.text(0.2,65,'Orange: at the start · Blue: after 10 years','note');
+ $('#frfig').innerHTML=G.svg('Income shares before and after 10 years of growth');
+ const need=topG>0?(0.2*N-rest*20/65)/topG:0;
+ $('#frread').innerHTML=`<dt>Total income over 10 years</dt><dd>+${f1(N)}%</dd><dt>Income of the bottom 50%</dt><dd>+${f1((b1/20-1)*100)}%</dd><dt>Income of the top 10%</dt><dd>+${f1((t1/35-1)*100)}%</dd><dt>Share of the bottom 50%</dt><dd>20% → ${f1(sh1[0])}%</dd><dt>Share of the top 10%</dt><dd>35% → ${f1(sh1[2])}%</dd><dt>Average top-10% income ÷ average bottom-50% income</dt><dd>8.75 → ${f2((t1/10)/(b1/50))}</dd><dt>Tax share needed to keep the bottom 50% at 20%</dt><dd>${need>0.0001?f0(need*100)+'%':'none'}</dd>`;
+ let t;
+ if(N<1e-9)t='With no growth there are no extra gains to share, so the distribution stays as it was. Redistributing only new income changes nothing here; to change today’s shares a government would have to tax existing incomes and wealth.';
+ else{const dt=sh1[2]-35;
+  t=`Total income grows by ${f1(N)}% and every group is better off in absolute terms: the bottom 50% gain ${f1((b1/20-1)*100)}%. `;
+  t+=dt>0.05?`But the top 10% take a bigger slice: their share rises from 35% to ${f1(sh1[2])}%, and the bottom half’s share falls to ${f1(sh1[0])}%. This is growth with rising inequality: absolute incomes rise while relative positions worsen, as in Table 22.1. `
+   :dt<-0.05?`And the gap narrows: the top 10%’s share falls from 35% to ${f1(sh1[2])}% and the bottom half’s share rises to ${f1(sh1[0])}%. This is growth with greater equity. `
+   :'Shares stay about the same: the gains are shared in proportion to existing incomes. ';
+  if(tx>0)t+=`The progressive tax moves income worth ${f1(moved)}% of today’s total from the top 10% to the bottom 50%. `;
+  if(tx>=0.4)t+='Very high tax rates may weaken incentives to work, invest and take risks, which could slow growth itself: the balance is a normative judgement. ';
+  else if(need>0.0001&&tx<need)t+=`Taxing about ${f0(need*100)}% of the top 10%’s gain would keep the bottom half’s share at 20%. `}
+ $('#frx').innerHTML=t}
+['#frg','#frs','#frt'].forEach(id=>$(id).addEventListener('input',drawFr));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('cf',CF,CFL,'data-cf');drawTo();stepper('lp',LPS,drawLp);drawGr();pressOnly('[data-gn]',$$('[data-gn]')[0]);drawGn();drawFr();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 22 · Potential conflict between macroeconomic objectives", "intro": "Governments want high growth, low unemployment, low and stable inflation, a sustainable environment and a fair distribution of income, but progress on one objective can make another harder to reach. This chapter explains four conflicts: unemployment and inflation, growth and inflation, growth and the environment, and growth and equity. HL students also learn the short-run and long-run Phillips curves. In an exam, explain the mechanism behind each conflict and judge when it can be reduced.", "groups": [{"name": "Why objectives conflict", "terms": [{"term": "Conflicting macroeconomic objectives", "level": "SL/HL", "definition": "A situation in which achieving one macroeconomic objective makes it harder to achieve another, so policymakers face trade-offs.", "explanation": "Policies that change aggregate demand move several objectives at once. Expansionary policy raises growth and cuts unemployment but can raise inflation; contractionary policy does the reverse. One policy tool cannot hit two conflicting targets, so governments must choose priorities or use a mix of demand-side and supply-side policies.", "example": "In 2022–23 many central banks, including the European Central Bank and the Bank of England, raised interest rates to fight inflation of around 10% even though this risked slower growth and job losses.", "exam_tip": "Name both objectives, explain the mechanism that links them, and say when the conflict is weaker.", "related": ["Demand-pull inflation", "Sustainable economic growth"]}, {"term": "Demand-pull inflation", "level": "SL/HL", "definition": "A rise in the general price level caused by aggregate demand growing faster than aggregate supply, often as the economy nears full employment.", "explanation": "When unemployment is low, incomes and spending are high. If output cannot keep up with demand, firms raise prices. This is one reason low unemployment can conflict with low inflation.", "example": "Strong spending after Covid-19 lockdowns ended in 2021, supported by savings and government support, added to inflation in many economies.", "exam_tip": "Show AD shifting right along an upward-sloping or Keynesian AS curve.", "related": ["Cost-push (wage) inflation", "Conflicting macroeconomic objectives"]}, {"term": "Cost-push (wage) inflation", "level": "SL/HL", "definition": "A rise in the general price level caused by higher costs of production, such as higher wages in a tight labour market, which shifts SRAS to the left.", "explanation": "When few workers are unemployed, firms compete for staff by raising pay. Higher wage costs are passed on in prices. Other cost rises, such as energy prices, work the same way.", "example": "Labour shortages in hospitality and transport in the UK and USA in 2021–22 pushed wages up, and firms raised prices.", "exam_tip": "Distinguish the cause: higher costs (SRAS left) versus higher spending (AD right).", "related": ["Demand-pull inflation", "Supply shock"]}, {"term": "Natural rate of unemployment (NRU)", "level": "SL/HL", "definition": "The rate of unemployment when the economy is at full-employment output: the sum of frictional, seasonal and structural unemployment, with no cyclical unemployment.", "explanation": "The NRU is never zero, because people change jobs and some lack the skills employers want. Demand-side policy can push unemployment below the NRU only for a short time. Supply-side policies such as training can lower the NRU itself.", "example": "Economists estimated the US natural rate at roughly 4–5% in the late 2010s; actual unemployment fell to about 3.5% in 2019.", "exam_tip": "Never put the LRPC or full employment at zero unemployment.", "related": ["Long-run Phillips curve (LRPC)", "Short-run Phillips curve (SRPC)"]}, {"term": "Stagflation", "level": "SL/HL", "definition": "Rising inflation at the same time as falling real output and rising unemployment, usually caused by a negative supply shock.", "explanation": "A leftward shift of SRAS raises the price level and lowers real GDP together. Policymakers face a dilemma: fighting inflation deepens the fall in output, while supporting output adds to inflation. For HL, stagflation is shown as an outward shift of the SRPC.", "example": "After oil prices rose several-fold in 1973–74, many advanced economies had high inflation and rising unemployment together (Hoang p. 318).", "exam_tip": "Show it as an SRAS shift left, not as a movement along the SRPC.", "related": ["Supply shock", "Short-run Phillips curve (SRPC)"]}, {"term": "Supply shock", "level": "SL/HL", "definition": "A sudden, unexpected event that changes costs of production and shifts SRAS; a negative shock shifts SRAS to the left.", "explanation": "Examples include oil crises, pandemics, financial crises and natural disasters. Negative supply shocks cause cost-push inflation and lower output at the same time, which demand-side policy cannot fix without a trade-off.", "example": "Covid-19 disrupted food supply chains in 2020 (Hoang Fig 22.4, p. 318); the cut in Russian gas supplies to Europe in 2022 raised energy costs sharply.", "exam_tip": "Say whether the shock is negative or positive, and which way SRAS moves.", "related": ["Stagflation", "Cost-push (wage) inflation"]}]}, {"name": "The Phillips curve", "terms": [{"term": "Phillips curve", "level": "HL", "definition": "A curve showing an inverse relationship between the unemployment rate and the rate of (wage) inflation, based on A.W. Phillips' 1958 study of UK data from 1861 to 1913.", "explanation": "Phillips found that years of low unemployment were years of fast wage growth. Policymakers in the 1960s read it as a menu: choose less unemployment and accept more inflation. The stagflation of the 1970s showed the relationship was not stable.", "example": "US data for 1961–69 lie close to a downward-sloping curve; the 1970s points sit up and to the right of it.", "exam_tip": "Axes: inflation rate (%) and unemployment rate (%), never price level and real GDP.", "related": ["Short-run Phillips curve (SRPC)", "Long-run Phillips curve (LRPC)"]}, {"term": "Short-run Phillips curve (SRPC)", "level": "HL", "definition": "A downward-sloping curve showing that in the short run lower unemployment comes with higher inflation, and vice versa, for given inflation expectations.", "explanation": "When AD rises, firms raise output and hire workers, so unemployment falls, while prices rise faster: a movement up along the SRPC. A negative supply shock or higher expected inflation shifts the whole SRPC outwards.", "example": "Hoang Fig 22.2 shows a move from A to B along the SRPC; Fig 22.5 shows SRPC1 shifting to SRPC2 after an oil crisis.", "exam_tip": "Draw it convex to the origin and say whether you are showing a movement or a shift.", "related": ["Phillips curve", "Inflation expectations", "Stagflation"]}, {"term": "Long-run Phillips curve (LRPC)", "level": "HL", "definition": "A vertical line at the natural rate of unemployment, showing that in the long run there is no trade-off between unemployment and inflation.", "explanation": "If unemployment is pushed below the NRU, workers eventually see that their real wages have fallen and win higher nominal wages. Firms' costs rise and unemployment returns to the NRU at a higher inflation rate. The LRPC matches the vertical LRAS curve; only supply-side policies that cut the NRU shift it left.", "example": "Many economies had low unemployment with low inflation in 1993–2008, often linked to supply-side reforms that lowered the NRU (Hoang p. 320).", "exam_tip": "Show A to B along SRPC1 and B to C as SRPC shifts up (Fig 22.7).", "related": ["Natural rate of unemployment (NRU)", "Accelerating inflation", "Inflation expectations"]}, {"term": "Inflation expectations", "level": "HL", "definition": "The rate of inflation that workers and firms expect; when real wages fall, workers demand higher nominal wages, which shifts the SRPC upwards.", "explanation": "Each SRPC is drawn for a given expected inflation rate. When actual inflation is higher than expected, expectations rise in the next pay round, nominal wages go up (W1 to W2) and the SRPC shifts up. Central banks try to keep expectations anchored near their inflation target.", "example": "In 2022–23 the European Central Bank and the US Federal Reserve raised rates quickly partly to stop high inflation from becoming built into wage demands.", "exam_tip": "Link expectations to nominal and real wages in your explanation.", "related": ["Short-run Phillips curve (SRPC)", "Accelerating inflation"]}, {"term": "Accelerating inflation", "level": "HL", "definition": "Ever-rising inflation that results from repeated attempts to hold unemployment below the natural rate using demand-side policy.", "explanation": "Each time the government pushes unemployment below the NRU, expectations catch up and the SRPC shifts up again. Unemployment returns to the NRU each time, but at a higher inflation rate.", "example": "UK inflation rose in waves in the late 1960s and 1970s as governments repeatedly expanded demand, peaking at about 25% in 1975.", "exam_tip": "Use it to evaluate the claim that demand-side policy can permanently lower unemployment.", "related": ["Long-run Phillips curve (LRPC)", "Inflation expectations"]}]}, {"name": "Growth, inflation and the environment", "terms": [{"term": "Sustainable economic growth", "level": "SL/HL", "definition": "Growth in real GDP that can be maintained over time without causing high inflation or depleting resources needed by future generations.", "explanation": "Growth and low inflation can coexist if aggregate supply rises with aggregate demand, for example through productivity gains, or if there is spare capacity. Near full capacity, extra demand mainly raises prices (Fig 22.9).", "example": "Growth driven by productivity and investment can come with stable or even falling prices (Hoang Top tip, p. 321).", "exam_tip": "Show AD and LRAS shifting right together to show growth without inflation.", "related": ["Conflicting macroeconomic objectives", "Decoupling"]}, {"term": "Negative externality of production", "level": "SL/HL", "definition": "A cost of production borne by third parties who are not part of the transaction, such as harm from carbon emissions or river pollution.", "explanation": "Fast growth means more production, energy use and transport, so more pollution and waste. Because producers do not pay these costs, the market over-produces and GDP overstates the rise in well-being.", "example": "Industrial and household waste pollutes the Yamuna River near the Taj Mahal in India (Hoang Fig 22.10, p. 322).", "exam_tip": "Link to a market-failure diagram with MSC above MPC when you need a diagram.", "related": ["Green GDP", "Reduce, reuse, recycle (3 Rs)"]}, {"term": "Green GDP", "level": "SL/HL", "definition": "A measure of output that adjusts GDP for the depletion of natural resources and the environmental damage caused by production.", "explanation": "Standard GDP counts the output of a polluting factory but not the cost of the damage it causes. Green GDP subtracts these costs, so it shows whether growth is really raising well-being. It is hard to measure because environmental damage is difficult to value in money.", "example": "China published a green GDP estimate for 2004, which suggested pollution cost about 3% of GDP, but the project was later dropped.", "exam_tip": "Use it to evaluate GDP growth as a measure of progress.", "related": ["Negative externality of production", "Sustainable economic growth"]}, {"term": "Decoupling", "level": "SL/HL", "definition": "A situation in which real GDP grows faster than environmental damage such as carbon emissions (relative decoupling), or grows while emissions fall (absolute decoupling).", "explanation": "Emissions depend on both the growth of GDP and the emissions produced by each unit of GDP. Cleaner energy, efficiency and the 3 Rs cut emissions per unit; if they fall faster than GDP grows, total emissions fall. Some apparent decoupling comes from moving polluting production abroad.", "example": "The UK's territorial CO2 emissions roughly halved between 1990 and the early 2020s while real GDP grew by roughly three-quarters (approximate; Our World in Data).", "exam_tip": "Use decoupling to evaluate the claim that growth and sustainability cannot coexist.", "related": ["Sustainable economic growth", "Reduce, reuse, recycle (3 Rs)"]}, {"term": "Reduce, reuse, recycle (3 Rs)", "level": "SL/HL", "definition": "Ways of cutting waste and resource use: using fewer resources, using products again, and turning waste into new materials.", "explanation": "The 3 Rs lower the resource and waste cost of each unit of output, which reduces the conflict between growth and the environment. Governments encourage them with taxes on waste, deposit-return schemes and regulation.", "example": "Plastic-bag charges and deposit-return schemes for bottles in many European countries (Hoang p. 322).", "exam_tip": "Pair the 3 Rs with a policy that encourages them.", "related": ["Decoupling", "Negative externality of production"]}]}, {"name": "Growth and equity", "terms": [{"term": "Equity in income distribution", "level": "SL/HL", "definition": "A fair, not necessarily equal, distribution of income; fast growth may widen income gaps if its gains go mainly to high-income and wealth-owning households.", "explanation": "Growth raises average income, but owners of capital and highly skilled workers may gain far more than low-paid workers. Incomes can rise for everyone while the shares of the poorest fall. What counts as fair is a normative judgement.", "example": "The combined wealth of the world's ten richest people rose 74% in 2017–19 to $743.8 bn, while US real GDP grew about 7.5% (Hoang Table 22.1, p. 323).", "exam_tip": "Separate absolute gains from relative shares when you evaluate.", "related": ["Progressive tax", "Zero-hours contract"]}, {"term": "Progressive tax", "level": "SL/HL", "definition": "A tax in which the average tax rate rises as income rises, so higher earners pay a larger proportion of their income.", "explanation": "Progressive taxes fund transfer payments and public services that raise the incomes and opportunities of the poor, so growth can be combined with equity. Very high rates may reduce incentives to work, invest and take risks.", "example": "Income tax systems in most countries are progressive, with marginal rates rising in bands; Sweden and Denmark combine high taxes with low inequality.", "exam_tip": "Evaluate with the possible disincentive effects on growth.", "related": ["Equity in income distribution"]}, {"term": "Zero-hours contract", "level": "SL/HL", "definition": "An employment contract in which the employer does not guarantee any minimum number of working hours.", "explanation": "Zero-hours contracts give firms flexibility and can cut measured unemployment, but workers face unstable incomes and little security. They show how growth in jobs need not mean growth in equity.", "example": "In the UK about a million workers were on zero-hours contracts in the early 2020s (Hoang ATL 22.2, p. 324).", "exam_tip": "Use it to show that low unemployment does not guarantee equity.", "related": ["Equity in income distribution"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('conflictslab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch22.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>

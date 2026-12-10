@@ -1,0 +1,697 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiscal Policy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+svg .r1{fill:var(--demand);opacity:.6} svg .r2{fill:var(--demand);opacity:.42} svg .r3{fill:var(--demand);opacity:.26} svg .r4{fill:var(--good);opacity:.4}
+svg .e1{fill:var(--supply);opacity:.6} svg .e2{fill:var(--supply);opacity:.42} svg .e3{fill:var(--supply);opacity:.26}
+svg .borrow{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4} svg .surp{fill:none;stroke:var(--good);stroke-width:2;stroke-dasharray:6 4}
+svg text.seglab{fill:var(--ink);font:700 11.5px var(--sans)} svg text.pt{paint-order:stroke;stroke:var(--panel2);stroke-width:4px;stroke-linejoin:round}
+.legend{font-size:13px;color:var(--muted);margin-top:6px} .legend b{font-weight:700} .legend .k1{color:var(--supply)} .legend .k2{color:var(--demand)}
+.note2{font-size:12.5px;color:var(--muted);margin-top:8px}
+</style>
+<style id="sb-css">
+aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
+aside.sb .home{display:block;font:700 15px var(--serif);color:var(--ink);text-decoration:none}
+aside.sb .sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+aside.sb .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 4px 6px}
+aside.sb a.it{display:grid;grid-template-columns:30px 1fr;gap:2px;padding:6px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+aside.sb a.it span:first-child{font:600 11.5px var(--mono);color:var(--muted);padding-top:1px}
+aside.sb a.it:hover{background:var(--panel2)} aside.sb a.it.act{background:var(--tint);font-weight:700}
+aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:600;text-decoration:none}
+.sbbtn{display:none}
+@media (min-width:1100px){header.top,.wrap{margin-left:250px} nav.jump{display:none!important}}
+@media (max-width:1099px){aside.sb{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);width:84%;max-width:300px}
+ aside.sb.open{transform:none} nav.jump{display:none!important}
+ .sbbtn{display:inline-block;font:700 13px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;order:-1}}
+@media (prefers-reduced-motion:reduce){aside.sb{transition:none}}
+</style>
+
+<style id="cg-css">
+.cg-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cg-tools input{flex:1;min-width:220px;max-width:420px;font:15px var(--sans);padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.cg-group{margin-top:22px} .cg-group h3{margin-bottom:10px}
+.cg-item{background:var(--panel);border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.cg-item summary{cursor:pointer;list-style:none;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.cg-item summary::-webkit-details-marker{display:none}
+.cg-item summary b{font:650 18px var(--serif)} .cg-item summary .cg-def{grid-column:1/-1;color:var(--muted);font-size:14.5px}
+.cg-item[open] summary .cg-def{display:none}
+.cg-body{padding:0 18px 16px;display:grid;gap:10px}
+.cg-body .lbl{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.cg-body .defn{font-weight:600}
+.cg-ex{background:var(--tint);border-radius:8px;padding:10px 12px}
+.cg-tip{border-left:3px solid var(--good);padding:6px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.cg-rel{display:flex;gap:6px;flex-wrap:wrap} .cg-rel button{font:600 12.5px var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:99px;padding:3px 10px;cursor:pointer}
+.cg-empty{color:var(--muted)}
+</style>
+
+
+
+
+
+
+
+
+<header class="top"><div class="topin">
+  <div class="brand">Fiscal Policy Lab <span>IB Economics 3.6 · Hoang Ch 25</span></div>
+  <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
+  <div class="lvl" role="group" aria-label="Level"><button data-lvl="HL">HL</button><button data-lvl="SL">SL</button></div>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 25</p><h1>Can a government spend its way out of a recession?</h1>
+  <p class="lead">Sort taxes and spending, balance a budget, and push aggregate demand with fiscal policy under Keynesian and new classical assumptions. HL students then calculate the multiplier, show crowding out in the loanable funds market and watch automatic stabilizers smooth the business cycle.</p>
+  <p class="muted" style="margin-top:12px;font-size:14px">Textbook: Hoang, Wray &amp; Chakraborty, pp. 380–400. HL material is marked <span class="badge b-hl">HL</span>; switch to SL at the top to hide it.</p></div>
+  <div class="goals"><p class="eyebrow" style="color:var(--muted)">By the end I can…</p><ul id="goals"></ul></div>
+</section>
+
+<section class="step" id="terms"><div class="shead"><span class="num">01</span><h2>Key terms: flip the cards</h2><p class="muted">Say the definition out loud first, then click to check.</p></div><div class="cards" id="cards"></div></section>
+<section class="step" id="guide"><div class="shead"><span class="num">01b</span><h2>Concept guide: every term explained</h2><p>A fuller explanation of each term in this chapter, with a worked real-world example and an exam tip. Open a term, read it, then close the page and explain it to a partner in your own words.</p></div>
+  <div class="cg-tools"><input id="cgq" type="search" placeholder="Search terms, examples…" aria-label="Search the concept guide"><button class="btn" id="cgopen">Open all</button><button class="btn" id="cgclose">Close all</button><span class="pill" id="cgcount"></span></div>
+  <div id="cgbox"></div></section>
+
+<!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
+<section class="step" id="revenue"><div class="shead"><span class="num">02</span><h2>Where the money comes from and where it goes</h2><p>Fiscal policy is the use of government spending and taxation to influence the economy (Hoang p. 380). Revenue comes mainly from direct taxes (on income, profit and wealth) and indirect taxes (on spending), plus sales by state-owned enterprises and one-off sales of state assets. Spending is current (used up within the year), capital (long-lived assets) or transfer payments (nothing is produced in return, so they are not part of GDP) (pp. 381–384). Sort each item.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="rvn"></span><span class="score" id="rvsc"></span></div><p id="rvq"></p>
+   <div class="row"><button class="btn" data-rv="dir">Revenue: direct tax</button><button class="btn" data-rv="ind">Revenue: indirect tax</button><button class="btn" data-rv="oth">Revenue: SOE sales or asset sale</button><button class="btn" data-rv="cur">Spending: current</button><button class="btn" data-rv="cap">Spending: capital</button><button class="btn" data-rv="tr">Spending: transfer payment</button></div><p class="fb" id="rvfb"></p><div class="row"><button class="btn pri" id="rvnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step" id="budget"><div class="shead"><span class="num">03</span><h2>Balance the budget</h2><p>The government budget sets planned revenue against planned spending for a year (Hoang p. 386). If spending is higher than revenue there is a <b>deficit</b>, which must be financed by borrowing and adds to government debt; if revenue is higher there is a <b>surplus</b>. Set the budget of an illustrative country whose GDP is $400bn.</p></div>
+  <div class="lab lab2"><div id="bufig"></div><div>
+   <label class="ctl" for="bud"><span>Direct taxes (income, corporation tax)</span><input type="range" id="bud" min="0" max="100" step="1" value="60"><output id="budo"></output></label>
+   <label class="ctl" for="bui"><span>Indirect taxes (VAT/GST, excise duties)</span><input type="range" id="bui" min="0" max="80" step="1" value="45"><output id="buio"></output></label>
+   <label class="ctl" for="buo"><span>Sales by state-owned enterprises</span><input type="range" id="buo" min="0" max="20" step="1" value="5"><output id="buoo"></output></label>
+   <label class="ctl" for="buc"><span>Current spending (wages, supplies, debt interest)</span><input type="range" id="buc" min="0" max="120" step="1" value="70"><output id="buco"></output></label>
+   <label class="ctl" for="buk"><span>Capital spending (roads, schools, hospitals)</span><input type="range" id="buk" min="0" max="60" step="1" value="20"><output id="buko"></output></label>
+   <label class="ctl" for="but"><span>Transfer payments (pensions, benefits)</span><input type="range" id="but" min="0" max="80" step="1" value="35"><output id="buto"></output></label>
+   <div class="row"><button class="btn" id="busell" aria-pressed="false">Sell the state airline (one-off $10bn)</button></div>
+   <dl class="read" id="buread"></dl><p class="explain" id="bux"></p>
+   <p class="note2">Illustrative numbers in $bn a year. A dashed outline shows the gap: borrowing (red) or surplus (green).</p></div></div>
+</section>
+
+<section class="step" id="stance"><div class="shead"><span class="num">04</span><h2>Expansionary and contractionary policy: two views</h2><p>Expansionary fiscal policy (higher government spending and/or lower taxes) shifts AD right to close a deflationary gap; contractionary policy (lower spending and/or higher taxes) shifts AD left to close an inflationary gap (Hoang pp. 388–389). What happens to output and prices depends on the AS curve you believe in. Keynesians draw an AS curve with a flat, a rising and a vertical section (Fig 25.8). Monetarists and new classical economists draw a vertical LRAS at full-employment output (Fig 25.9). Apply the same AD shift under each view.</p></div>
+  <div class="lab lab2"><div id="sffig"></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-sfm="k">Keynesian AS</button><button class="btn" data-sfm="n">Monetarist / new classical</button></div>
+   <div class="row" id="sfstart" style="margin-bottom:12px"><button class="btn" data-sfs="0">Deep recession</button><button class="btn" data-sfs="1">Close to Yf</button><button class="btn" data-sfs="2">At Yf</button></div>
+   <label class="ctl" for="sfd"><span>Fiscal change: horizontal shift of AD (+ expansionary, − contractionary)</span><input type="range" id="sfd" min="-20" max="20" step="1" value="12"><output id="sfdo"></output></label>
+   <dl class="read" id="sfread"></dl><p class="explain" id="sfx"></p>
+   <p class="note2">Illustrative model: real GDP in $bn, price level as an index. Full-employment output Yf = 70.</p></div></div>
+</section>
+
+<section class="step" id="contract"><div class="shead"><span class="num">05</span><h2>Diagram builder: closing an inflationary gap</h2><p>Hoang Fig 25.5 (p. 385) shows contractionary fiscal policy used to control inflation. This diagram is in the syllabus for SL and HL. Build it one label at a time, then use the checklist to draw it from memory.</p></div>
+  <div class="lab lab2"><div id="ctfig"></div>
+   <div><h3 id="ctt"></h3><p id="ctx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="ctprev">← Back</button><button class="btn pri" id="ctnext">Next step →</button><div class="dots" id="ctdots"></div></div></div></div>
+</section>
+
+<section class="step hlonly" id="multiplier"><div class="shead"><span class="num">06</span><h2>The Keynesian multiplier <span class="badge b-hl">HL</span></h2><p>An injection of spending becomes someone’s income. They spend part of it on domestic goods (the MPC) and the rest leaks out as saving, tax and imports (MPS + MPT + MPM = MPW). Each round of spending is smaller than the last, and the final change in real GDP is k times the injection, where k = 1 ÷ (1 − MPC) = 1 ÷ (MPS + MPT + MPM) (Hoang pp. 389–391). A fall in an injection works the same way in reverse: the negative multiplier (Fig 25.10).</p></div>
+  <div class="lab lab2"><div><div id="mufig"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" data-mup="0">Worked example (p. 391)</button><button class="btn" data-mup="1">Q25.2(b)</button><button class="btn" data-mup="2">Q25.2(c)</button><button class="btn" data-mup="3">Ireland</button><button class="btn" data-mup="4">USA</button></div></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-mum="w">Use MPS + MPT + MPM</button><button class="btn" data-mum="c">Use MPC</button></div>
+   <div id="muw"><label class="ctl" for="mus"><span>MPS (marginal propensity to save)</span><input type="range" id="mus" min="0.05" max="0.5" step="0.05" value="0.1"><output id="muso"></output></label>
+   <label class="ctl" for="mut"><span>MPT (marginal propensity to tax)</span><input type="range" id="mut" min="0" max="0.5" step="0.05" value="0.2"><output id="muto"></output></label>
+   <label class="ctl" for="mum"><span>MPM (marginal propensity to import)</span><input type="range" id="mum" min="0" max="0.5" step="0.05" value="0.3"><output id="mumo"></output></label></div>
+   <div id="muc" hidden><label class="ctl" for="muk"><span>MPC (marginal propensity to consume)</span><input type="range" id="muk" min="0" max="0.95" step="0.05" value="0.75"><output id="muko"></output></label></div>
+   <label class="ctl" for="muj"><span>Change in an injection (G, I or X), $ million (up to ±100,000); negative = a fall</span><input type="number" id="muj" step="100" value="400"></label>
+   <label class="ctl" for="mug"><span>Deflationary gap to close, $ million</span><input type="number" id="mug" step="100" min="0" value="15000"></label>
+   <dl class="read" id="muread"></dl><p class="explain" id="mux"></p>
+   <p class="note2">Erratum: on p. 391 Hoang finds the correct total of $666.67m but then says real GDP rises “by $266.67m to $666.67m”. The total rise is $666.67m; $266.67m is the extra created by the later rounds. Use 1 ÷ 0.6, not the rounded 1.67 (which gives $668m).</p></div></div>
+</section>
+
+<section class="step hlonly" id="crowding"><div class="shead"><span class="num">07</span><h2>Crowding out in the loanable funds market <span class="badge b-hl">HL</span></h2><p>To finance a deficit the government borrows. Its extra demand for loanable funds pushes up the interest rate, so firms and households borrow less for investment and big purchases. This financial crowding out reduces the boost to AD (Hoang pp. 393–394, Fig 25.12). Change the government’s borrowing and the shape of the supply of loanable funds.</p></div>
+  <div class="lab lab2"><div id="cofig"></div><div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-cos="v">Vertical supply (as in Hoang)</button><button class="btn" data-cos="u">Upward-sloping supply</button></div>
+   <label class="ctl" for="cob"><span>Extra government borrowing ($bn)</span><input type="range" id="cob" min="0" max="30" step="1" value="15"><output id="cobo"></output></label>
+   <dl class="read" id="coread"></dl><p class="explain" id="cox"></p>
+   <p class="note2">Illustrative market: private demand for loanable funds r = 12 − 0.12Q. Erratum: Fig 25.12 labels its curves Sm, Dm₁ and Dm₂, which are money-market labels. Draw and label the supply of and demand for loanable funds, and show that <i>private</i> borrowing falls.</p></div></div>
+</section>
+
+<section class="step" id="evaluate"><div class="shead"><span class="num">08</span><h2>Constraints and strengths</h2><p>Fiscal policy is limited by political pressure, time lags (recognition, administrative and impact), the need for sustainable debt and, at HL, crowding out (Hoang pp. 392–394). Its strengths: it can target particular sectors or regions, and government spending still works in a deep recession when monetary policy cannot (p. 395). Sort each point.</p></div>
+  <div class="lab sorter"><div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="evn"></span><span class="score" id="evsc"></span></div><p id="evq"></p>
+   <div class="row"><button class="btn" data-ev="lag">Constraint: time lag</button><button class="btn" data-ev="pol">Constraint: political pressure</button><button class="btn" data-ev="debt">Constraint: debt or crowding out</button><button class="btn" data-ev="str">Strength</button></div><p class="fb" id="evfb"></p><div class="row"><button class="btn pri" id="evnext" hidden>Next card</button></div></div></div>
+</section>
+
+<section class="step hlonly" id="stabilizers"><div class="shead"><span class="num">09</span><h2>Automatic stabilizers <span class="badge b-hl">HL</span></h2><p>Progressive income taxes and unemployment benefits change on their own as the economy moves through the cycle, with no new decision and so no recognition or administrative lag (Hoang pp. 396–397, Fig 25.15). They reduce the size of booms and recessions but do not remove the cycle. Choose the phase and the size of the welfare state.</p></div>
+  <div class="lab lab2"><div><div id="aufig"></div><p class="legend"><b class="k1">Dashed red:</b> without automatic stabilizers · <b class="k2">Blue:</b> with them · Grey: trend. A and C are the peak and trough without stabilizers; B and D with them.</p></div><div>
+   <div class="row" style="margin-bottom:10px"><button class="btn" data-aup="r">Recession</button><button class="btn" data-aup="b">Boom</button></div>
+   <div class="row" style="margin-bottom:12px"><button class="btn" data-aus="0">Small welfare state</button><button class="btn" data-aus="1">Medium</button><button class="btn" data-aus="2">Large (e.g. Sweden)</button></div>
+   <label class="ctl" for="aug"><span>Swing in market incomes from trend (%)</span><input type="range" id="aug" min="1" max="8" step="1" value="4"><output id="augo"></output></label>
+   <dl class="read" id="auread"></dl><p class="explain" id="aux"></p>
+   <p class="note2">Illustrative model of an economy with GDP of $1,000bn. The share of each income change that the tax and benefit system absorbs is 20%, 35% or 50%; three-fifths comes through taxes and two-fifths through benefits.</p>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--demand)">Q25.3 (p. 398): which tax system stabilizes best?</summary><div class="tblwrap" id="autax" style="margin-top:8px"></div></details></div></div>
+</section>
+<!-- /LAB SECTIONS -->
+
+<section class="step" id="cases"><div class="shead"><span class="num"></span><h2>Real-world cases</h2><p>Answer in your notebook, sketch the diagram, then open the model answer.</p></div><div class="cases" id="casebox"></div></section>
+
+<section class="step" id="quiz"><div class="shead"><span class="num"></span><h2>Check yourself</h2><p>Auto-marked multiple choice first, then quick-fire questions with model answers.</p><p class="score" id="mcqscore"></p></div><div class="quiz" id="mcqs"></div>
+  <h3 style="margin:30px 0 12px">Quick-fire checklist</h3><div class="quiz" id="qf"></div></section>
+
+<section class="step" id="mistakes"><div class="shead"><span class="num"></span><h2>Common mistakes to avoid</h2></div><div class="mist" id="mist"></div></section>
+
+<section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
+
+<footer>Fiscal Policy Lab · based on the IB Economics guide (3.6 Demand management – fiscal policy) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 25: Figs 25.5 (contractionary policy and inflation), 25.8 (Keynesian view), 25.9 (monetarist view), 25.10 (the multiplier), 25.12 (crowding out) and 25.15 (automatic stabilizers), the multiplier worked example and Q25.2 (p. 391) and Q25.3 (p. 398). The budget, AD–AS, multiplier-rounds, loanable funds and stabilizer models are illustrative. Case figures (Germany 2020, Greece 2010–13, the UK 2022 mini-budget) are rounded; teachers should check them against current IMF and national data.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ============================ CONFIG ============================
+   NS     localStorage namespace, unique per lab (e.g. 'pedlab')
+   GOALS  [text, isHL]          TERMS [term, definition, isHL]
+   CASES  [title, context, [questions], [model answers]]
+   MCQ    [question, [4 options], correctIndex, explanation, isHL]
+   QF     [question, answer, isHL]          MI [mistake, correction]
+   EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
+================================================================== */
+const NS='fiscallab';
+const GOALS=[['Identify the sources of government revenue and classify spending as current, capital or transfer payments',0],['Explain the goals of fiscal policy (BUDGIE) and calculate a budget deficit or surplus as a % of GDP',0],['Draw expansionary and contractionary fiscal policy on AD–AS diagrams under Keynesian and monetarist/new classical views',0],['Calculate the Keynesian multiplier and the change in real GDP from a change in an injection',1],['Draw and explain crowding out in the loanable funds market, and explain how automatic stabilizers work',1],['Evaluate fiscal policy: political pressure, time lags, sustainable debt, targeting sectors and effectiveness in a deep recession',0]];
+const TERMS=[['Fiscal policy','The use of government spending and taxation to influence aggregate demand and achieve macroeconomic objectives.',0],
+['Discretionary fiscal policy','Deliberate changes in government spending or taxation decided by the government, as opposed to automatic changes.',0],
+['Direct tax','A tax on income, profits or wealth paid directly to the government, e.g. income tax, corporation tax, capital gains tax.',0],
+['Indirect tax','A tax on spending on goods and services, e.g. VAT/GST, excise duties, customs duties, carbon tax.',0],
+['State-owned enterprise','A business owned and run by the government whose sales of goods and services generate revenue for the state.',0],
+['Privatization','The sale of government-owned assets or enterprises to the private sector, which raises one-off revenue.',0],
+['Current expenditure','Government spending on goods and services used up within the year: public sector wages, supplies, subsidies, debt interest.',0],
+['Capital expenditure','Government spending on long-lived assets such as roads, schools and hospitals, which increases productive capacity.',0],
+['Transfer payment','A payment such as a pension or unemployment benefit for which nothing is produced in return; not counted in GDP.',0],
+['Government budget','A plan of revenue and spending for a period, usually a year; it may be in deficit, balance or surplus.',0],
+['Expansionary fiscal policy','Raising government spending and/or cutting taxes to increase AD and close a deflationary (recessionary) gap.',0],
+['Contractionary fiscal policy','Cutting government spending and/or raising taxes to reduce AD and close an inflationary gap.',0],
+['Keynesian multiplier','The final change in real GDP divided by the initial change in an injection: k = 1 ÷ (1 − MPC) = 1 ÷ (MPS + MPT + MPM).',1],
+['Marginal propensity to consume (MPC)','The share of an increase in income spent on domestic consumption: ΔC ÷ ΔY.',1],
+['Marginal propensity to withdraw (MPW)','The share of extra income that leaks out through saving, tax and imports: MPS + MPT + MPM = 1 − MPC.',1],
+['Negative multiplier','A fall in an injection or a rise in a leakage causes a larger final fall in real GDP.',1],
+['Time lags','Delays in recognising a problem (recognition lag), passing and putting policy in place (administrative lag) and the policy taking effect (impact lag).',0],
+['Sustainable debt','A level of government debt that can be serviced and repaid without large tax rises, spending cuts or default.',0],
+['Crowding out','The fall in private investment when government borrowing raises the demand for loanable funds and so the interest rate.',1],
+['Loanable funds market','The market where savings (supply) meet the demand for borrowing from firms, households and government; its price is the interest rate.',1],
+['Automatic stabilizers','Progressive taxes and unemployment benefits that reduce swings in economic activity without any new government decision.',1],
+['Austerity','Cutting government spending and/or raising taxes to reduce a budget deficit and public debt.',0]];
+const CASES=[['Germany’s 2020 stimulus','In June 2020 Germany announced a €130bn stimulus (about 4% of GDP): a temporary VAT cut from 19% to 16%, a €300 payment per child, and support for electric vehicles and hydrogen. GDP had fallen by about 10% in the second quarter and unemployment was rising. Germany entered the crisis with a budget surplus and debt below 60% of GDP.',
+ ['Is this expansionary or contractionary fiscal policy? Which tools are used?','Which diagram fits best, Keynesian or monetarist, and why?','Why could Germany afford it, and what might reduce its effect?'],
+ ['Expansionary: a cut in an indirect tax, a transfer payment to families and targeted spending on green industries. All aim to shift AD right and close a deflationary gap.','With large spare capacity the economy was on the flat or rising section of the Keynesian AS curve, so real GDP could rise with little inflation (Fig 25.8).','Low debt meant little risk to debt sustainability or of crowding out. (HL) Germany is very open to trade, so a high MPM reduces the multiplier; and some of the child payment may be saved. Green investment also shifts LRAS right.']],
+['Greece: austerity after 2010','By 2010 Greece’s budget deficit was over 15% of GDP and debt about 146% of GDP. To get EU and IMF loans the government cut public wages and pensions and raised taxes. Real GDP fell by about 25% between 2008 and 2013 and unemployment rose above 27%.',
+ ['Why did Greece adopt contractionary policy in a recession?','Show the effect on an AD–AS diagram. (HL: what does the negative multiplier predict?)','Was austerity effective?'],
+ ['Lenders judged the debt unsustainable and made deficit cuts a condition of the loans. Inside the euro, Greece could not use its own monetary policy or devalue.','AD shifts left, widening the deflationary gap: real GDP falls and unemployment rises. (HL) The negative multiplier makes the final fall in GDP larger than the spending cuts.','Falling GDP cut tax revenue and raised benefit spending, so the debt-to-GDP ratio kept rising even as the deficit was cut. A primary surplus was reached, but at a very high social cost: sustainable debt can be a severe constraint (p. 393).']],
+['Ireland versus the USA: multipliers in open economies (HL)','Ireland’s imports are worth more than 80% of its GDP; US imports are about 15% of GDP. Suppose each government spends an extra $10bn on infrastructure. In Ireland MPS = 0.1, MPT = 0.3 and MPM = 0.4; in the USA MPS = 0.1, MPT = 0.25 and MPM = 0.15 (illustrative values).',
+ ['Calculate each multiplier.','Calculate the change in real GDP in each country.','Why is the difference so large?'],
+ ['Ireland: k = 1 ÷ (0.1 + 0.3 + 0.4) = 1 ÷ 0.8 = 1.25. USA: k = 1 ÷ (0.1 + 0.25 + 0.15) = 1 ÷ 0.5 = 2.','Ireland: $10bn × 1.25 = $12.5bn. USA: $10bn × 2 = $20bn.','Much of each round of Irish spending goes on imports, creating income in other countries rather than in Ireland. Fiscal policy is weaker in small, open economies. Check with the Ireland and USA buttons in the multiplier section.']],
+['UK mini-budget, September 2022 (HL)','The UK government announced about £45bn of unfunded tax cuts, to be paid for by borrowing, while inflation was about 10%. Yields on 10-year government bonds jumped from about 3.5% to 4.5% within days, lenders withdrew hundreds of mortgage products and fixed mortgage rates rose above 6%. The Bank of England stepped into the bond market and most of the measures were reversed within weeks.',
+ ['Why did interest rates rise?','How is this linked to crowding out?','What does the episode show about the constraints on fiscal policy?'],
+ ['Extra government borrowing raised the demand for loanable funds, and investors demanded a higher return because they doubted the debt was sustainable.','The demand for loanable funds shifts right and the interest rate rises from r₁ to r₂ (Fig 25.12). Higher mortgage and business borrowing costs cut private consumption and investment, offsetting the boost from the tax cuts.','Expansionary policy at full employment with high inflation is especially likely to cause crowding out. The policy also lacked credibility with markets, and political pressure forced its reversal.']],
+['France’s fuel tax protests','In late 2018 France planned higher fuel taxes as part of its climate policy. The “Yellow Vest” protests spread across the country, led by rural and lower-income households who depended on their cars. The government suspended the rise; in 2012 it had already dropped a planned 75% tax on incomes above €1m (Hoang p. 386).',
+ ['What goals was the fuel tax meant to serve?','Why did it face such strong political pressure?','What does this show about fiscal policy?'],
+ ['To cut carbon emissions (sustainability) and to raise revenue.','Fuel taxes are regressive: low-income and rural households spend a larger share of their income on fuel, so they lose most and are visible and organized.','Political pressure is a real constraint on tax rises (p. 392). Pairing environmental taxes with compensation, such as rebates or better public transport, may make them politically sustainable.']]];
+const MCQ=[['Which of these is a direct tax?',['VAT on a restaurant meal','Excise duty on petrol','Corporation tax on a bank’s profits','A customs duty on imported cars'],2,'Direct taxes fall on income, profit or wealth; the others are taxes on spending (indirect).',0],
+['Transfer payments are not counted in GDP because…',['they are too small to matter','nothing is produced in return for them','they are paid by local government','they are taxed again'],1,'Pensions and benefits redistribute income; they are part of government spending but not of G in AD (p. 384).',0],
+['A government has revenue of $90bn and spending of $105bn in a year when GDP is $500bn. Its budget position is…',['a surplus of 3% of GDP','a deficit of 3% of GDP','a deficit of 15% of GDP','balanced'],1,'Deficit = $105bn − $90bn = $15bn; $15bn ÷ $500bn = 3% of GDP.',0],
+['On the Keynesian AS curve, an AD increase when the economy is in a deep recession mainly…',['raises the price level only','raises real GDP with little or no rise in the price level','reduces real GDP','shifts LRAS left'],1,'On the flat section there is spare capacity, so firms raise output without raising prices (Fig 25.8).',0],
+['According to monetarist/new classical economists, expansionary fiscal policy in the long run…',['raises real GDP permanently','raises only the price level','lowers the price level','has no effect on the price level'],1,'As wages and costs rise, SRAS shifts left until output returns to Yf on the vertical LRAS (Fig 25.9).',0],
+['The delay between a government deciding on a policy and putting it into effect is the…',['recognition lag','administrative lag','impact lag','multiplier lag'],1,'Recognition: spotting the problem; administrative: passing and setting up the policy; impact: the time it takes to work.',0],
+['MPS = 0.1, MPT = 0.2 and MPM = 0.3. The multiplier is…',['0.6','1.67','2.5','6'],1,'k = 1 ÷ (0.1 + 0.2 + 0.3) = 1 ÷ 0.6 = 1.67 (worked example, p. 391).',1],
+['There is a $15bn deflationary gap and MPC = 0.8. The rise in government spending needed to close it is…',['$3bn','$12bn','$15bn','$75bn'],0,'k = 1 ÷ 0.2 = 5, so ΔG = $15bn ÷ 5 = $3bn (Q25.2c).',1],
+['Crowding out occurs when…',['government borrowing raises interest rates and reduces private investment','government spending replaces imports','higher taxes reduce consumption','the central bank prints money'],0,'It is financial crowding out, shown in the loanable funds market (Fig 25.12).',1],
+['Which is an automatic stabilizer?',['A new motorway announced in the budget','Unemployment benefits','A temporary VAT cut','The sale of a state airline'],1,'Benefit spending rises automatically when unemployment rises, with no new decision (p. 396).',1]];
+const QF=[['Define fiscal policy.','The use of government spending and taxation to influence AD and achieve macroeconomic objectives.',0],
+['Give two sources of government revenue other than taxes.','Sales of goods and services by state-owned enterprises; sale of government assets (privatization).',0],
+['Distinguish current and capital expenditure.','Current: spending used up within the year, e.g. wages. Capital: spending on long-lived assets, e.g. roads, which raises productive capacity.',0],
+['What does BUDGIE stand for?','Business cycle stability, Unemployment, Distribution of income, Growth, Inflation, External balance.',0],
+['How does the monetarist view of expansionary fiscal policy differ from the Keynesian view?','Monetarists say AD increases only raise the price level in the long run (vertical LRAS); Keynesians say output rises when there is spare capacity.',0],
+['State the two multiplier formulae.','k = 1 ÷ (1 − MPC) = 1 ÷ (MPS + MPT + MPM).',1],
+['MPC = 0.6. By how much does real GDP rise after a $5bn rise in G?','k = 1 ÷ 0.4 = 2.5, so real GDP rises by $12.5bn.',1],
+['Name the three time lags of fiscal policy.','Recognition lag, administrative (implementation) lag and impact lag.',0],
+['Why can high government debt limit fiscal policy?','Interest costs rise and lenders may demand higher rates, so further borrowing becomes costly or impossible, forcing spending cuts.',0],
+['What is crowding out?','Government borrowing raises the demand for loanable funds and interest rates, which reduces private investment.',1],
+['How does a progressive tax act as an automatic stabilizer?','In a boom, tax revenue rises faster than income, withdrawing spending; in a recession it falls faster, cushioning disposable income.',1],
+['Give two strengths of fiscal policy.','It can target specific sectors or regions, and government spending works in a deep recession when monetary policy is weak.',0],
+['Why might expansionary fiscal policy worsen the current account?','Higher incomes raise spending on imports.',0],
+['Give one supply-side effect of fiscal policy.','Spending on education or infrastructure raises productivity and shifts LRAS right.',0]];
+const MI=[['“Budget deficits are always bad.”','In a deep recession a deficit may be exactly the right policy to support AD; part of it comes automatically from lower tax revenue and higher benefits (p. 393).'],
+['“Transfer payments are part of GDP.”','They are government spending, but nothing is produced in return, so they are not part of G in AD or of GDP (p. 384).'],
+['“Fiscal policy only affects AD.”','Tax incentives and spending on education, health and infrastructure also shift LRAS right (p. 398).'],
+['(HL) “The multiplier always raises real GDP.”','Near or at full employment the extra spending mainly raises the price level (p. 391).'],
+['(HL) “A larger MPM makes the multiplier bigger.”','Imports are a leakage, so a higher MPM raises MPW and makes the multiplier smaller.'],
+['(HL) “Crowding out means the government buys goods that firms would have bought.”','In IB Economics crowding out is financial: government borrowing raises interest rates, which reduces private investment.'],
+['“Automatic stabilizers are decisions taken by the government in a recession.”','They work through the existing tax and benefit system with no new decision; a stimulus package is discretionary policy.'],
+['“Expansionary fiscal policy works immediately.”','Recognition, administrative and impact lags can mean it takes effect after the economy has already recovered.']];
+const EX=[['Paper 1 (a) [10]','Explain why the effectiveness of expansionary fiscal policy depends on the shape of the aggregate supply curve.',['Define expansionary fiscal policy and name its tools (higher G, lower taxes).','Keynesian AS diagram with three sections: AD shifts in the flat section raise real GDP only; in the rising section both real GDP and the price level rise; in the vertical section only the price level rises (Fig 25.8).','Monetarist/new classical diagram: vertical LRAS at Yf, so in the long run only the price level rises (Fig 25.9).','Conclude: the more spare capacity, the more effective the policy is at raising output and employment.']],
+['Paper 1 (b) [15]','Using real-world examples, evaluate the effectiveness of fiscal policy in achieving long-term economic growth.',['Define fiscal policy and long-term growth (an increase in potential output, LRAS shifting right).','AD–AS diagram: capital spending on infrastructure, education and health shifts LRAS right as well as AD; tax incentives for investment and R&D.','Real examples: green investment in Germany’s 2020 package; 2008–09 stimulus packages; austerity in southern Europe cutting public investment.','Evaluation: time lags, sustainable debt, political pressure (spending on visible projects), (HL) crowding out of private investment; growth depends on the quality of spending.','A supported judgement: most effective when spending is on productive capital and combined with supply-side policies.']],
+['Paper 2 [4]','Using an AD/AS diagram, explain how contractionary fiscal policy could close an inflationary gap.',['Correctly labelled diagram: LRAS at Yf, SRAS, AD₁ intersecting beyond Yf, AD₂ intersecting at Yf.','Higher taxes or lower government spending reduce consumption and G, shifting AD left.','Real GDP falls back to Yf and the price level falls (or inflation slows) from P₁ to P₂.']],
+['Paper 2 [15]','Using information from the text/data and your knowledge of economics, evaluate the government’s decision to reduce its budget deficit through spending cuts.',['Define budget deficit and austerity; use data from the text.','AD–AS diagram: lower G shifts AD left; (HL) the negative multiplier magnifies the fall in GDP.','Benefits: sustainable debt, lower interest costs, more confidence among lenders, (HL) less crowding out.','Costs: lower growth, higher unemployment, cuts to merit goods and capital spending, falling tax revenue may keep the debt ratio rising (Greece).','Judgement depends on the size of the output gap, the level of debt and whether spending cuts or tax rises are used.']],
+['Paper 3 HL [4]','The MPS is 0.1, the MPT is 0.15 and the MPM is 0.25. Calculate the value of the multiplier and the change in real GDP if government spending increases by $8 billion.',['MPW = 0.1 + 0.15 + 0.25 = 0.5.','k = 1 ÷ 0.5 = 2.','ΔY = $8bn × 2 = $16bn.','Show the formula and the working for each step.']],
+['Paper 3 HL [4]','Using a diagram, explain how an increase in government borrowing may crowd out private investment.',['Loanable funds diagram: interest rate on the y-axis, quantity of loanable funds on the x-axis; supply of loanable funds; demand D₁ shifting to D₂.','The interest rate rises from r₁ to r₂.','At the higher rate firms borrow less, so private investment falls; with a vertical supply, all of the government’s borrowing displaces private borrowing.','So the rise in AD is smaller than the rise in G.']]];
+
+/* ============================ CORE (do not edit per chapter) ============================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(e){}}};
+const f0=v=>Math.round(v).toLocaleString(), f1=v=>(Math.round(v*10)/10).toLocaleString(), f2=v=>(Math.round(v*100)/100).toLocaleString(), money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString();
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tween(from,to,ms,cb){if(RM||document.hidden){cb(to);return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cb(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+/* sorter('pre', [[card text, answerKey, explanation]], {key: label}, 'data-attr')  — needs ids pre+n/q/fb/next/sc */
+function sorter(pre,cards,labels,attr){let i=st.get(pre+'i',0),sc=st.get(pre+'s',[0,0]);
+ const draw=()=>{i%=cards.length;$('#'+pre+'n').textContent=`Card ${i+1} of ${cards.length}`;$('#'+pre+'q').textContent=cards[i][0];$('#'+pre+'fb').textContent='';$('#'+pre+'next').hidden=true;$$(`[${attr}]`).forEach(b=>b.disabled=false);$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`};
+ $$(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{const c=cards[i],ok=b.getAttribute(attr)===c[1];sc[1]++;if(ok)sc[0]++;st.set(pre+'s',sc);const fb=$('#'+pre+'fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'✓ Correct. ':'✗ Answer: '+labels[c[1]]+'. ')+c[2];$$(`[${attr}]`).forEach(x=>x.disabled=true);$('#'+pre+'next').hidden=false;$('#'+pre+'sc').textContent=`Score ${sc[0]} / ${sc[1]}`}));
+ $('#'+pre+'next').addEventListener('click',()=>{i++;st.set(pre+'i',i);draw()});draw()}
+/* stepper('pre', steps[[title, html]], draw(stepIndex)) — needs ids pre+t/x/prev/next/dots */
+function stepper(pre,steps,draw){let k=0;const go=()=>{k=Math.max(0,Math.min(steps.length-1,k));draw(k);$('#'+pre+'t').textContent=`Step ${k+1}: ${steps[k][0]}`;$('#'+pre+'x').innerHTML=steps[k][1];$('#'+pre+'dots').innerHTML=steps.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('');$('#'+pre+'prev').disabled=k===0;$('#'+pre+'next').disabled=k===steps.length-1};
+ $('#'+pre+'next').addEventListener('click',()=>{k++;go()});$('#'+pre+'prev').addEventListener('click',()=>{k--;go()});go();return{reset(){k=0;go()}}}
+let LVL=st.get('lvl','HL');const HASLVL=!!$('.lvl');
+function renderGoals(){const d=st.get('goals',[]);$('#goals').innerHTML=GOALS.map((g,i)=>g[1]&&LVL==='SL'?'':`<li><input type="checkbox" id="g${i}" ${d.includes(i)?'checked':''}><label for="g${i}">${g[0]} ${g[1]&&HASLVL?'<span class="badge b-hl">HL</span>':''}</label></li>`).join('');$$('#goals input').forEach(c=>c.addEventListener('change',()=>{const i=+c.id.slice(1);let v=st.get('goals',[]);v=c.checked?[...new Set([...v,i])]:v.filter(x=>x!==i);st.set('goals',v)}))}
+function renderCards(){$('#cards').innerHTML=TERMS.filter(t=>!(t[2]&&LVL==='SL')).map(t=>`<button class="flip" aria-label="${t[0]}: show definition"><div class="in"><div class="f"><b>${t[0]}</b><span class="hint">${t[2]&&HASLVL?'<span class="badge b-hl">HL</span> ':''}Click to flip</span></div><div class="b">${t[1]}</div></div></button>`).join('');$$('#cards .flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')))}
+function renderMCQ(){const list=MCQ.map((q,i)=>[q,i]).filter(x=>!(x[0][4]&&LVL==='SL'));
+ $('#mcqs').innerHTML=list.map(([q,i],k)=>`<div class="mcq" data-i="${i}"><p><b>${k+1}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="btn opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('');
+ const sc=()=>{const a=st.get('mcq',{});const done=list.filter(x=>a[x[1]]!=null);const ok=done.filter(x=>a[x[1]]===x[0][2]).length;$('#mcqscore').innerHTML=done.length?`Score: ${ok} / ${list.length} <button class="btn" id="mcqreset" style="margin-left:10px;padding:4px 10px">Try again</button>`:'';const r=$('#mcqreset');if(r)r.addEventListener('click',()=>{st.set('mcq',{});renderMCQ()})};
+ $$('.mcq').forEach(el=>{const i=+el.dataset.i,q=MCQ[i];const mark=j=>{el.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.j;b.disabled=true;if(k===q[2])b.classList.add('ok');else if(k===j)b.classList.add('no')});const w=el.querySelector('.why');w.hidden=false;w.textContent=(j===q[2]?'✓ ':'✗ ')+q[3]};
+  const a=st.get('mcq',{});if(a[i]!=null)mark(a[i]);el.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const a=st.get('mcq',{});a[i]=+b.dataset.j;st.set('mcq',a);mark(+b.dataset.j);sc()}))});sc()}
+function renderQF(){$('#qf').innerHTML=QF.filter(q=>!(q[2]&&LVL==='SL')).map(q=>`<div class="qa"><p><b>${q[0]}</b></p><details><summary>Show answer</summary><p>${q[1]}</p></details></div>`).join('')}
+function renderStatic(){
+ $('#casebox').innerHTML=CASES.map(c=>`<article class="case"><h3>${c[0]}</h3><p>${c[1]}</p><ol>${c[2].map(q=>`<li>${q}</li>`).join('')}</ol><details><summary>Model answer</summary><ol>${c[3].map(a=>`<li>${a}</li>`).join('')}</ol></details></article>`).join('');
+ $('#mist').innerHTML=MI.map(m=>`<div><b>✗ ${m[0]}</b>${m[1]}</div>`).join('');
+ $('#exambox').innerHTML=EX.map(e=>{const hl=/HL|Paper 3/.test(e[0]);return `<article class="case ${hl&&HASLVL?'hlonly':''}"><span class="badge ${hl?'b-hl':'b-sl'}">${e[0]}</span><p style="font-family:var(--serif);font-size:17px">${e[1]}</p><details><summary>What a strong answer includes</summary><ol>${e[2].map(x=>`<li>${x}</li>`).join('')}</ol></details></article>`}).join('')}
+function setLvl(l){LVL=HASLVL?l:'HL';st.set('lvl',LVL);$$('.lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lvl===LVL));$$('.hlonly').forEach(e=>e.hidden=LVL==='SL');renderCards();renderGoals();renderMCQ();renderQF()}
+$$('.lvl button').forEach(b=>b.addEventListener('click',()=>setLvl(b.dataset.lvl)));
+
+/* LAB CODE: chapter-specific interactive sections. Each section = a draw() function + event listeners. */
+const num=id=>+$(id).value, setv=(id,v)=>{$(id).value=v};
+const shuffle=(a,seed)=>{for(let i=a.length-1,s=seed;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pressOnly=(sel,b)=>$$(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const rnd=(v,d)=>{const p=Math.pow(10,d),r=Math.sign(v)*Math.round(Math.abs(v)*p+1e-9)/p;return r===0?0:r};
+const fx=(v,d)=>{const r=rnd(v,d);return (r<0?'−':'')+Math.abs(r).toLocaleString(undefined,{maximumFractionDigits:d})};
+const sg=(v,d)=>{const r=rnd(v,d);return (r>0?'+':'')+fx(r,d)};
+const bn=(v,d)=>{const r=rnd(v,d||0);return (r<0?'−$':'$')+Math.abs(r).toLocaleString(undefined,{maximumFractionDigits:d||0})+'bn'};
+const sbn=(v,d)=>{const r=rnd(v,d||0);return (r>0?'+':'')+bn(r,d)};
+/* place axis labels without overlap: list [[value,label]] */
+function spread(list,gap){const s=list.slice().sort((a,b)=>a[0]-b[0]);for(let i=1;i<s.length;i++)if(s[i][0]-s[i-1][0]<gap)s[i]=[s[i-1][0]+gap,s[i][1]];return s}
+function xlabs(G,list,o){const y=-17/(o.h-68)*o.ymax;
+ if(list.length===2&&Math.abs(list[1][0]-list[0][0])<o.xmax*.12){const s=list.slice().sort((a,b)=>a[0]-b[0]),mid=(s[0][0]+s[1][0])/2,h=o.xmax*.006;G.text(Math.min(s[0][0]+h,mid-h),y,s[0][1],'tick','end');G.text(Math.max(s[1][0]-h,mid+h),y,s[1][1],'tick','start');return}
+ spread(list,o.xmax*.065).forEach(q=>G.text(q[0],y,q[1],'tick','middle'))}
+function ylabs(G,list,o){spread(list,o.ymax*15/(o.h-68)).forEach(q=>G.yt(q[0],q[1]))}
+
+/* 02 revenue and spending sorter */
+const RV=shuffle([['Income tax deducted from a nurse’s salary.','dir','A tax on income: direct.'],
+['Corporation tax on a bank’s profits.','dir','A tax on profit: direct.'],
+['A windfall tax on the extra profits of energy companies.','dir','A one-off tax on profit: direct (p. 381).'],
+['Australia’s 10% GST added to a restaurant bill.','ind','A sales tax on spending: indirect.'],
+['Excise duty on every packet of cigarettes.','ind','A tax on a good: indirect. It also discourages a demerit good.'],
+['A customs duty on imported cars.','ind','A tax on imports when they are bought: indirect.'],
+['Fares paid by passengers on the state-owned railway.','oth','Sales of goods and services by a state-owned enterprise.'],
+['Selling the state airline to private investors.','oth','Privatization: a one-off sale of a government asset (pp. 382–383).'],
+['Salaries of state school teachers.','cur','Current: wages are used up within the year.'],
+['Medicines bought for public hospitals.','cur','Current: supplies used up within the year.'],
+['Interest paid on government debt.','cur','Hoang lists debt interest as current expenditure (p. 383).'],
+['Building a new motorway.','cap','Capital: a long-lived asset that raises productive capacity (LRAS).'],
+['A new public hospital.','cap','Capital: investment in infrastructure.'],
+['The state pension.','tr','A transfer payment: nothing is produced in return, so it is not part of GDP.'],
+['Unemployment benefit.','tr','A transfer payment that redistributes income (and, at HL, an automatic stabilizer).']],3);
+const RVL={dir:'Revenue: direct tax',ind:'Revenue: indirect tax',oth:'Revenue: SOE sales or asset sale',cur:'Spending: current',cap:'Spending: capital',tr:'Spending: transfer payment'};
+
+/* 03 budget balance */
+let buSell=false;
+function drawBu(){const d=num('#bud'),i=num('#bui'),o=num('#buo'),c=num('#buc'),k=num('#buk'),t=num('#but'),s=buSell?10:0,GDP=400;
+ [['bud',d],['bui',i],['buo',o],['buc',c],['buk',k],['but',t]].forEach(q=>$('#'+q[0]+'o').textContent='$'+q[1]+'bn');
+ const R=d+i+o+s,E=c+k+t,B=R-E,bp=B/GDP*100;
+ const ymax=Math.max(150,Math.ceil(Math.max(R,E)*1.12/50)*50);
+ const G=Plot({xmax:10,ymax,xl:'',yl:'$ billion',h:380,L:58});for(let y=50;y<ymax;y+=50)G.yt(y,y);
+ const stack=(x,parts)=>{let b=0;parts.forEach(p=>{if(p[0]>0){G.poly([[x-1.3,b],[x+1.3,b],[x+1.3,b+p[0]],[x-1.3,b+p[0]]],p[1]);if(p[0]>=ymax*.075)G.text(x,b+p[0]/2-ymax*.013,p[2],'seglab','middle')}b+=p[0]})};
+ stack(3,[[d,'r1','Direct taxes'],[i,'r2','Indirect taxes'],[o,'r3','SOE sales'],[s,'r4','Airline sale']]);
+ stack(7,[[c,'e1','Current'],[k,'e2','Capital'],[t,'e3','Transfers']]);
+ if(B<0){G.poly([[1.7,R],[4.3,R],[4.3,E],[1.7,E]],'borrow');if(-B>=ymax*.075)G.text(3,(R+E)/2-ymax*.013,'Borrowing','seglab','middle')}
+ if(B>0){G.poly([[5.7,E],[8.3,E],[8.3,R],[5.7,R]],'surp');if(B>=ymax*.075)G.text(7,(R+E)/2-ymax*.013,'Surplus','seglab','middle')}
+ G.xt(3,'Revenue');G.xt(7,'Spending');
+ $('#bufig').innerHTML=G.svg('Stacked bars of government revenue and spending');
+ const bal=B<0?'Deficit':B>0?'Surplus':'Balanced';
+ $('#buread').innerHTML=`<dt>Total revenue</dt><dd>${bn(R)}</dd><dt>Total spending</dt><dd>${bn(E)}</dd><dt>Budget balance</dt><dd>${bal}${B?' of '+bn(Math.abs(B)):''}</dd><dt>Balance as % of GDP</dt><dd>${sg(bp,1)}%</dd><dt>G in AD (current + capital)</dt><dd>${bn(c+k)} (${fx((c+k)/GDP*100,1)}% of GDP)</dd><dt>Transfers (not part of GDP)</dt><dd>${bn(t)}</dd>`;
+ let x;
+ if(B<0)x=`Spending is ${bn(-B)} higher than revenue: a <b>budget deficit</b> of ${fx(-bp,1)}% of GDP. The government must borrow the difference, which adds to its debt and to future interest payments. `+(-bp>3?'A deficit above 3% of GDP breaks the EU’s fiscal rule for its members, and markets will ask whether the debt is sustainable. ':'');
+ else if(B>0)x=`Revenue is ${bn(B)} higher than spending: a <b>budget surplus</b> of ${fx(bp,1)}% of GDP. The government can repay debt or save, but taking more out of the circular flow than it puts in is a contractionary stance. `;
+ else x='Revenue exactly equals spending: a <b>balanced budget</b>. ';
+ if(buSell)x+=`The airline sale raises $10bn only once. Next year that revenue is gone${B>=0&&B-10<0?' and the budget would be back in deficit':''}, and the state also loses the airline’s future profits. `;
+ if(d+i>0&&i>d)x+='This government raises more from indirect than direct taxes. Indirect taxes tend to be regressive, taking a larger share of the income of poorer households. ';
+ if(E>0){x+=k/E<.12?'Capital spending is a small share of the total, so the budget does little to raise productive capacity. ':`Capital spending of ${bn(k)} adds to productive capacity, so it can shift LRAS right as well as AD. `}
+ if(t>0)x+=`The ${bn(t)} of transfers redistributes income but is not counted in G or GDP (p. 384).`;
+ $('#bux').innerHTML=x}
+['#bud','#bui','#buo','#buc','#buk','#but'].forEach(id=>$(id).addEventListener('input',drawBu));
+$('#busell').addEventListener('click',()=>{buSell=!buSell;$('#busell').setAttribute('aria-pressed',buSell);drawBu()});
+
+/* 04 Keynesian vs monetarist AD-AS */
+const KYF=70,KAS=y=>y<=35?25:25-15*Math.log((KYF-y)/35);
+const KST=[25,55,68],KA=KST.map(y=>KAS(y)+.8*y);
+function kEq(a){let lo=0,hi=KYF-1e-7;for(let n=0;n<80;n++){const m=(lo+hi)/2;if(a-.8*m-KAS(m)>0)lo=m;else hi=m}return lo}
+const KASPTS=[[0,25],[35,25]].concat(Array.from({length:60},(_,j)=>{const p=25+j*73/59;return [KYF-35*Math.exp(-(p-25)/15),p]}));
+let sfM='k',sfS=0;
+function drawSf(){const dl=num('#sfd');$('#sfdo').textContent=dl>0?'+'+dl:dl<0?'−'+(-dl):'0';
+ $('#sfstart').hidden=sfM!=='k';
+ const o={xmax:100,ymax:100,h:380};const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ const adLab=(a,first,show)=>show?first?Math.min((a-10)/.8,96):Math.min((a-3)/.8,86):null;
+ let rd,x;
+ if(sfM==='k'){const a1=KA[sfS],a2=a1+.8*dl,y1=kEq(a1),p1=KAS(y1),y2=kEq(a2),p2=KAS(y2),dY=y2-y1,dP=p2-p1;
+  G.seg(KYF,0,KYF,96,'guide');G.text(KYF+1.2,95,'Yf','lg');
+  G.pts(KASPTS,'s');G.text(3,28.5,'AS','ls');
+  G.fn(x=>a1-.8*x,dl?'ghost':'d',(!dl||Math.abs(dl)>=6)?'AD₁':null,adLab(a1,1,1));
+  if(dl){G.fn(x=>a2-.8*x,'d','AD₂',adLab(a2,0,1));G.guide(y2,p2,'','')}
+  G.guide(y1,p1,'','');G.dot(y1,p1,dl?'dot2':'dot');if(dl)G.dot(y2,p2);
+  const sameY=Math.abs(dY)<.15,sameP=Math.abs(dP)<.15;
+  xlabs(G,!dl?[[y1,'Y₁']]:sameY?[[y1,'Y₁ = Y₂']]:[[y1,'Y₁'],[y2,'Y₂']],o);
+  ylabs(G,!dl?[[p1,'P₁']]:sameP?[[p1,'P₁ = P₂']]:[[p1,'P₁'],[p2,'P₂']],o);
+  rd=`<dt>Real GDP</dt><dd>${fx(y1,1)} → ${fx(y2,1)} (${sg(dY,1)})</dd><dt>Price level</dt><dd>${fx(p1,1)} → ${fx(p2,1)} (${sg(dP,1)})</dd><dt>After the change</dt><dd>${y2>=67.5?'at full capacity':'deflationary gap of '+fx(KYF-y2,1)}</dd>`;
+  if(!dl)x='The economy is at Y₁. Move the slider right for expansionary policy (higher G, lower taxes) or left for contractionary policy (lower G, higher taxes).';
+  else if(dl>0){
+   if(dP<.3)x=`Real GDP rises by ${fx(dY,1)} and the price level does not rise at all. The economy is on the flat section of AS, with plenty of spare capacity: unemployed workers and idle machines can be brought into use without raising costs. This is Keynes’s case for spending your way out of a recession (p. 395). `;
+   else if(dY<1.5||dY/dP<.15)x=`Almost all of the AD shift goes into prices: the price level rises by ${fx(dP,1)} while real GDP rises by only ${fx(dY,1)}. The economy is already at full capacity (the vertical section), so expansionary policy mainly creates inflation. `;
+   else if(dP/dY<.25)x=`Real GDP rises by ${fx(dY,1)} while the price level rises only a little, by ${fx(dP,1)}. Most of the shift happens where there is still plenty of spare capacity; only near the end does the economy reach the rising section of AS, where costs start to rise. `;
+   else x=`Both rise: real GDP by ${fx(dY,1)} and the price level by ${fx(dP,1)}. On the rising section of AS, firms meet bottlenecks and rising costs as output nears Yf, so part of the stimulus is lost to inflation. `;
+  }else{
+   if(-dP<.3)x=`Real GDP falls by ${fx(-dY,1)} and the price level does not fall. On the flat section, cutting spending or raising taxes only deepens the recession and raises unemployment: the danger of austerity in a slump, as in Greece after 2010. `;
+   else if(-dY<2||dY/dP<.25)x=`The price level falls by ${fx(-dP,1)} while real GDP falls by only ${fx(-dY,1)}. Near full capacity, contractionary policy removes inflationary pressure at little cost in output: the aim of Fig 25.5. `;
+   else x=`Both fall: real GDP by ${fx(-dY,1)} and the price level by ${fx(-dP,1)}. Contractionary policy reduces inflationary pressure, but at a cost in output and jobs${y1<67.5?'; as the economy was already below Yf, it also widens the deflationary gap':''}. `;
+  }
+  if(dl)x+='The same fiscal change has a different effect depending on how much spare capacity there is. Try the other starting points.';
+ }else{const a1=106,a2=a1+.8*dl,ys=(a2-50+63)/1.7,ps=a2-.8*ys,p3=a2-56;
+  G.seg(KYF,0,KYF,92,'s');G.text(KYF,94,'LRAS','ls','middle');
+  G.fn(x=>50+.9*(x-KYF),'s','SRAS₁',90);
+  if(dl)G.fn(x=>p3+.9*(x-KYF),'s2','SRAS₂',78);
+  G.fn(x=>a1-.8*x,dl?'ghost':'d',(!dl||Math.abs(dl)>=6)?'AD₁':null,adLab(a1,1,1));
+  if(dl){G.fn(x=>a2-.8*x,'d','AD₂',adLab(a2,0,1));G.guide(ys,ps,'','');G.guide(KYF,p3,'','')}
+  G.guide(KYF,50,'','');G.dot(KYF,50,dl?'dot2':'dot');G.text(KYF-1.5,52.5,'A','lm','end');
+  if(dl){G.dot(ys,ps,'dot2');G.text(ys+1.5,ps+(dl>0?2:-5),'B','lm');G.dot(KYF,p3);G.text(KYF-1.5,p3+(dl>0?2.5:-5),'C','lm','end')}
+  xlabs(G,dl&&Math.abs(ys-KYF)>=.15?[[KYF,'Yf'],[ys,'Y₂']]:[[KYF,'Yf']],o);
+  ylabs(G,dl?[[50,'P₁'],[ps,'P₂'],[p3,'P₃']]:[[50,'P₁']],o);
+  rd=`<dt>Real GDP, short run</dt><dd>${fx(KYF,1)} → ${fx(ys,1)} (${sg(ys-KYF,1)})</dd><dt>Real GDP, long run</dt><dd>${fx(KYF,1)} (no change)</dd><dt>Price level</dt><dd>50 → ${fx(ps,1)} → ${fx(p3,1)}</dd><dt>Long-run change in price level</dt><dd>${sg(p3-50,1)}</dd>`;
+  if(!dl)x='New classical economists assume the economy returns to long-run equilibrium at Yf on its own, so it starts at A. Move the slider to apply fiscal policy.';
+  else if(dl>0)x=`In the short run AD₂ meets SRAS₁ at B: real GDP rises to ${fx(ys,1)}, above Yf, and the price level rises to ${fx(ps,1)}. Unemployment is now below its natural rate, so workers win higher wages and firms’ costs rise. SRAS shifts left to SRAS₂ until the economy is back at Yf (point C) with a price level of ${fx(p3,1)}. In the long run the stimulus raises only the price level, which is why monetarists prefer supply-side policies and balanced budgets (Fig 25.9).`;
+  else x=`In the short run real GDP falls to ${fx(ys,1)}, below Yf (a deflationary gap), and the price level falls to ${fx(ps,1)}. With unemployment above its natural rate, wages and costs fall in time, SRAS shifts right to SRAS₂ and the economy returns to Yf at C with a lower price level of ${fx(p3,1)}. Monetarists say the economy corrects itself; Keynesians reply that wages are sticky downwards, so this can take years.`;
+ }
+ $('#sffig').innerHTML=G.svg(sfM==='k'?'Keynesian AD–AS diagram with fiscal policy':'Monetarist AD–SRAS–LRAS diagram with fiscal policy');
+ $('#sfread').innerHTML=rd;$('#sfx').innerHTML=x}
+$('#sfd').addEventListener('input',drawSf);
+$$('[data-sfm]').forEach(b=>b.addEventListener('click',()=>{sfM=b.dataset.sfm;pressOnly('[data-sfm]',b);drawSf()}));
+$$('[data-sfs]').forEach(b=>b.addEventListener('click',()=>{sfS=+b.dataset.sfs;pressOnly('[data-sfs]',b);drawSf()}));
+
+/* 05 diagram builder: contractionary policy closes an inflationary gap (Fig 25.5) */
+const CTS=[['Start: an inflationary gap','Draw the axes (average price level, real GDP), a vertical LRAS at full-employment output Yf, an upward-sloping SRAS and AD₁. They meet at Y₁, beyond Yf: the economy is producing above its potential, labour is scarce and the price level P₁ is being pushed up. The distance between Yf and Y₁ is the <b>inflationary gap</b>.'],
+['Contractionary policy: AD shifts left','The government raises taxes (a higher income tax cuts disposable income and consumption) and/or cuts its own spending, G. Both are parts of AD, so AD shifts left from AD₁ to AD₂. Draw an arrow to show the shift.'],
+['The new equilibrium at Yf','AD₂ meets SRAS at full-employment output. Real GDP falls from Y₁ to Yf, closing the inflationary gap, and the price level falls from P₁ to P₂. In practice prices rarely fall: the policy slows the rate of inflation.'],
+['Label checklist and evaluation','<b>Checklist:</b> both axes labelled; LRAS vertical at Yf; SRAS; AD₁ and AD₂; the arrow; P₁, P₂, Y₁ and Yf on the axes; the gap labelled. <b>Evaluate:</b> the policy may overshoot and push output below Yf; tax rises are unpopular (political pressure); time lags mean the gap may have closed on its own by the time the policy works; (HL) the negative multiplier makes the fall in AD larger than the policy change.']];
+function drawCt(k){const G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level'});
+ G.seg(60,0,60,90,'s');G.text(60,93,'LRAS','ls','middle');
+ G.fn(x=>.8*x+4,'s','SRAS',88);
+ G.fn(x=>124-.8*x,k>=1?'ghost':'d','AD₁',90);
+ if(k>=1){G.fn(x=>100-.8*x,'d','AD₂',80);G.arrow(96,45,71,45)}
+ if(k<2){G.guide(75,64,'Y₁','P₁');G.xt(60,'Yf');G.dot(75,64);G.gap(60,75,4);G.text(76.5,3,'inflationary gap','note')}
+ else{G.guide(75,64,'Y₁','P₁');G.guide(60,52,'Yf','P₂');G.dot(75,64,'dot2');G.dot(60,52)}
+ $('#ctfig').innerHTML=G.svg('AD–AS diagram: contractionary fiscal policy closing an inflationary gap')}
+
+/* 06 HL multiplier */
+let muM='w';
+const MUP=[['w',.1,.2,.3,.75,400,15000],['c',.1,.2,.3,.75,9500,15000],['c',.1,.2,.3,.8,3000,15000],['w',.1,.3,.4,.75,10000,15000],['w',.1,.25,.15,.75,10000,15000]];
+const r2=v=>Math.round(v*100)/100;
+const inpN=(id,lo,hi)=>{const v=parseFloat($(id).value);return isFinite(v)?Math.max(lo,Math.min(hi,v)):0};
+function muClamp(id){const o=['#mus','#mut','#mum'].filter(i=>i!==id).reduce((s,i)=>s+num(i),0);if(num(id)+o>1+1e-9)setv(id,r2(1-o))}
+const mm=v=>{const r=rnd(v,2);let s=(r<0?'−$':'$')+Math.abs(r).toLocaleString(undefined,{maximumFractionDigits:2})+'m';if(Math.abs(r)>=1000)s+=' ('+bn(r/1000,2)+')';return s};
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of [1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p}
+function drawMu(){const s=num('#mus'),t=num('#mut'),m=num('#mum'),mc=num('#muk');
+ $('#muso').textContent=fx(s,2);$('#muto').textContent=fx(t,2);$('#mumo').textContent=fx(m,2);$('#muko').textContent=fx(mc,2);
+ $('#muw').hidden=muM!=='w';$('#muc').hidden=muM!=='c';
+ const w=muM==='w'?r2(s+t+m):r2(1-mc),c=r2(1-w),k=1/w,inj=inpN('#muj',-1e5,1e5),gap=inpN('#mug',0,1e6);
+ const dY=inj*k,later=dY-inj,n90=c<=0?1:Math.ceil(Math.log(.1)/Math.log(c)-1e-9),c10=1-Math.pow(c,10),A=Math.abs(inj);
+ const ymax=A>0?A*1.18:1,o={xmax:11,ymax,h:340};
+ const G=Plot({xmax:11,ymax,xl:'Round of spending',yl:'$ million',h:340,L:66});
+ if(A>0){const st0=niceStep(ymax/4);for(let y=st0;y<ymax;y+=st0)G.yt(y,fx(y,2));
+  for(let n=1;n<=10;n++){const h=A*Math.pow(c,n-1);if(h>0)G.bar(n,.62,h,inj<0?'dim':'',n<=2?fx((inj<0?-1:1)*h,h<10?2:0):null)}
+  G.text(10.8,ymax*.95,'After 10 rounds: '+mm(dY*c10),'note','end');G.text(10.8,ymax*.885,fx(c10*100,0)+'% of the final total','note','end')}
+ else G.text(5.5,ymax*.5,'Enter a change in an injection','note','middle');
+ for(let n=1;n<=10;n++)G.xt(n,n);
+ $('#mufig').innerHTML=G.svg('Bar chart of the rounds of spending in the multiplier process');
+ $('#muread').innerHTML=`<dt>MPC</dt><dd>${fx(c,2)}</dd><dt>MPW = 1 − MPC</dt><dd>${fx(w,2)}</dd><dt>Multiplier k = 1 ÷ MPW</dt><dd>${fx(k,2)}</dd><dt>Total change in real GDP</dt><dd>${mm(dY)}</dd><dt>…of which the injection itself</dt><dd>${mm(inj)}</dd><dt>…of which later rounds</dt><dd>${mm(later)}</dd><dt>Rounds to reach 90% of the total</dt><dd>${n90}</dd><dt>Injection needed to close a gap of ${mm(gap)}</dt><dd>${mm(gap/k)}</dd><dt>A tax ${inj<0?'rise':'cut'} of ${mm(A)} instead (MPC × ΔT × k)</dt><dd>${mm(c*inj*k)}</dd>`;
+ let x;
+ if(!A)x='Enter a change in an injection (government spending, investment or exports) to see the multiplier at work.';
+ else{x=`k = 1 ÷ ${muM==='w'?'('+fx(s,2)+' + '+fx(t,2)+' + '+fx(m,2)+')':'(1 − '+fx(c,2)+')'} = 1 ÷ ${fx(w,2)} = ${fx(k,2)}. ${inj>0?'An injection':'A fall in injections'} of ${mm(A)} changes real GDP by ${mm(dY)} in total: the first round of ${mm(inj)} plus ${mm(later)} from later rounds, because people spend ${fx(c*100,0)}% of each extra dollar of income on domestic output. `;
+  if(c<=0)x+='With an MPC of zero, all extra income leaks out, so there are no later rounds and k = 1. ';
+  if(inj<0)x+='This is the negative multiplier: the fall in spending cuts incomes, which cuts spending again (Fig 25.10). ';
+  if(muM==='w'&&m>0&&m>=s&&m>=t)x+='Imports are the biggest leakage here, as in a small open economy such as Ireland: much of each round creates income abroad, so k is small. ';
+  x+=n90>6?`It takes ${n90} rounds to reach 90% of the final effect. Each round takes time, which adds to the impact lag. `:`It takes ${n90} round${n90>1?'s':''} to reach 90% of the final effect. `;
+  x+='Remember: this rise in real GDP happens only if there is spare capacity. Near Yf the same AD shift mostly raises the price level (p. 391).'}
+ $('#mux').innerHTML=x}
+const muClear=()=>$$('[data-mup]').forEach(b=>b.setAttribute('aria-pressed','false'));
+['#mus','#mut','#mum'].forEach(id=>$(id).addEventListener('input',()=>{muClamp(id);muClear();drawMu()}));
+['#muk','#muj','#mug'].forEach(id=>$(id).addEventListener('input',()=>{muClear();drawMu()}));
+$$('[data-mum]').forEach(b=>b.addEventListener('click',()=>{muM=b.dataset.mum;pressOnly('[data-mum]',b);muClear();drawMu()}));
+$$('[data-mup]').forEach(b=>b.addEventListener('click',()=>{const p=MUP[+b.dataset.mup];muM=p[0];setv('#mus',p[1]);setv('#mut',p[2]);setv('#mum',p[3]);setv('#muk',p[4]);setv('#muj',p[5]);setv('#mug',p[6]);
+ pressOnly('[data-mum]',$(`[data-mum="${muM}"]`));pressOnly('[data-mup]',b);drawMu()}));
+
+/* 07 HL crowding out */
+let coS='v';
+function drawCo(){const B=num('#cob'),v=coS==='v';$('#cobo').textContent='$'+B+'bn';
+ const Q1=60,r1=4.8,Q2=v?60:60+.6*B,r=v?12-.12*(60-B):.08*Q2,Qp=Q2-B;
+ const o={xmax:100,ymax:14,h:380};const G=Plot({xmax:100,ymax:14,xl:'Quantity of loanable funds ($bn)',yl:'Real interest rate (%)'});
+ if(v){G.seg(60,0,60,13,'s');G.text(60,13.25,'S loanable funds','ls','middle')}else G.fn(q=>.08*q,'s','S loanable funds',70);
+ G.fn(q=>12-.12*q,'d','D₁ private',85);
+ if(B>0){G.fn(q=>12-.12*(q-B),'d2','D₂',75);G.guide(Qp,r,'','');G.guide(Q2,r,'','')}
+ G.guide(Q1,r1,'','');G.dot(Q1,r1,B>0?'dot2':'dot');
+ if(B>0){G.gap(Qp,Q2,r);G.dot(Q2,r);G.dot(Qp,r,'dot2');if(B>=10)G.text((Qp+Q2)/2,r+.45,'government','note','middle')}
+ const xl=B<7?[[Q1,'Q₁']]:v?[[Qp,'Q₃'],[Q1,'Q₁ = Q₂']]:[[Qp,'Q₃'],[Q2,'Q₂']];
+ xlabs(G,xl,o);ylabs(G,B>0?[[r1,'r₁'],[r,'r₂']]:[[r1,'r₁']],o);
+ $('#cofig').innerHTML=G.svg('Loanable funds market showing crowding out');
+ const lost=Q1-Qp;
+ $('#coread').innerHTML=`<dt>Real interest rate</dt><dd>${fx(r1,1)}% → ${fx(r,2)}%</dd><dt>Total lending</dt><dd>${bn(Q1)} → ${bn(Q2,1)}</dd><dt>Government borrowing</dt><dd>${bn(B)}</dd><dt>Private borrowing</dt><dd>${bn(Q1)} → ${bn(Qp,1)}</dd><dt>Private borrowing crowded out</dt><dd>${bn(lost,1)}${B>0?' ('+fx(lost/B*100,0)+'% of the government’s borrowing)':''}</dd>`;
+ let x;
+ if(!B)x='With no extra government borrowing, the market clears at r₁ = 4.8%, with $60bn lent to firms and households for investment and big purchases. Raise the government’s borrowing.';
+ else if(v)x=`The government borrows ${bn(B)} more, so demand for loanable funds shifts from D₁ to D₂. Because the supply of savings is fixed, the interest rate rises from 4.8% to ${fx(r,2)}% until private borrowers have cut back by the full ${bn(B)}. Crowding out is complete: every dollar the government borrows displaces a dollar of private investment, so AD may hardly rise at all. This is the extreme case shown in Hoang’s Fig 25.12. `;
+ else x=`The government borrows ${bn(B)} more, so demand shifts from D₁ to D₂ and the interest rate rises from 4.8% to ${fx(r,2)}%. The higher rate draws out ${bn(Q2-Q1,1)} of extra saving, so total lending rises to ${bn(Q2,1)}, but private borrowing falls by ${bn(lost,1)}: partial crowding out. AD still rises, but by less than the extra government spending suggests, so the multiplier is smaller. `;
+ if(B)x+='Crowding out is weaker in a recession, when firms want to invest little, households save more and the central bank holds interest rates down. It is stronger near full employment, as in the UK in 2022.';
+ $('#cox').innerHTML=x}
+$('#cob').addEventListener('input',drawCo);
+$$('[data-cos]').forEach(b=>b.addEventListener('click',()=>{coS=b.dataset.cos;pressOnly('[data-cos]',b);drawCo()}));
+
+/* 08 constraints and strengths sorter */
+const EV=shuffle([['Figures showing that GDP fell in the first quarter are only published months later.','lag','The recognition lag: it takes time to spot the problem.'],
+['A spending package takes months to pass through parliament.','lag','The administrative lag: deciding and setting up the policy.'],
+['A new rail line takes years to build, so most of the spending reaches the economy late.','lag','The impact lag: the policy takes time to work, and may arrive after recovery.'],
+['France dropped its planned 75% tax on incomes above €1m.','pol','Political pressure: tax rises are unpopular (p. 386).'],
+['Ministers cut taxes just before an election, although the economy is already at full capacity.','pol','Political pressure: the election timetable, not the economy, drives the policy.'],
+['A rise in fuel tax is suspended after nationwide protests.','pol','Political pressure from the losers, as in France in 2018.'],
+['Investors demand a higher interest rate on bonds of a government whose debt is very high.','debt','Sustainable debt: further borrowing becomes costly (p. 393).'],
+['Greece had to cut spending during a recession to receive EU and IMF loans.','debt','Sustainable debt: lenders forced austerity.'],
+['(HL) Government borrowing pushes up interest rates, so firms invest less.','debt','Crowding out (pp. 393–394).'],
+['Spending can be directed to a poor region or a single industry, such as green energy.','str','A strength: fiscal policy can target specific sectors (p. 395).'],
+['With interest rates already near zero, extra government spending still raises AD directly.','str','A strength: government spending works in a deep recession when monetary policy cannot.'],
+['Spending on schools and roads also raises productive capacity.','str','A strength: fiscal policy can shift LRAS as well as AD.'],
+['(HL) Income tax revenue falls and benefit payments rise in a recession without any new decision.','str','A strength: automatic stabilizers avoid the recognition and administrative lags.']],5);
+const EVL={lag:'Constraint: time lag',pol:'Constraint: political pressure',debt:'Constraint: debt or crowding out',str:'Strength'};
+
+/* 09 HL automatic stabilizers */
+let auP='r',auS=1;const AUS=[.2,.35,.5];
+const TQ=[['A',[[4500,900],[10000,1800],[20000,2800]]],['B',[[10000,1500],[20000,3000],[30000,4500]]],['C',[[8000,800],[20000,3000],[45000,11250]]]];
+function taxTable(){const rows=TQ.map(q=>{const r=q[1].map(p=>p[1]/p[0]*100);const up=r.every((v,i)=>!i||v>r[i-1]+1e-9),dn=r.every((v,i)=>!i||v<r[i-1]-1e-9),eq=r.every(v=>Math.abs(v-r[0])<1e-9);
+  return `<tr><td>Tax ${q[0]}</td><td>${q[1].map((p,i)=>'$'+f0(p[0])+' → $'+f0(p[1])+' = '+fx(r[i],1)+'%').join('<br>')}</td><td>${up?'progressive':dn?'regressive':eq?'proportional':'mixed'}</td></tr>`});
+ $('#autax').innerHTML=`<table><thead><tr><th>System</th><th>Income → tax = average rate</th><th>Type</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="note2">Only the progressive tax takes a rising share of income as income rises, so it is the strongest automatic stabilizer.</p>`}
+function drawAu(){const g=num('#aug'),s=AUS[auS],sgn=auP==='b'?1:-1;$('#augo').textContent=g+'%';
+ const dY=sgn*g*10,tax=.6*s*dY,ben=-.4*s*dY,dYd=dY-tax+ben,bal=tax-ben,Aw=2.5*g;
+ const T=t=>35+.3*t,W=t=>T(t)+Aw*Math.sin(2*Math.PI*t/50),S=t=>T(t)+Aw*(1-s)*Math.sin(2*Math.PI*t/50);
+ const G=Plot({xmax:100,ymax:100,xl:'Time',yl:'Real GDP'});
+ G.fn(T,'ghost');G.fn(W,'s2');G.fn(S,'d');
+ const pa=W(12.5),pb=S(12.5),pc=W(37.5),pd=S(37.5);
+ G.dot(12.5,pa,auP==='b'?'dot':'dot2');G.dot(12.5,pb,auP==='b'?'dot':'dot2');G.dot(37.5,pc,auP==='r'?'dot':'dot2');G.dot(37.5,pd,auP==='r'?'dot':'dot2');
+ G.text(12.5,pa+3,'A','lm pt','middle');G.text(12.5,pb-6,'B','lm pt','middle');G.text(37.5,pc-6,'C','lm pt','middle');G.text(37.5,pd+3,'D','lm pt','middle');
+ $('#aufig').innerHTML=G.svg('Business cycle with and without automatic stabilizers');
+ $('#auread').innerHTML=`<dt>Market incomes</dt><dd>${sbn(dY)}</dd><dt>Income tax revenue</dt><dd>${sbn(tax)}</dd><dt>Benefit spending</dt><dd>${sbn(ben)}</dd><dt>Disposable income</dt><dd>${sbn(dYd)}</dd><dt>Budget balance</dt><dd>${sbn(bal)} (${sg(bal/10,2)}% of GDP)</dd>`;
+ let x=auP==='r'?`Market incomes fall by ${bn(-dY)}. With no new decision, income tax revenue falls by ${bn(-tax)}, because a progressive tax takes a smaller share of lower incomes, and benefit spending rises by ${bn(ben)} as people lose their jobs. Disposable income falls by only ${bn(-dYd)}, so consumption and AD fall less and the recession is shallower: D instead of C. The budget moves ${bn(-bal)} towards deficit, a deficit caused by the recession rather than by a policy choice. `
+  :`Market incomes rise by ${bn(dY)}. Income tax revenue rises by ${bn(tax)}, faster than incomes, as people move into higher tax bands, and benefit spending falls by ${bn(-ben)} as unemployment falls. Disposable income rises by only ${bn(dYd)}, so the boom and the inflationary pressure are smaller: B instead of A. The budget moves ${bn(bal)} towards surplus without any new decision. `;
+ x+=auS===2?'Wide-reaching welfare systems, as in Sweden, the UK and Australia, make stabilizers stronger (p. 397). ':auS===0?'With a small welfare state, stabilizers are weak and governments must rely more on discretionary policy, with all its time lags. ':'';
+ x+='Stabilizers make the swings smaller but do not remove them: a deep recession still needs discretionary policy.';
+ $('#aux').innerHTML=x}
+$('#aug').addEventListener('input',drawAu);
+$$('[data-aup]').forEach(b=>b.addEventListener('click',()=>{auP=b.dataset.aup;pressOnly('[data-aup]',b);drawAu()}));
+$$('[data-aus]').forEach(b=>b.addEventListener('click',()=>{auS=+b.dataset.aus;pressOnly('[data-aus]',b);drawAu()}));
+/* /LAB CODE */
+
+$$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
+renderStatic();setLvl(LVL);
+/* LAB INIT: call each section's first draw here */
+sorter('rv',RV,RVL,'data-rv');drawBu();
+pressOnly('[data-sfm]',$('[data-sfm="k"]'));pressOnly('[data-sfs]',$('[data-sfs="0"]'));drawSf();
+stepper('ct',CTS,drawCt);
+pressOnly('[data-mum]',$('[data-mum="w"]'));pressOnly('[data-mup]',$('[data-mup="0"]'));drawMu();
+pressOnly('[data-cos]',$('[data-cos="v"]'));drawCo();
+sorter('ev',EV,EVL,'data-ev');
+pressOnly('[data-aup]',$('[data-aup="r"]'));pressOnly('[data-aus]',$('[data-aus="1"]'));drawAu();taxTable();
+/* /LAB INIT */
+})();
+</script>
+<script id="cg-js">
+(function(){
+const CG={"title": "Chapter 25 · Demand management: fiscal policy", "intro": "Fiscal policy is how a government uses its spending and taxes to steer the economy. This chapter covers where government money comes from and where it goes, how expansionary and contractionary policy shift aggregate demand, and why Keynesian and new classical economists disagree about the results. HL students add the multiplier, crowding out and automatic stabilizers. In the exam you must draw the AD–AS diagrams and then judge when fiscal policy works and when it does not.", "groups": [{"name": "Revenue, spending and the budget", "terms": [{"term": "Fiscal policy", "level": "SL/HL", "definition": "The use of government spending and taxation to influence aggregate demand and achieve macroeconomic objectives.", "explanation": "Government spending (G) is a component of AD, and taxes change disposable income and so consumption (C) and investment (I). Changing either therefore shifts AD. Fiscal policy is set by the government, while monetary policy is set by the central bank. Some fiscal measures, such as spending on education or infrastructure, also raise productive capacity and shift LRAS.", "example": "In 2020 many governments raised spending and cut taxes to support incomes during Covid-19 lockdowns (Hoang p. 395).", "exam_tip": "Name both tools (G and T) and say which component of AD each one changes.", "related": ["Discretionary fiscal policy", "Expansionary fiscal policy", "Contractionary fiscal policy", "Government budget"]}, {"term": "Discretionary fiscal policy", "level": "SL/HL", "definition": "Deliberate changes in government spending or taxation decided by the government, as opposed to automatic changes.", "explanation": "A government chooses to announce a stimulus package or a tax rise in its budget. Because it needs a decision, discretionary policy is subject to recognition and administrative lags. Automatic stabilizers, by contrast, change without any new decision.", "example": "Germany's €130bn package of June 2020, including a temporary VAT cut from 19% to 16%, was discretionary.", "exam_tip": "Contrast it with automatic stabilizers when you evaluate time lags.", "related": ["Fiscal policy", "Automatic stabilizers", "Time lags"]}, {"term": "Direct tax", "level": "SL/HL", "definition": "A tax on income, profits or wealth paid directly to the government, such as income tax, corporation tax or capital gains tax.", "explanation": "Direct taxes are usually the largest source of revenue in high-income countries. Income tax can be progressive, taking a larger share of higher incomes, so it can reduce inequality and act as an automatic stabilizer. High rates may reduce incentives to work and invest.", "example": "Hoang Table 25.2 (p. 387) lists top marginal income tax rates from 0% in Saudi Arabia to 55.8% in Denmark.", "exam_tip": "Direct taxes fall on income, profit or wealth; indirect taxes fall on spending.", "related": ["Indirect tax", "Automatic stabilizers"]}, {"term": "Indirect tax", "level": "SL/HL", "definition": "A tax on spending on goods and services, such as VAT/GST, excise duties, customs duties and carbon taxes.", "explanation": "Indirect taxes are paid by firms to the government but passed on, in part, to consumers in higher prices. They tend to be regressive because poorer households spend a larger share of their income. They can also be used to discourage demerit goods or pollution.", "example": "France's planned rise in fuel taxes in 2018 led to the Yellow Vest protests and was suspended.", "exam_tip": "Mention that indirect taxes are usually regressive when you discuss equity.", "related": ["Direct tax", "Fiscal policy"]}, {"term": "State-owned enterprise", "level": "SL/HL", "definition": "A business owned and run by the government whose sales of goods and services generate revenue for the state.", "explanation": "State-owned enterprises (also called nationalized industries) sell goods and services such as rail travel, electricity or postal services. Their profits are a source of government revenue other than taxes. Critics argue that without a profit motive they may be less efficient.", "example": "Fares paid on a state-owned railway are revenue for the government.", "exam_tip": "Taxes are not the only revenue source: name SOE sales and privatization too.", "related": ["Privatization"]}, {"term": "Privatization", "level": "SL/HL", "definition": "The sale of government-owned assets or enterprises to the private sector, which raises one-off revenue.", "explanation": "Selling a state firm brings in money once, but the government then loses the firm's future profits. Supporters argue that private ownership improves efficiency. In the UK, Margaret Thatcher's governments sold British Airways, British Gas and BT in the 1980s, influenced by Hayek.", "example": "Hong Kong's MTRC was privatized in October 2000, raising about HK$9.4bn (US$1.22bn) (Hoang p. 383).", "exam_tip": "Stress that privatization revenue is one-off and cannot fund a permanent deficit.", "related": ["State-owned enterprise", "Government budget"]}, {"term": "Current expenditure", "level": "SL/HL", "definition": "Government spending on goods and services used up within the year, such as public sector wages, supplies, subsidies and debt interest.", "explanation": "Current spending keeps public services running day to day. It is counted in G and so in AD. Rising debt interest is part of current spending and can squeeze other items.", "example": "Teachers' salaries and medicines for public hospitals are current expenditure.", "exam_tip": "Both current and capital spending count in G; transfer payments do not.", "related": ["Capital expenditure", "Transfer payment"]}, {"term": "Capital expenditure", "level": "SL/HL", "definition": "Government spending on long-lived assets such as roads, schools and hospitals, which increases productive capacity.", "explanation": "Capital spending raises AD in the short run and can shift LRAS right in the long run because it adds to the capital stock. It is often the first item cut during austerity, which can harm long-term growth.", "example": "A new motorway or a new public hospital.", "exam_tip": "Use capital spending to show that fiscal policy can have supply-side effects.", "related": ["Current expenditure", "Expansionary fiscal policy", "Austerity"]}, {"term": "Transfer payment", "level": "SL/HL", "definition": "A government payment, such as a pension or unemployment benefit, for which nothing is produced in return; it is not counted in GDP.", "explanation": "Transfers move income from taxpayers to recipients, so they reduce inequality. They are part of government spending but not of G in AD, because no output is produced. They do affect AD indirectly by raising the disposable income, and so the consumption, of the people who receive them.", "example": "The state pension and unemployment benefit (Hoang p. 384).", "exam_tip": "Never count transfer payments in GDP or in G.", "related": ["Current expenditure", "Automatic stabilizers"]}, {"term": "Government budget", "level": "SL/HL", "definition": "A plan of government revenue and spending over a period, usually a year; it may be in deficit, balance or surplus.", "explanation": "A deficit means spending is greater than revenue, and the gap is financed by borrowing, which adds to government debt. A surplus means revenue is greater than spending. Deficits and surpluses are usually expressed as a percentage of GDP so that countries of different sizes can be compared.", "example": "Spending of $105bn and revenue of $90bn in a $500bn economy is a deficit of $15bn, or 3% of GDP.", "exam_tip": "A deficit is a yearly flow; debt is the total stock built up over time.", "related": ["Sustainable debt", "Austerity", "Fiscal policy"]}]}, {"name": "Goals and the fiscal stance", "terms": [{"term": "Goals of fiscal policy (BUDGIE)", "level": "SL/HL", "definition": "The aims of fiscal policy: Business cycle stability, low Unemployment, a fairer Distribution of income, long-term Growth, low and stable Inflation and External balance.", "explanation": "Hoang uses the acronym BUDGIE (Fig 25.4, p. 385). The goals can conflict: a stimulus that cuts unemployment may raise inflation and worsen the current account as imports rise. Judging which goal comes first is part of evaluation.", "example": "In 2020 governments put unemployment and growth first; in 2022, with high inflation, several moved towards tighter budgets.", "exam_tip": "When you evaluate, point out a conflict between two of the goals.", "related": ["Expansionary fiscal policy", "Contractionary fiscal policy"]}, {"term": "Expansionary fiscal policy", "level": "SL/HL", "definition": "Raising government spending and/or cutting taxes to increase AD and close a deflationary (recessionary) gap.", "explanation": "On a Keynesian AS curve the effect depends on spare capacity: in the flat section output rises without inflation, in the rising section both rise, and in the vertical section only the price level rises (Fig 25.8). Monetarists and new classical economists argue that, with a vertical LRAS, the long-run effect is only a higher price level (Fig 25.9). The policy usually widens the budget deficit.", "example": "Germany's 2020 stimulus: a VAT cut, child payments and green investment, worth about 4% of GDP.", "exam_tip": "Draw both the Keynesian and the monetarist diagram if the question allows, and explain why the outcomes differ.", "related": ["Contractionary fiscal policy", "Keynesian multiplier", "Crowding out", "Government budget"]}, {"term": "Contractionary fiscal policy", "level": "SL/HL", "definition": "Cutting government spending and/or raising taxes to reduce AD and close an inflationary gap.", "explanation": "AD shifts left, so real GDP falls back towards Yf and the price level falls or inflation slows (Fig 25.5). Tax rises are unpopular, so the policy faces political pressure. If used in a recession it can deepen the downturn.", "example": "China and the USA have used property taxes to cool house prices (Hoang p. 389).", "exam_tip": "Do not overshoot on the diagram: AD₂ should meet SRAS at Yf.", "related": ["Expansionary fiscal policy", "Austerity", "Negative multiplier"]}, {"term": "Austerity", "level": "SL/HL", "definition": "Cutting government spending and/or raising taxes to reduce a budget deficit and public debt.", "explanation": "Austerity aims to make debt sustainable and restore lenders' confidence. Carried out in a recession, it shifts AD left and, through the negative multiplier, can cut GDP so much that tax revenue falls and the debt ratio keeps rising. Spending cuts that are too large can turn a recession into a depression (Hoang p. 394).", "example": "Greece cut public wages and pensions after 2010; real GDP fell by about 25% between 2008 and 2013 and unemployment rose above 27%.", "exam_tip": "Weigh debt sustainability against the short-run loss of output and jobs.", "related": ["Sustainable debt", "Contractionary fiscal policy", "Negative multiplier"]}]}, {"name": "The Keynesian multiplier", "terms": [{"term": "Keynesian multiplier", "level": "HL", "definition": "The final change in real GDP divided by the initial change in an injection (I, G or X): k = 1 ÷ (1 − MPC) = 1 ÷ (MPS + MPT + MPM).", "explanation": "An injection becomes income for someone, who spends part of it on domestic output, creating income for someone else, and so on. Each round is smaller because part of the income leaks out as saving, tax and imports. The more that leaks out, the smaller the multiplier. It raises real GDP only when there is spare capacity.", "example": "Hoang's worked example (p. 391): a $400m injection with MPS 0.1, MPT 0.2 and MPM 0.3 gives k = 1 ÷ 0.6 = 1.67 and a total rise in real GDP of $666.67m.", "exam_tip": "Use 1 ÷ 0.6, not the rounded 1.67, to avoid rounding errors in the final answer.", "related": ["Marginal propensity to consume (MPC)", "Marginal propensity to withdraw (MPW)", "Negative multiplier", "Crowding out"]}, {"term": "Marginal propensity to consume (MPC)", "level": "HL", "definition": "The share of an increase in income spent on domestic consumption: ΔC ÷ ΔY.", "explanation": "The higher the MPC, the more of each round of income is passed on, and the larger the multiplier. Lower-income households usually have a higher MPC than richer ones, so transfers to the poor tend to raise AD more.", "example": "If MPC = 0.75, k = 1 ÷ 0.25 = 4, so $9.5bn of infrastructure spending raises real GDP by $38bn (Q25.2b, p. 391).", "exam_tip": "MPC + MPW = 1; check your values add up.", "related": ["Keynesian multiplier", "Marginal propensity to withdraw (MPW)"]}, {"term": "Marginal propensity to withdraw (MPW)", "level": "HL", "definition": "The share of an increase in income that leaks from the circular flow through saving, taxes and imports: MPS + MPT + MPM = 1 − MPC.", "explanation": "Each leakage reduces the size of later rounds of spending. Small open economies have a high MPM, so much of any stimulus leaks abroad and the multiplier is small. A progressive tax system raises the MPT.", "example": "With MPS 0.1, MPT 0.3 and MPM 0.4 (an open economy like Ireland), MPW = 0.8 and k = 1.25; with MPS 0.1, MPT 0.25 and MPM 0.15 (like the USA), MPW = 0.5 and k = 2.", "exam_tip": "A higher MPM makes the multiplier smaller, not larger.", "related": ["Keynesian multiplier", "Marginal propensity to consume (MPC)"]}, {"term": "Negative multiplier", "level": "HL", "definition": "The process by which a fall in an injection or a rise in a leakage causes a larger final fall in real GDP.", "explanation": "If government spending is cut, the people who lose that income cut their own spending, which cuts other people's incomes, and so on. This is why austerity in a recession can shrink GDP by more than the spending cut. A tax rise has a smaller effect than an equal spending cut, because only part of the tax would have been spent.", "example": "With MPC = 0.75, a $20bn tax rise: the IB-style answer is −$80bn; more precisely only $15bn of spending is lost in the first round, giving −$60bn (Q25.2d, p. 391).", "exam_tip": "Show the negative multiplier as a further leftward AD shift beyond the initial cut.", "related": ["Keynesian multiplier", "Austerity", "Contractionary fiscal policy"]}]}, {"name": "Constraints and strengths", "terms": [{"term": "Time lags", "level": "SL/HL", "definition": "Delays in recognising a problem (recognition lag), passing and putting policy in place (administrative lag) and the policy taking effect (impact lag).", "explanation": "GDP data are published months after the event, budgets must pass through parliament, and large projects take years to build. By the time the policy works, the economy may already have recovered, so the policy can make fluctuations worse. Automatic stabilizers avoid the first two lags.", "example": "A new high-speed rail line approved during a recession may spend most of its budget years later, during a boom.", "exam_tip": "Name all three lags and link them to the risk of mistimed policy.", "related": ["Discretionary fiscal policy", "Automatic stabilizers"]}, {"term": "Sustainable debt", "level": "SL/HL", "definition": "A level of government debt that can be serviced and repaid without large tax rises, spending cuts or default.", "explanation": "When lenders doubt that a government can repay, they demand higher interest rates, which makes further borrowing costly and may force austerity. Sustainability depends on the interest rate, the growth rate, who holds the debt and whether the country borrows in its own currency. Japan sustains debt above 200% of GDP largely because it is held domestically in yen.", "example": "Greece's debt of about 146% of GDP in 2010 was judged unsustainable, and EU and IMF loans came with austerity conditions.", "exam_tip": "A deficit is not always bad (Hoang common mistake, p. 393): it depends on why it arises and whether the debt is sustainable.", "related": ["Government budget", "Austerity", "Crowding out"]}, {"term": "Crowding out", "level": "HL", "definition": "The fall in private investment when government borrowing to finance a deficit raises the demand for loanable funds and so the interest rate.", "explanation": "If the supply of savings is fixed (vertical), every dollar the government borrows displaces a dollar of private borrowing: complete crowding out. If supply slopes upward, higher rates draw out some extra saving, so crowding out is partial. It is weaker in a recession, when private demand for loans is low, and stronger near full employment.", "example": "After the UK's unfunded tax cuts in September 2022, 10-year gilt yields jumped from about 3.5% to 4.5% and fixed mortgage rates rose above 6%.", "exam_tip": "Use the loanable funds diagram, not the money market: label demand and supply of loanable funds (Hoang's Fig 25.12 wrongly uses Sm and Dm).", "related": ["Loanable funds market", "Keynesian multiplier", "Sustainable debt"]}, {"term": "Loanable funds market", "level": "HL", "definition": "The market in which savings (supply) meet the demand for borrowing from firms, households and government; its price is the interest rate.", "explanation": "Government borrowing shifts the demand for loanable funds to the right and raises the interest rate. At the higher rate, private borrowers demand fewer funds. The diagram shows the interest rate on the vertical axis and the quantity of loanable funds on the horizontal axis.", "example": "If the government borrows an extra $15bn and saving is fixed at $60bn, private borrowing falls from $60bn to $45bn.", "exam_tip": "Shift demand, not supply, when the government borrows more.", "related": ["Crowding out"]}, {"term": "Automatic stabilizers", "level": "HL", "definition": "Features of the tax and benefit system, such as progressive taxes and unemployment benefits, that reduce swings in economic activity without any new government decision.", "explanation": "In a recession, tax revenue falls faster than income and benefit payments rise, cushioning disposable income and AD; in a boom the opposite happens. They reduce the size of the business cycle but do not remove it (Fig 25.15). Wide-reaching welfare systems make them stronger.", "example": "Sweden, the UK and Australia have wide welfare systems, so their budgets swing automatically towards deficit in a recession (Hoang p. 397).", "exam_tip": "Say they avoid recognition and administrative lags, unlike discretionary policy.", "related": ["Discretionary fiscal policy", "Time lags", "Transfer payment", "Direct tax"]}]}]};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const box=document.getElementById('cgbox'),q=document.getElementById('cgq'),cnt=document.getElementById('cgcount');
+const id=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+box.innerHTML='<p style="max-width:72ch">'+esc(CG.intro)+'</p>'+CG.groups.map(g=>{const hl=g.terms.every(t=>t.level==='HL');return `<div class="cg-group ${hl?'hlonly cg-hl':''}"><h3>${esc(g.name)}</h3>`+g.terms.map(t=>`<details class="cg-item ${t.level==='HL'?'cg-hl':''}" id="${id(t.term)}" data-s="${esc((t.term+' '+t.definition+' '+t.explanation+' '+t.example).toLowerCase())}"><summary><b>${esc(t.term)}</b><span class="badge ${t.level==='HL'?'b-hl':'b-sl'}">${t.level}</span><span class="cg-def">${esc(t.definition)}</span></summary><div class="cg-body"><div><span class="lbl">Definition</span><p class="defn">${esc(t.definition)}</p></div><div><span class="lbl">Explanation</span><p>${esc(t.explanation)}</p></div><div class="cg-ex"><span class="lbl">Example</span><p>${esc(t.example)}</p></div><div class="cg-tip"><span class="lbl">Exam tip</span><p>${esc(t.exam_tip)}</p></div>${(t.related||[]).length?`<div><span class="lbl">Related terms</span><div class="cg-rel">${t.related.map(r=>`<button type="button" data-go="${id(r)}">${esc(r)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')+'</div>'}).join('')+'<p class="cg-empty" id="cgnone" hidden>No terms match your search.</p>';
+function lvl(){let l='HL';try{l=JSON.parse(localStorage.getItem('fiscallab.lvl'))||'HL'}catch(e){}return l}
+function apply(){const sl=document.querySelector('.lvl [data-lvl="SL"][aria-pressed="true"]')||lvl()==='SL';const s=(q.value||'').trim().toLowerCase();let n=0;
+ box.querySelectorAll('.cg-item').forEach(d=>{const show=!(sl&&d.classList.contains('cg-hl'))&&(!s||d.dataset.s.includes(s));d.hidden=!show;if(show)n++;if(s&&show)d.open=true});
+ box.querySelectorAll('.cg-group').forEach(g=>{g.hidden=![...g.querySelectorAll('.cg-item')].some(d=>!d.hidden)});
+ cnt.textContent=n+' term'+(n===1?'':'s');document.getElementById('cgnone').hidden=n>0}
+q.addEventListener('input',apply);
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(apply,0)));
+document.getElementById('cgopen').addEventListener('click',()=>box.querySelectorAll('.cg-item:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('cgclose').addEventListener('click',()=>box.querySelectorAll('.cg-item').forEach(d=>d.open=false));
+box.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=document.getElementById(b.dataset.go);if(t){q.value='';apply();t.open=true;t.scrollIntoView({block:'center'})}});
+apply();
+})();
+</script>
+<script id="sb-js">
+(function(){
+const secs=[...document.querySelectorAll('section.step[id]')];
+const sb=document.createElement('aside');sb.className='sb';sb.setAttribute('aria-label','Lesson contents');
+const title=document.querySelector('.brand')?document.querySelector('.brand').childNodes[0].textContent.trim():document.title;
+const sub=document.querySelector('.brand span')?document.querySelector('.brand span').textContent:'';
+sb.innerHTML=`<a class="home" href="index.html">IB Economics</a><div class="sub">${title} · ${sub}</div><p class="lbl">In this lab</p>`+
+ secs.map(s=>{const n=s.querySelector('.num'),h=s.querySelector('h2');const t=h?h.childNodes[0].textContent.replace(/[:·].*$/,'').trim():s.id;return `<a class="it" href="#${s.id}" data-id="${s.id}"><span>${n?n.textContent:''}</span><span>${t}</span></a>`}).join('')+
+ `<p class="lbl">More</p><div class="links"><a href="plan/ch25.html">Teacher plan for this chapter</a><a href="index.html">All chapters</a></div>`;
+document.body.appendChild(sb);
+const btn=document.createElement('button');btn.className='sbbtn';btn.type='button';btn.textContent='☰ Contents';btn.setAttribute('aria-expanded','false');
+const bar=document.querySelector('.topin');if(bar)bar.insertBefore(btn,bar.firstChild);
+btn.addEventListener('click',()=>{sb.classList.toggle('open');btn.setAttribute('aria-expanded',sb.classList.contains('open'))});
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sb.classList.remove('open')));
+function sync(){secs.forEach(s=>{const a=sb.querySelector(`[data-id="${s.id}"]`);if(a)a.hidden=s.hidden})}
+document.querySelectorAll('.lvl button').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));sync();
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sb.querySelectorAll('a.it').forEach(a=>a.classList.toggle('act',a.dataset.id===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s))}
+})();
+</script>
