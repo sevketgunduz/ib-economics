@@ -119,6 +119,44 @@ svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;
 .flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
 .ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+/* hover tooltips (data-cg = concept-guide term, data-tip = own text) */
+.tip{border-bottom:2px dotted var(--demand);cursor:help}
+[data-cg],[data-tip]{cursor:help} svg [data-cg]:focus,svg [data-tip]:focus{outline:none} svg [data-cg]:focus-visible rect,svg [data-tip]:focus-visible rect{stroke:var(--focus);stroke-width:3}
+#tipbox{position:fixed;z-index:50;max-width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--demand);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px;line-height:1.5;pointer-events:none;display:grid;gap:6px}
+#tipbox[hidden]{display:none}
+#tipbox b{font:650 16px var(--serif)} #tipbox .tm{color:var(--muted)} #tipbox .tx{background:var(--tint);border-radius:6px;padding:6px 8px} #tipbox .tg{font-size:12.5px;color:var(--muted)}
+/* big picture: flow schematic and concept map */
+svg.flow{width:100%;height:auto;display:block}
+svg.flow text{font-family:var(--sans)}
+.fl{stroke-dasharray:7 11;animation:fldash 1.1s linear infinite}
+@keyframes fldash{to{stroke-dashoffset:-36}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+.mapbox{overflow-x:auto} .mapbox svg{min-width:760px;width:100%;height:auto;display:block}
+.cm-edge{stroke:var(--muted);stroke-width:2;fill:none}
+.cm-node rect{stroke-width:2}
+.cm-l0 rect{fill:var(--ink);stroke:var(--ink)} .cm-l0 text{fill:var(--ground)}
+.cm-l1 rect{fill:var(--demand);stroke:var(--demand)} .cm-l1 text{fill:var(--panel)}
+.cm-leaf rect{fill:var(--panel);stroke:var(--demand)} .cm-leaf text{fill:var(--ink)}
+.cm-eo rect{fill:var(--panel);stroke:var(--muted);stroke-dasharray:5 4} .cm-eo text{fill:var(--ink)}
+.cm-leaf:hover rect,.cm-node:focus-visible rect{fill:var(--tint)}
+.cm-pill rect{fill:var(--panel2);stroke:var(--rule)} .cm-pill text{fill:var(--muted);font:600 13px var(--sans)}
+.cm-q{opacity:0;fill:var(--supply);font:800 22px var(--sans)}
+.cm-quiz .cm-leaf .cm-lab{opacity:0} .cm-quiz .cm-leaf .cm-q{opacity:1} .cm-quiz .cm-leaf rect{stroke:var(--supply);stroke-dasharray:6 5}
+.cm-quiz .cm-leaf.shown .cm-lab{opacity:1} .cm-quiz .cm-leaf.shown .cm-q{opacity:0}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
+.route div{border-top:4px solid var(--demand);padding-top:6px;font-size:14px} .route b{display:block;font:600 13px var(--mono);color:var(--muted)}
+/* world data bars and the deficit chain */
+.wd{display:grid;gap:8px}
+.wd-r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14.5px}
+.wd-t{position:relative;height:28px;background:var(--panel2);border-radius:6px}
+.wd-t i{position:absolute;top:3px;bottom:3px;border-radius:4px} .wd-t .z{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.wd-r output{font:600 13.5px var(--mono);text-align:right}
+.chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.chain .arr{font:700 28px var(--sans);color:var(--supply);text-align:center}
+.chain ul{margin:6px 0 0;padding-left:18px;font-size:14.5px} .chain li{margin:3px 0}
+.chain .core{background:var(--supply);color:var(--panel);border-radius:12px;padding:18px;text-align:center}
+.chain .core .tip{border-bottom-color:var(--panel)}
+@media (max-width:860px){.chain{grid-template-columns:minmax(0,1fr)}.chain .arr{transform:rotate(90deg)}}
 </style>
 <style id="sb-css">
 aside.sb{position:fixed;top:0;left:0;bottom:0;width:250px;overflow:auto;background:var(--panel);border-right:1px solid var(--rule);padding:16px 12px 40px;z-index:15;font-size:13.5px}
@@ -170,6 +208,10 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 
 
 
+
+
+
+
 <header class="top"><div class="topin">
   <div class="brand">Balance of Payments Lab <span>IB Economics 4.6 · Hoang Ch 32</span></div>
   <nav class="jump" aria-label="Sections"><a href="#terms">Terms</a><a href="#guide">Guide</a><a href="#cases">Cases</a><a href="#quiz">Quiz</a><a href="#exam">Exam</a></nav>
@@ -191,7 +233,43 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 
 <!-- LAB SECTIONS: numbered 02, 03 … one <section class="step" id="…"> per interactive topic -->
 
-<section class="step" id="credit"><div class="shead"><span class="num">02</span><h2>Credit or debit, and which account?</h2><p>Every transaction with the rest of the world goes somewhere. Money coming <b>in</b> is a <b>credit</b> (+); money going <b>out</b> is a <b>debit</b> (−). Click a transaction to watch it drop into the right place (Hoang Tables 32.1–32.2, pp. 507–508).</p></div>
+<section class="step" id="bigpic"><div class="shead"><span class="num">02</span><h2>The whole chapter in one picture</h2><p>Start with the picture, not the words. Money flows in and out of a country through three accounts, and together they always sum to zero. <b>Hover over</b> (or tap) any underlined word or any box for a fuller explanation.</p></div>
+  <div class="lab lab2"><div>
+   <svg class="flow" viewBox="0 0 640 420" role="img" aria-label="Money flows between the home country and the rest of the world through the current, capital and financial accounts">
+    <defs><marker id="fah-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--good)"/></marker><marker id="fah-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--bad)"/></marker></defs>
+    <g data-tip="Residents of the country: its households, firms and government. Every transaction they make with non-residents is recorded in the balance of payments, wherever it takes place." data-tt="Home country" tabindex="0">
+     <ellipse cx="117" cy="372" rx="102" ry="11" fill="var(--ink)" opacity=".12"/>
+     <rect x="22" y="190" width="62" height="180" rx="4" fill="var(--supply)"/><rect x="70" y="190" width="14" height="180" fill="var(--ink)" opacity=".25"/>
+     <rect x="90" y="130" width="72" height="240" rx="4" fill="var(--ink)"/><rect x="146" y="130" width="16" height="240" fill="var(--ground)" opacity=".2"/>
+     <rect x="168" y="230" width="44" height="140" rx="4" fill="var(--demand)"/><rect x="200" y="230" width="12" height="140" fill="var(--ink)" opacity=".25"/>
+     <g fill="var(--ground)" opacity=".85"><rect x="32" y="206" width="12" height="12"/><rect x="52" y="206" width="12" height="12"/><rect x="32" y="232" width="12" height="12"/><rect x="52" y="232" width="12" height="12"/><rect x="32" y="258" width="12" height="12"/><rect x="52" y="258" width="12" height="12"/><rect x="100" y="146" width="14" height="14"/><rect x="122" y="146" width="14" height="14"/><rect x="100" y="174" width="14" height="14"/><rect x="122" y="174" width="14" height="14"/><rect x="100" y="202" width="14" height="14"/><rect x="122" y="202" width="14" height="14"/><rect x="176" y="246" width="10" height="10"/><rect x="176" y="268" width="10" height="10"/></g>
+     <line x1="126" y1="130" x2="126" y2="84" stroke="var(--ink)" stroke-width="3"/><path d="M127 86h34l-8 10 8 10h-34z" fill="var(--supply)"/>
+     <text x="117" y="404" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">Home country</text></g>
+    <g data-tip="Non-residents: foreign households, firms, governments and institutions such as the IMF. Their spending here is a credit for us; our spending with them is a debit." data-tt="Rest of the world" tabindex="0">
+     <ellipse cx="545" cy="372" rx="80" ry="10" fill="var(--ink)" opacity=".12"/>
+     <circle cx="545" cy="270" r="92" fill="var(--demand)"/><path d="M545 178a92 92 0 0 1 0 184a120 92 0 0 0 0-184z" fill="var(--ink)" opacity=".18"/>
+     <g fill="none" stroke="var(--ground)" stroke-opacity=".45" stroke-width="2"><ellipse cx="545" cy="270" rx="40" ry="92"/><ellipse cx="545" cy="270" rx="92" ry="30"/></g>
+     <text x="545" y="404" text-anchor="middle" font-size="21" font-weight="700" fill="var(--ink)">Rest of the world</text></g>
+    <g data-cg="Current account" tabindex="0"><rect x="226" y="14" width="238" height="96" fill="transparent"/><text x="345" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">Current account</text><text x="345" y="56" text-anchor="middle" font-size="13.5" fill="var(--muted)">goods · income · services · transfers</text></g>
+    <g data-cg="Capital account" tabindex="0"><rect x="226" y="124" width="238" height="96" fill="transparent"/><text x="345" y="146" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">Capital account</text><text x="345" y="166" text-anchor="middle" font-size="13.5" fill="var(--muted)">debt relief · patents · rights</text></g>
+    <g data-cg="Financial account" tabindex="0"><rect x="226" y="234" width="238" height="96" fill="transparent"/><text x="345" y="256" text-anchor="middle" font-size="19" font-weight="700" fill="var(--ink)">Financial account</text><text x="345" y="276" text-anchor="middle" font-size="13.5" fill="var(--muted)">FDI · portfolio · borrowing · reserves</text></g>
+    <g stroke-width="5" fill="none" pointer-events="none">
+     <path class="fl" d="M440 76H236" stroke="var(--good)" marker-end="url(#fah-g)"/><path class="fl" d="M236 100H440" stroke="var(--bad)" marker-end="url(#fah-r)"/>
+     <path class="fl" d="M440 186H236" stroke="var(--good)" marker-end="url(#fah-g)"/><path class="fl" d="M236 210H440" stroke="var(--bad)" marker-end="url(#fah-r)"/>
+     <path class="fl" d="M455 296H236" stroke="var(--good)" marker-end="url(#fah-g)"/><path class="fl" d="M236 320H455" stroke="var(--bad)" marker-end="url(#fah-r)"/></g>
+    <g data-cg="Credit item" tabindex="0"><text x="238" y="350" font-size="14" font-weight="700" fill="var(--good)">← money in = credit (+)</text></g>
+    <g data-cg="Debit item" tabindex="0"><text x="238" y="372" font-size="14" font-weight="700" fill="var(--bad)">money out = debit (−) →</text></g>
+   </svg></div>
+   <div><p class="big" style="font:650 24px var(--serif)">CA + KA + FA + <span class="tip" data-cg="Errors and omissions" tabindex="0">E&amp;O</span> = 0</p>
+    <dl class="read" style="margin-top:12px"><dt>Money in</dt><dd style="color:var(--good)">credit, +</dd><dt>Money out</dt><dd style="color:var(--bad)">debit, −</dd><dt>Accounts</dt><dd>3</dd><dt>Overall total</dt><dd>always 0</dd></dl>
+    <p class="explain">If the <span class="tip" data-cg="Current account" tabindex="0">current account</span> is in deficit, the country has spent more abroad than it earned. That gap has to be paid for, so the <span class="tip" data-cg="Financial account" tabindex="0">financial account</span> shows an equal surplus: foreigners invest here, the government borrows, or the central bank sells <span class="tip" data-cg="Reserve assets" tabindex="0">reserves</span>.</p></div></div>
+  <div class="lab" style="margin-top:16px"><div class="row" style="align-items:center;justify-content:space-between;margin-bottom:10px"><h3 style="font-size:17px">Concept map: the chapter's structure</h3><div class="row" style="align-items:center"><span class="muted" id="mphint" style="font-size:13.5px">Hover a box to read about it.</span><button class="btn" id="mpquiz" aria-pressed="false">Quiz me: hide the labels</button></div></div>
+   <div class="mapbox"><svg id="mpmap" viewBox="0 0 1000 540" role="img" aria-label="Concept map of the balance of payments"></svg></div>
+   <div class="explain" style="margin-top:14px"><b>A 15-minute route through this lab, then come back in two days.</b>
+    <div class="route"><div><b>3 min</b>Study this picture and the map</div><div><b>4 min</b>Record transactions and sort them (the next sections)</div><div><b>3 min</b>Press <i>Quiz me</i> and name every hidden box</div><div><b>3 min</b>Close the lab and draw the map from memory</div><div><b>2 days later</b>Press <i>Quiz me</i> again before you reread anything</div></div></div></div>
+</section>
+
+<section class="step" id="credit"><div class="shead"><span class="num">02</span><h2>Credit or debit, and which account?</h2><p>Every transaction with the rest of the world goes somewhere. Money coming <b>in</b> is a <span class="tip" data-cg="Credit item" tabindex="0"><b>credit</b></span> (+); money going <b>out</b> is a <span class="tip" data-cg="Debit item" tabindex="0"><b>debit</b></span> (−). Click a transaction to watch it drop into the right place (Hoang Tables 32.1–32.2, pp. 507–508).</p></div>
   <div class="lab lab2"><div><div class="row" id="crpick" style="margin-bottom:12px"></div>
    <p class="explain" id="crx"></p>
    <p class="muted" style="font-size:12.5px">All figures are illustrative amounts in $m, chosen to keep the arithmetic simple. The country here is a net receiver of remittances, like the Philippines.</p></div>
@@ -199,7 +277,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    <dl class="read" id="crread" style="margin-top:10px"></dl><div class="row" style="margin-top:10px"><button class="btn" id="crclear">Clear the ledger</button></div></div></div>
 </section>
 
-<section class="step" id="ca"><div class="shead"><span class="num">03</span><h2>Build the current account: GIST</h2><p><b>G</b>oods · <b>I</b>ncome · <b>S</b>ervices · <b>T</b>ransfers. Income means <i>factor</i> income — wages, interest, rent and profit (WIRP) — not export earnings. Enter the figures and the balances build up as the examiner expects to see them.</p></div>
+<section class="step" id="ca"><div class="shead"><span class="num">03</span><h2>Build the current account: GIST</h2><p><b>G</b>oods · <b>I</b>ncome · <b>S</b>ervices · <b>T</b>ransfers. <span class="tip" data-cg="Net income" tabindex="0">Income</span> means <i>factor</i> income — wages, interest, rent and profit (WIRP) — not export earnings. Enter the figures and the balances build up as the examiner expects to see them.</p></div>
   <div class="row" id="capre" style="margin-bottom:14px"></div>
   <div class="lab lab2"><div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -213,7 +291,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    <div><div id="cafig"></div><dl class="read" id="caread"></dl><p class="explain" id="cax"></p></div></div>
 </section>
 
-<section class="step" id="bop"><div class="shead"><span class="num">04</span><h2>Why the balance of payments always balances</h2><p>A country that spends more abroad than it earns has to find the money somewhere: borrow it, sell assets, or run down reserves. Every one of those is recorded too, so the accounts must sum to zero. Change any figure and watch errors and omissions absorb the difference.</p></div>
+<section class="step" id="bop"><div class="shead"><span class="num">04</span><h2>Why the balance of payments always balances</h2><p>A country that spends more abroad than it earns has to find the money somewhere: <span class="tip" data-cg="Official borrowing" tabindex="0">borrow it</span>, sell assets, or run down <span class="tip" data-cg="Reserve assets" tabindex="0">reserves</span>. Every one of those is recorded too, so the accounts must sum to zero. Change any figure and watch <span class="tip" data-cg="Errors and omissions" tabindex="0">errors and omissions</span> absorb the difference.</p></div>
   <div class="row" id="bppre" style="margin-bottom:14px"></div>
   <div class="lab lab2"><div id="bpfig"></div><div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -229,13 +307,27 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    <div class="row"><button class="btn" data-ac="cur">Current account</button><button class="btn" data-ac="cap">Capital account</button><button class="btn" data-ac="fin">Financial account</button></div><p class="fb" id="acfb"></p><div class="row"><button class="btn pri" id="acnext" hidden>Next card</button></div></div></div>
 </section>
 
-<section class="step hlonly" id="erlink"><div class="shead"><span class="num">06</span><h2>The accounts and the exchange rate <span class="badge b-hl">HL</span></h2><p>Here is the link that ties this chapter to Chapter 31. On a currency diagram, <b>demand is the credits</b> and <b>supply is the debits</b>, so at equilibrium the balance of payments balances (Hoang Fig 32.6, p. 515). Apply a shock and see which account moved it.</p></div>
+<section class="step" id="world"><div class="shead"><span class="num">06</span><h2>Who runs deficits and who runs surpluses?</h2><p>Rich and fast-growing economies appear on both sides of zero, so a <span class="tip" data-cg="Current account deficit" tabindex="0">current account deficit</span> is not by itself a sign of weakness. Hover over a bar to see why each country sits where it does.</p></div>
+  <div class="lab lab2"><div><p class="muted" style="font-size:13.5px;margin-bottom:10px">Current account balance, % of GDP, 2023</p><div class="wd" id="wdbars"></div>
+   <p class="muted" style="font-size:12.5px;margin-top:10px">About, rounded. Source: IMF World Economic Outlook (DataMapper, indicator BCA_NGDPD). Check the latest figures before quoting them.</p></div>
+   <div><dl class="read" id="wdread"></dl><p class="explain" id="wdx"></p></div></div>
+  <div class="lab hlonly" style="margin-top:16px"><h3 style="font-size:17px;margin-bottom:12px">A persistent deficit: causes and consequences <span class="badge b-hl">HL</span></h3>
+   <div class="chain">
+    <div><b>Causes</b><ul><li>A strong or overvalued currency makes exports dear</li><li>Fast growth pulls in imports</li><li>Inflation above partners' rates erodes competitiveness</li><li>Low productivity and weak non-price competitiveness</li></ul></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="core"><b style="font:650 20px var(--serif)">Persistent <span class="tip" data-cg="Current account deficit" tabindex="0">current account deficit</span></b><p style="margin-top:6px;font-size:14px">Debits exceed credits year after year</p></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div><b>Consequences</b><ul><li>Downward pressure on the currency, then <span class="tip" data-cg="Imported inflation" tabindex="0">imported inflation</span></li><li>Reliance on <span class="tip" data-cg="Hot money" tabindex="0">hot money</span> or <span class="tip" data-cg="Official borrowing" tabindex="0">foreign borrowing</span></li><li>Higher interest rates to attract inflows</li><li>A lower <span class="tip" data-cg="Credit rating" tabindex="0">credit rating</span> and dearer debt</li></ul></div></div>
+   <p class="explain">The fixes come in three families: <span class="tip" data-cg="Expenditure switching policies" tabindex="0">expenditure switching</span>, <span class="tip" data-cg="Expenditure reducing policies" tabindex="0">expenditure reducing</span> and <span class="tip" data-cg="Supply-side policies for the deficit" tabindex="0">supply-side policies</span>. Try them in the persistent-deficit section below.</p></div>
+</section>
+
+<section class="step hlonly" id="erlink"><div class="shead"><span class="num">06</span><h2>The accounts and the exchange rate <span class="badge b-hl">HL</span></h2><p>Here is the link that ties this chapter to Chapter 31. On a currency diagram, <b>demand is the credits</b> and <b>supply is the debits</b>, so at equilibrium the <span class="tip" data-cg="Balance of payments (BOP)" tabindex="0">balance of payments</span> balances (Hoang Fig 32.6, p. 515). Apply a shock and see which account moved it.</p></div>
   <div class="lab lab2"><div id="erfig"></div><div><div class="row" id="erpick" style="margin-bottom:12px"></div>
    <dl class="read" id="erread"></dl><p class="explain" id="erx"></p>
    <p class="muted" style="font-size:12.5px">Illustrative model: linear demand and supply for the currency. Demand = all credits (exports, inward investment, transfers received); supply = all debits (imports, outward investment).</p></div></div>
 </section>
 
-<section class="step hlonly" id="deficit"><div class="shead"><span class="num">07</span><h2>A persistent deficit: what follows, and what to do <span class="badge b-hl">HL</span></h2><p>One year of deficit means little. A deficit of 5–7% of GDP for a decade is another matter (Hoang pp. 516–518). Set the size and how it is financed, then try the three families of policy.</p></div>
+<section class="step hlonly" id="deficit"><div class="shead"><span class="num">07</span><h2>A persistent deficit: what follows, and what to do <span class="badge b-hl">HL</span></h2><p>One year of deficit means little. A deficit of 5–7% of GDP for a decade is another matter (Hoang pp. 516–518). Set the size and how it is financed, then try the three families of policy. Short-term <span class="tip" data-cg="Hot money" tabindex="0">hot money</span> can leave in days; FDI cannot.</p></div>
   <div class="lab lab2"><div>
    <label class="ctl" for="dfsz"><span>Current account deficit (% of GDP)</span><input type="range" id="dfsz" min="0" max="10" step="0.5" value="6"><output id="dfszo"></output></label>
    <label class="ctl" for="dfhot"><span>Share financed by short-term “hot” money rather than FDI</span><input type="range" id="dfhot" min="0" max="100" step="10" value="70"><output id="dfhoto"></output></label>
@@ -244,7 +336,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    <p class="muted" style="font-size:12.5px">Illustrative risk model: the score weighs the deficit's size against how easily its financing could reverse. It shows the direction of the argument, not a forecast.</p></div></div>
 </section>
 
-<section class="step hlonly" id="jcurve"><div class="shead"><span class="num">08</span><h2>Marshall–Lerner and the J-curve <span class="badge b-hl">HL</span></h2><p>A depreciation makes exports cheaper and imports dearer — so why does the trade balance often get <b>worse</b> first? Because in the short run nobody can switch quickly. Build the diagram step by step, then move the elasticities and watch the curve change shape.</p></div>
+<section class="step hlonly" id="jcurve"><div class="shead"><span class="num">08</span><h2>Marshall–Lerner and the J-curve <span class="badge b-hl">HL</span></h2><p>A depreciation makes exports cheaper and imports dearer — so why does the <span class="tip" data-cg="Balance of trade" tabindex="0">trade balance</span> often get <b>worse</b> first? Because in the short run nobody can switch quickly: the <span class="tip" data-cg="J-curve effect" tabindex="0">J-curve</span>. It ends only once the <span class="tip" data-cg="Marshall–Lerner condition" tabindex="0">Marshall–Lerner condition</span> holds. Build the diagram step by step, then move the elasticities and watch the curve change shape.</p></div>
   <div class="lab lab2"><div id="jcfig"></div><div><h3 id="jct"></h3><p id="jcx" style="margin-top:8px"></p><div class="stepper"><button class="btn" id="jcprev">← Back</button><button class="btn pri" id="jcnext">Next step →</button><div class="dots" id="jcdots"></div></div>
    <label class="ctl" for="jcsx" style="margin-top:16px"><span>Short-run PED for exports</span><input type="range" id="jcsx" min="0" max="1.5" step="0.05" value="0.3"><output id="jcsxo"></output></label>
    <label class="ctl" for="jcsm"><span>Short-run PED for imports</span><input type="range" id="jcsm" min="0" max="1.5" step="0.05" value="0.2"><output id="jcsmo"></output></label>
@@ -254,7 +346,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    <div class="explain" style="margin-top:12px"><b>Label checklist:</b> y-axis “Trade balance” with a zero line · x-axis “Time” · start at A in deficit at the moment of depreciation · dip to B (Marshall–Lerner <i>not</i> met) · rise through zero to C (condition met) · annotate both segments.</div></div></div>
 </section>
 
-<section class="step hlonly" id="surplus"><div class="shead"><span class="num">09</span><h2>Is a persistent surplus good news? <span class="badge b-hl">HL</span></h2><p>Students assume a surplus must be a success. It depends entirely on <b>why</b> it exists (Hoang top tip, p. 524). Pick the causes and see what follows for the economy and for its trading partners.</p></div>
+<section class="step hlonly" id="surplus"><div class="shead"><span class="num">09</span><h2>Is a persistent surplus good news? <span class="badge b-hl">HL</span></h2><p>Students assume a <span class="tip" data-cg="Current account surplus" tabindex="0">surplus</span> must be a success. It depends entirely on <b>why</b> it exists (Hoang top tip, p. 524). Pick the causes and see what follows for the economy and for its trading partners.</p></div>
   <div class="lab lab2"><div><div id="sucause"></div>
    <label class="ctl" style="display:flex;gap:8px;align-items:center;margin-top:10px" for="sueuro"><input type="checkbox" id="sueuro" style="width:18px;height:18px"><span style="color:var(--ink);font-weight:500">The country is in a monetary union, so its currency cannot appreciate against its main partners</span></label></div>
    <div><div class="two"><div id="sufig1"></div><div id="sufig2"></div></div><dl class="read" id="suread"></dl><p class="explain" id="sux"></p></div></div>
@@ -270,7 +362,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
 
 <section class="step" id="exam"><div class="shead"><span class="num"></span><h2>Exam practice</h2><p>Plan each answer before opening the guide.</p></div><div class="cases" id="exambox"></div></section>
 
-<footer>Balance of Payments Lab · based on the IB Economics guide (4.6 Balance of payments) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 32. Tables 32.1–32.2; Figs 32.6 (current account and the exchange rate), 32.9–32.13 (J-curve, inverse J-curve, surplus AD/AS); EPQs 32.1–32.3. The J-curve, exchange-rate and AD/AS models are illustrative. Country figures for the Philippines, Hong Kong, Germany and France are rounded and approximate: check IMF DataMapper or the national statistics office for current data.</footer>
+<footer>Balance of Payments Lab · based on the IB Economics guide (4.6 Balance of payments) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 32. Tables 32.1–32.2; Figs 32.6 (current account and the exchange rate), 32.9–32.13 (J-curve, inverse J-curve, surplus AD/AS); EPQs 32.1–32.3. The J-curve, exchange-rate and AD/AS models are illustrative. Country figures for the Philippines, Hong Kong, Germany and France, and the 2023 current account balances (Germany, Japan, China, the Philippines, the United States, Türkiye; IMF World Economic Outlook), are rounded and approximate: check IMF DataMapper or the national statistics office for current data. The concept map with its Quiz me mode and the two-day return follow research on learning with concept maps (Nesbit &amp; Adesope 2006; Schroeder et al. 2017), retrieval practice (Roediger &amp; Karpicke 2006) and spaced practice (Dunlosky et al. 2013).</footer>
 </div>
 
 <script>
@@ -285,7 +377,7 @@ aside.sb .links a{display:block;padding:4px 8px;color:var(--demand);font-weight:
    EX     [paper label, question, [what a strong answer includes]]  (label containing 'HL' or 'Paper 3' = HL)
 ================================================================== */
 const NS='balanceofpaymentslab';
-const GOALS=[['Classify any transaction as a credit or debit in the right account',0],['Calculate the balance of trade and the current account from data (GIST)',0],['Explain why the balance of payments must sum to zero, and find errors and omissions',0],['Link the current and financial accounts to the exchange rate on a diagram',1],['Evaluate the implications of a persistent deficit and the policies to correct it',1],['Apply the Marshall–Lerner condition and draw the J-curve',1]];
+const GOALS=[['Classify any transaction as a credit or debit in the right account',0],['Calculate the balance of trade and the current account from data (GIST)',0],['Explain why the balance of payments must sum to zero, and find errors and omissions',0],['Link the current and financial accounts to the exchange rate on a diagram',1],['Evaluate the implications of a persistent deficit and the policies to correct it',1],['Apply the Marshall–Lerner condition and draw the J-curve',1],['Draw the whole chapter as a concept map from memory',0]];
 const TERMS=[['Balance of payments (BOP)','A record of all transactions between a country’s residents and the rest of the world over a period, usually one year.',0],['Credit item','A transaction that brings money into the country, recorded as a positive value.',0],['Debit item','A transaction that sends money out of the country, recorded as a negative value.',0],['Current account','Trade in goods and services, plus net income and net current transfers: the GIST components.',0],['Balance of trade','Exports of goods and services minus imports of goods and services (X − M).',0],['Net income','Wages, interest, rent and profit received from abroad, minus the same paid to non-residents (WIRP).',0],['Current transfers','One-way payments with nothing received in return: remittances, aid grants, pensions paid abroad.',0],['Capital account','Capital transfers such as debt forgiveness, plus non-produced, non-financial assets such as patents and resource rights.',0],['Financial account','Changes in cross-border ownership of assets: FDI, portfolio investment, reserve assets and official borrowing.',0],['Foreign direct investment (FDI)','Investment giving a lasting controlling interest in a foreign enterprise.',0],['Portfolio investment','Buying foreign shares or bonds without gaining control of the enterprise.',0],['Reserve assets','Foreign currencies and gold held by the central bank, used to intervene or to finance a deficit.',0],['Errors and omissions','The balancing item that corrects statistical gaps so the accounts sum to zero.',0],['Expenditure switching','Policies that move spending from imports to domestic goods: devaluation, tariffs, export promotion.',1],['Expenditure reducing','Contractionary fiscal or monetary policy that cuts total spending, including spending on imports.',1],['Marshall–Lerner condition','A depreciation improves the trade balance only if PEDx + PEDm > 1.',1],['J-curve effect','The trade balance worsens at first after a depreciation, then improves as elasticities rise.',1],['Credit rating','An agency’s assessment of a borrower’s ability to repay; a downgrade raises borrowing costs.',1]];
 const CASES=[['Remittances and the Philippine current account','In one year the Philippines records exports of goods of $75bn and imports of goods of $125bn. Services exports, largely business process outsourcing, are $45bn and services imports $25bn. Net income is +$3bn and net current transfers, mostly remittances from overseas workers, are +$32bn. (Figures are illustrative and rounded.)',['Calculate the balance of trade and the current account balance.','Is the large goods deficit a sign of economic weakness?','What risks does this structure create?'],['Goods balance = 75 − 125 = −$50bn. Services balance = 45 − 25 = +$20bn. Balance of trade = −$30bn. Current account = −30 + 3 + 32 = <b>+$5bn</b>, a small surplus.','No. The transfers more than offset the trade gap, and part of the goods deficit is imported inputs for the export industries. A country can run a large goods deficit and still have a current account surplus — which is exactly why you must not treat the two as the same thing.','Remittances depend on economic conditions abroad, so a global downturn would hit them hard. They also reflect skilled workers leaving (brain drain). Against that, they support household consumption, schooling and housing far more reliably than portfolio capital does.']],
 ['Hong Kong: a deficit financed by investment','Hong Kong is a small, open economy with few natural resources, importing most of its food and energy (Hoang p. 514). Suppose in one year its current account is −$8bn, net FDI inflows are +$10bn, portfolio flows are −$1bn and the capital account is zero.',['How is the current account deficit financed?','Calculate errors and omissions.','What risk does this pattern create?'],['The financial account is +10 − 1 = <b>+$9bn</b>. That surplus supplies the foreign exchange needed to pay for the excess of imports: foreigners acquire Hong Kong assets, and in return Hong Kong gets the currency to buy goods.','CA + KA + FA + E&O = 0, so −8 + 0 + 9 + E&O = 0 and E&O = <b>−$1bn</b>.','The deficit is sustainable only while investors keep coming. If confidence fell and FDI reversed, demand for the currency would drop sharply. Under Hong Kong’s peg the monetary authority would have to sell reserves to hold the rate, and if reserves ran low, spending would have to be cut instead.']],
@@ -555,6 +647,72 @@ function drawSu(){const on=SUC.filter(c=>suOn[c[0]]),euro=$('#sueuro').checked;
   (euro?'Inside a monetary union the currency cannot appreciate against the main trading partners, so the usual correction never happens and the imbalance persists — which is how large surpluses and deficits built up inside the eurozone.'
    :'With a floating currency the surplus tends to correct itself: demand for the currency rises, it appreciates, and exports lose price competitiveness. The <b>inverse J-curve</b> shows the surplus widening first, because elasticities are low in the short run, before narrowing.')+
   ' Partners also matter: one country’s surplus is another’s deficit, which is why persistent surpluses draw complaints and threats of retaliation (Hoang p. 524).'}
+/* tooltips: [data-cg] pulls definition, explanation and example from the concept guide; [data-tip] carries its own text */
+const escT=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cgId=t=>'cg-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const tipBox=document.createElement('div');tipBox.id='tipbox';tipBox.setAttribute('role','tooltip');tipBox.hidden=true;document.body.appendChild(tipBox);
+let tipOn=null,lastPT='mouse';
+function tipHtml(el){
+ if(el.dataset.cg){const d=document.getElementById(cgId(el.dataset.cg));
+  if(d){const ps=[...d.querySelectorAll('.cg-body p')].map(p=>p.textContent);
+   return `<b>${escT(el.dataset.cg)}</b><span>${escT(ps[0]||'')}</span>${ps[1]?`<span class="tm">${escT(ps[1])}</span>`:''}${ps[2]?`<span class="tx"><i>Example:</i> ${escT(ps[2])}</span>`:''}<span class="tg">Exam tip and related terms: Concept guide, section 01b.</span>`}}
+ return el.dataset.tip?`<b>${escT(el.dataset.tt||el.textContent.trim())}</b><span>${escT(el.dataset.tip)}</span>`:''}
+function tipShow(el){if(el.classList.contains('cm-leaf')&&el.closest('.cm-quiz')&&!el.classList.contains('shown'))return;
+ const h=tipHtml(el);if(!h)return;tipBox.innerHTML=h;tipBox.hidden=false;tipOn=el;
+ const r=el.getBoundingClientRect(),bw=tipBox.offsetWidth,bh=tipBox.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ let x=Math.min(Math.max(12,r.left+r.width/2-bw/2),vw-bw-12),y=r.bottom+10;if(y+bh>vh-8&&r.top-bh-10>8)y=r.top-bh-10;
+ tipBox.style.left=x+'px';tipBox.style.top=Math.max(8,y)+'px'}
+function tipHide(){tipBox.hidden=true;tipOn=null}
+const tipEl=e=>e.target.closest&&e.target.closest('[data-cg],[data-tip]');
+document.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse'},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=tipEl(e);if(t&&t!==tipOn)tipShow(t)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const t=tipEl(e);if(t&&!t.contains(e.relatedTarget))tipHide()});
+document.addEventListener('focusin',e=>{const t=tipEl(e);if(t&&lastPT!=='touch')tipShow(t)});
+document.addEventListener('focusout',e=>{if(tipEl(e))tipHide()});
+document.addEventListener('click',e=>{if(lastPT!=='touch')return;const t=tipEl(e);if(t&&t!==tipOn){setTimeout(()=>tipShow(t),0)}else tipHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+window.addEventListener('scroll',()=>{if(tipOn)tipHide()},{passive:true});
+
+/* big picture: concept map */
+const MPN=[{x:500,y:44,w:280,c:'cm-l0',t:['Balance of payments','always sums to zero'],cg:'Balance of payments (BOP)'},
+ {x:170,y:160,w:200,c:'cm-l1',t:['Current account'],cg:'Current account'},
+ {x:500,y:160,w:200,c:'cm-l1',t:['Capital account'],cg:'Capital account'},
+ {x:830,y:160,w:200,c:'cm-l1',t:['Financial account'],cg:'Financial account'},
+ {x:865,y:44,w:190,c:'cm-eo',t:['Errors and omissions'],cg:'Errors and omissions'}];
+const MPK=[[1,[['Goods',{cg:'Balance of trade'}],['Income (WIRP)',{cg:'Net income'}],['Services',{tip:'Exports and imports of services: tourism, transport, banking, insurance, education and IT. A foreign tourist paying for a hotel here is a services export (a credit). Goods and services together make the balance of trade.',tt:'Trade in services'}],['Current transfers',{cg:'Current transfers'}]]],
+ [2,[['Capital transfers',{tip:'One-off transfers of ownership of capital with nothing received in return, such as debt forgiveness or migrants taking their assets with them. Debt relief changes a stock of debt, not current income, so it is not a current transfer.',tt:'Capital transfers'}],['Patents and rights',{tip:'Non-produced, non-financial assets: patents, trademarks, copyrights and rights to natural resources such as mining or fishing rights. Selling them to a foreign firm is a capital account credit.',tt:'Non-produced, non-financial assets'}]]],
+ [3,[['FDI',{cg:'Foreign direct investment (FDI)'}],['Portfolio investment',{cg:'Portfolio investment'}],['Official borrowing',{cg:'Official borrowing'}],['Reserve assets',{cg:'Reserve assets'}]]]];
+function drawMap(){let e='',lv=[];
+ MPN.slice(1,4).forEach(n=>{e+=`<path class="cm-edge" d="M500 69L${n.x} ${n.y-23}"/>`});
+ e+=`<path class="cm-edge" d="M640 44H770" stroke-dasharray="6 5"/>`;
+ MPK.forEach(([p,kids])=>{const P=MPN[p],sx=P.x-90,ys=kids.map((_,i)=>245+i*60);
+  e+=`<path class="cm-edge" d="M${sx} 183V${ys[ys.length-1]}${ys.map(y=>`M${sx} ${y}H${sx+20}`).join('')}"/>`;
+  kids.forEach(([l,o],i)=>lv.push(Object.assign({x:sx+110,y:ys[i],w:180,c:'cm-leaf',t:[l]},o)))});
+ e+=`<path class="cm-edge" d="M190 448Q500 570 830 448" stroke-dasharray="7 6"/>`;
+ const pill=(x,y,s)=>{const w=s.length*7.4+22;return `<g class="cm-pill"><rect x="${x-w/2}" y="${y-14}" width="${w}" height="26" rx="13"/><text x="${x}" y="${y+5}" text-anchor="middle">${escT(s)}</text></g>`};
+ const box=n=>{const two=n.t.length>1,h=two?54:46,y0=n.y+(two?-4:6),attr=n.cg?`data-cg="${escT(n.cg)}"`:`data-tip="${escT(n.tip)}" data-tt="${escT(n.tt)}"`;
+  return `<g class="cm-node ${n.c}" ${attr} tabindex="0"><rect x="${n.x-n.w/2}" y="${n.y-h/2}" width="${n.w}" height="${h}" rx="12"/><text class="cm-lab" x="${n.x}" y="${y0}" text-anchor="middle" style="font:${n.c==='cm-leaf'||n.c==='cm-eo'?'600 16px':'700 17px'} var(--sans)">${n.t.map((s,i)=>`<tspan x="${n.x}" dy="${i?19:0}" ${i?'style="font-weight:500;font-size:13.5px"':''}>${escT(s)}</tspan>`).join('')}</text>${n.c==='cm-leaf'?`<text class="cm-q" x="${n.x}" y="${n.y+8}" text-anchor="middle">?</text>`:''}</g>`};
+ $('#mpmap').innerHTML=e+pill(318,102,'trade and income')+pill(500,104,'one-off transfers')+pill(682,102,'who owns what')+pill(500,512,'a current account deficit is financed by a financial account surplus')+MPN.map(box).join('')+lv.map(box).join('')}
+$('#mpquiz').addEventListener('click',()=>{const m=$('#mpmap'),on=m.classList.toggle('cm-quiz');tipHide();
+ m.querySelectorAll('.cm-leaf').forEach(l=>l.classList.remove('shown'));
+ $('#mpquiz').setAttribute('aria-pressed',on);$('#mpquiz').textContent=on?'Show all labels':'Quiz me: hide the labels';
+ $('#mphint').textContent=on?'Name each hidden box out loud, then click it to check.':'Hover a box to read about it.'});
+$('#mpmap').addEventListener('click',e=>{const l=e.target.closest('.cm-leaf');if(!l||!l.closest('.cm-quiz')||l.classList.contains('shown'))return;l.classList.add('shown');
+ const left=$$('#mpmap .cm-leaf:not(.shown)').length;$('#mphint').textContent=left?`${left} still hidden.`:'All revealed. Now close the lab and draw the map from memory.'});
+
+/* who runs deficits and surpluses (IMF WEO, 2023, rounded) */
+const WD=[['Germany',6,'Exports of cars and machinery, high household saving, and a shared euro that cannot appreciate against its main partners.'],
+ ['Japan',3.5,'A goods balance near zero, but large income from decades of investment abroad: the surplus is mostly net income.'],
+ ['China',1.5,'Large goods surplus, partly offset by spending on services such as tourism abroad. Much smaller than its 2007 peak of about 10% of GDP.'],
+ ['Philippines',-2.5,'A big goods deficit, partly offset by outsourcing services exports and remittances from workers abroad.'],
+ ['United States',-3.3,'Strong demand for imports, financed by a world that wants to hold dollar assets: a financial account surplus.'],
+ ['Türkiye',-4,'Heavy reliance on imported energy and gold, with high inflation eroding competitiveness.']];
+function drawWd(){const M=8;
+ $('#wdbars').innerHTML=WD.map(([c,v,why])=>{const w=Math.abs(v)/(2*M)*100,l=v<0?50-w:50;
+  return `<div class="wd-r" data-tip="${escT(why)}" data-tt="${escT(c)}: ${v>0?'+':'−'}${f1(Math.abs(v))}% of GDP" tabindex="0"><span>${escT(c)}</span><div class="wd-t"><span class="z" style="left:50%"></span><i style="left:${l}%;width:${w}%;background:${v<0?'var(--bad)':'var(--good)'}"></i></div><output>${v>0?'+':'−'}${f1(Math.abs(v))}%</output></div>`}).join('');
+ const sur=WD.filter(d=>d[1]>0),def=WD.filter(d=>d[1]<0),big=WD.reduce((a,b)=>Math.abs(b[1])>Math.abs(a[1])?b:a);
+ $('#wdread').innerHTML=`<dt>Countries in surplus</dt><dd>${sur.length}</dd><dt>Countries in deficit</dt><dd>${def.length}</dd><dt>Largest imbalance</dt><dd>${escT(big[0])}, ${big[1]>0?'+':'−'}${f1(Math.abs(big[1]))}%</dd><dt>Gap, largest surplus to largest deficit</dt><dd>${f1(Math.max(...WD.map(d=>d[1]))-Math.min(...WD.map(d=>d[1])))} points</dd>`;
+ $('#wdx').innerHTML=`The United States, the world's richest large economy, is in deficit, and so is fast-growing Türkiye. Japan's surplus comes from <span class="tip" data-cg="Net income" tabindex="0">net income</span>, not trade. What matters is <b>why</b> a balance exists and <b>how a deficit is financed</b>: long-term FDI is far safer than <span class="tip" data-cg="Hot money" tabindex="0">hot money</span>. Remember that each deficit is matched by surpluses elsewhere: the world's current accounts sum to roughly zero.`}
 /* /LAB CODE */
 
 $$('section.step').forEach(sec=>{const n=sec.querySelector('.num');const list=[...$$('section.step')].filter(x=>x.id!=='guide');if(n&&sec.id!=='guide'&&!n.dataset.fixed)n.textContent=String(list.indexOf(sec)+1).padStart(2,'0')});
@@ -563,6 +721,7 @@ renderStatic();setLvl(LVL);
 drawCr();['caxg','camg','caxs','cams','cani','cant'].forEach((id,k)=>$('#'+id).value=CA[0][k+1]);drawCa();
 ['bpca','bpka','bpfa'].forEach((id,k)=>$('#'+id).value=BP[0][k+1]);drawBp();
 drawEr();drawDf();stepper('jc',JCS,drawJc);drawSu();
+drawMap();drawWd();
 /* /LAB INIT */
 })();
 </script>
