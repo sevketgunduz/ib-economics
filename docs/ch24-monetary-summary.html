@@ -164,6 +164,13 @@ a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--gr
  .print{display:block!important}
 }
 .print{display:none}
+.t{text-decoration:underline dotted var(--demand) 2px;text-underline-offset:3px;cursor:help} [data-t]{cursor:help} button[data-t]{cursor:pointer}
+.chain span,.meters div{text-decoration:none} .chain span:hover,.meters div:hover{box-shadow:inset 0 0 0 1.5px var(--demand)}
+[data-t]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#tip{position:fixed;z-index:50;width:max-content;max-width:min(360px,calc(100vw - 24px));background:var(--ink);color:var(--ground);border-radius:10px;padding:11px 14px;font-size:14.5px;line-height:1.45;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+#tip b{display:block;margin-bottom:3px} #tip[hidden]{display:none}
+@media print{.t{text-decoration:none} #tip{display:none} .gl{columns:2;column-gap:28px} .gl p{break-inside:avoid;margin:0 0 9px;font-size:14px;line-height:1.45}
+ #gloss{order:5;break-before:page} #gloss h3{margin:14px 0 8px}}
 </style>
 </head>
 <body>
@@ -178,6 +185,7 @@ a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--gr
  <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 24 summary</p>
  <h1>Monetary policy moves the economy by changing the price of money</h1>
  <p class="lead">The central bank changes <b>interest rates</b> and the <b>money supply</b>. That changes borrowing, spending and the exchange rate, so aggregate demand (AD) shifts.</p>
+ <p class="muted noprint" style="margin-top:10px;font-size:14.5px">Hover over (or tap) any <span class="t" tabindex="0" data-t="hint">dotted word</span>, result box or graph label to see what it means and why it changes.</p>
  <p class="row noprint" style="margin-top:16px"><a class="btn pri" href="#sim">Try the simulator</a><a class="btn" href="ch24-monetary-summary.pdf" download>Download PDF</a></p></div>
  <div class="keys"><p class="eyebrow" style="color:var(--muted)">What it aims for</p><ul>
   <li>Low, stable inflation (often a 2% target)</li><li>Low unemployment</li><li>Smaller booms and recessions</li><li>A stable setting for long-term growth</li><li>External balance</li></ul></div>
@@ -186,9 +194,9 @@ a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--gr
 <section id="types"><h2>Two directions of policy</h2>
  <div class="two">
   <div class="lab"><p class="cap">Expansionary (loose): closes a deflationary gap</p><div id="figexp"></div>
-   <p style="margin-top:10px">Interest rate ↓ → C, I and X − M ↑ → <b>AD shifts right</b>. Real GDP ↑, unemployment ↓, price level ↑.</p></div>
+   <p style="margin-top:10px"><span class="t" tabindex="0" data-t="rDn">Interest rate ↓</span> → <span class="t" tabindex="0" data-t="cUp">C ↑</span>, <span class="t" tabindex="0" data-t="iUp">I ↑</span> and <span class="t" tabindex="0" data-t="xUp">X − M ↑</span> → <b><span class="t" tabindex="0" data-t="adUp">AD shifts right</span></b>. <span class="t" tabindex="0" data-t="yUp">Real GDP ↑</span>, <span class="t" tabindex="0" data-t="uDn">unemployment ↓</span>, <span class="t" tabindex="0" data-t="pUp">price level ↑</span>.</p></div>
   <div class="lab"><p class="cap">Contractionary (tight): closes an inflationary gap</p><div id="figcon"></div>
-   <p style="margin-top:10px">Interest rate ↑ → C, I and X − M ↓ → <b>AD shifts left</b>. Real GDP ↓, unemployment ↑, inflation slows.</p></div>
+   <p style="margin-top:10px"><span class="t" tabindex="0" data-t="rUp">Interest rate ↑</span> → <span class="t" tabindex="0" data-t="cDn">C ↓</span>, <span class="t" tabindex="0" data-t="iDn">I ↓</span> and <span class="t" tabindex="0" data-t="xDn">X − M ↓</span> → <b><span class="t" tabindex="0" data-t="adDn">AD shifts left</span></b>. <span class="t" tabindex="0" data-t="yDn">Real GDP ↓</span>, <span class="t" tabindex="0" data-t="uUp">unemployment ↑</span>, <span class="t" tabindex="0" data-t="pDn">inflation slows</span>.</p></div>
  </div>
 </section>
 
@@ -208,12 +216,12 @@ a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--gr
   <div class="noprint">
    <div class="row" id="scs" role="group" aria-label="Starting problem"></div>
    <div class="two" style="margin-top:16px">
-    <div><label class="ctl" for="omo"><span>Open market operations: sell − / buy +</span><input type="range" id="omo" min="-8" max="20" step="1"><output id="omoo"></output></label>
-     <label class="ctl" for="mrr"><span>Minimum reserve requirement</span><input type="range" id="mrr" min="5" max="15" step="1"><output id="mrro"></output></label></div>
-    <div><label class="ctl" for="mlr"><span>Change in minimum lending rate</span><input type="range" id="mlr" min="-4" max="4" step="0.25"><output id="mlro"></output></label>
-     <label class="ctl" for="qe"><span>Quantitative easing</span><input type="range" id="qe" min="0" max="60" step="5"><output id="qeo"></output></label></div>
+    <div><label class="ctl" for="omo"><span><u class="t" tabindex="0" data-t="omo">Open market operations: sell − / buy +</u></span><input type="range" id="omo" min="-8" max="20" step="1"><output id="omoo"></output></label>
+     <label class="ctl" for="mrr"><span><u class="t" tabindex="0" data-t="mrr">Minimum reserve requirement</u></span><input type="range" id="mrr" min="5" max="15" step="1"><output id="mrro"></output></label></div>
+    <div><label class="ctl" for="mlr"><span><u class="t" tabindex="0" data-t="mlr">Change in minimum lending rate</u></span><input type="range" id="mlr" min="-4" max="4" step="0.25"><output id="mlro"></output></label>
+     <label class="ctl" for="qe"><span><u class="t" tabindex="0" data-t="qe">Quantitative easing</u></span><input type="range" id="qe" min="0" max="60" step="5"><output id="qeo"></output></label></div>
    </div>
-   <div class="row"><button class="btn" id="conf" aria-pressed="false">Low confidence</button><button class="btn" id="reset">Reset instruments</button></div>
+   <div class="row"><button class="btn" id="conf" data-t="conf" aria-pressed="false">Low confidence</button><button class="btn" id="reset">Reset instruments</button></div>
   </div>
   <div class="chain" id="chain"></div>
   <div class="two"><div><p class="cap">1. Money market <span class="badge b-hl">HL</span></p><div id="figmm"></div></div><div><p class="cap">2. AD–AS</p><div id="figad"></div></div></div>
@@ -247,6 +255,7 @@ a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--gr
   <div class="lab"><h3>Avoid these mistakes</h3><ul class="lst"><li>Jumping from the instrument straight to AD. Explain the interest rate, C, I and X − M first.</li><li>Saying government spending responds. G is fiscal policy.</li><li>Shifting money demand. The central bank shifts money <b>supply</b>.</li><li>Writing that prices fall. Usually prices rise more slowly.</li></ul></div>
  </div>
 </section>
+<section id="gloss" class="print"><h2>Terms and reasons</h2><div id="glb"></div></section>
 <footer>Based on the IB Economics guide (3.5 Monetary policy) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 24. Real-world figures are rounded.</footer>
 </main>
 
@@ -276,6 +285,88 @@ function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x
   svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
 
 const n1=(v,d=1)=>{const r=+v.toFixed(d);return (r<0?'−':'')+Math.abs(r).toFixed(d)}, s1=(v,d=1)=>(+v.toFixed(d)>0?'+':'')+n1(v,d);
+
+/* hover explanations: key -> [title, text]; keys ending Up/Dn give the reason for a change */
+const TIP={
+hint:['Like this','Definitions and reasons appear here. Press Escape to close.'],
+none:['No net change','Your instruments cancel out, or none has been used, so borrowing costs have not moved.'],
+rate:['Interest rate','The price of money: the cost of borrowing and the reward for saving, as a percentage per year.'],
+ms:['Money supply (Sm)','All the money in the economy, including cash and bank deposits. It is drawn as a vertical line because the central bank sets it.'],
+dm:['Demand for money (Dm)','How much money people want to hold. It slopes down because holding money costs more in lost interest when rates are high.'],
+ad:['Aggregate demand (AD)','Total spending on a country’s output: C + I + G + (X − M).'],
+sras:['Short-run aggregate supply (SRAS)','Total output firms will supply at each price level while wages and other input costs are fixed. Higher costs shift it left.'],
+lras:['Long-run aggregate supply (LRAS)','Output when all resources are fully employed. It is vertical at Yf because, in the long run, output does not depend on the price level.'],
+yf:['Potential output (Yf)','Real GDP at full employment, when only natural unemployment remains.'],
+c:['Consumption (C)','Household spending on goods and services.'],
+i:['Investment (I)','Firms’ spending on capital such as machines and buildings. It does not mean buying shares.'],
+xm:['Net exports (X − M)','Export earnings minus import spending.'],
+g:['Government spending (G)','Spending on public services and projects. The government sets it, not the central bank.'],
+gdp:['Real GDP (output)','The value of all goods and services a country produces in a year, with the effect of price changes removed.'],
+ext:['External balance','Export earnings roughly match import spending, so the country does not build up large debts abroad.'],
+gap:['Output gap','How far real GDP is above (+) or below (−) potential output, as a percentage of potential.'],
+defl:['Deflationary gap','Real GDP is below potential output because AD is too low. Unemployment is high.'],
+infl:['Inflationary gap','Real GDP is above potential output because AD is too high. This pushes prices up.'],
+unemp:['Unemployment','The percentage of the labour force that is out of work and looking for a job. In this model it is 5% when output is at potential.'],
+inf:['Inflation','A sustained rise in the average price level. Many central banks aim for about 2% a year.'],
+omo:['Open market operations','The central bank buys or sells government bonds. Buying pays new money into banks, so they can lend more. Selling takes money out.'],
+mrr:['Minimum reserve requirement','The share of deposits banks must keep. If it is lower, banks can lend out more of each deposit, so credit and the money supply grow.'],
+mlr:['Minimum lending rate','The rate the central bank charges commercial banks. When it falls, banks borrow more cheaply and can cut the rates their customers pay.'],
+qe:['Quantitative easing (QE)','The central bank creates money to buy bonds on a large scale. Bond prices rise and their yields fall, which lowers long-term borrowing costs.'],
+conf:['Low confidence','Households fear losing their jobs and firms expect weak sales. They avoid new loans even when credit is cheap, so a rate cut shifts AD much less.'],
+trap:['Liquidity trap','Interest rates are so close to zero that cutting them further cannot raise borrowing and spending.'],
+lag:['Time lags','The delay before policy works. Loans, contracts and spending plans take months to adjust, so the full effect can take one to two years.'],
+cost:['Cost-push inflation','Prices rise because production costs rise, for example after an oil price shock. SRAS shifts left, so output falls too.'],
+exp:['Inflation expectations','What people think inflation will be. If they trust the target, they ask for smaller wage and price rises, which helps keep inflation low.'],
+real:['Real interest rate','The interest rate after removing inflation: the true return to savers and the true cost to borrowers.'],
+mult:['Money multiplier','The most that total deposits can grow from one new deposit, as banks lend and money is deposited again.'],
+bond:['Government bond','A loan to the government that pays interest and can be bought and sold.'],
+sc0:['Recession','AD is too low, so real GDP is below potential. Unemployment is high and inflation is below target.'],
+sc1:['Overheating boom','AD is too high, so real GDP is above potential and inflation is above target.'],
+sc2:['Recession, rates near zero','Output is low, but the interest rate is already 0.5%, so there is almost no room to cut it.'],
+sc3:['Cost-push inflation','Higher costs have shifted SRAS left. Inflation is high and output is low at the same time.'],
+mUp:['Why money supply rises','Bond purchases, a lower reserve requirement or a lower lending rate leave banks with more money to lend. New loans create new deposits.'],
+mDn:['Why money supply falls','Bond sales, a higher reserve requirement or a higher lending rate leave banks with less to lend, so fewer deposits are created.'],
+rDn:['Why borrowing costs fall','Banks have more money to lend, or can borrow it more cheaply, so they charge customers lower rates. QE also lowers long-term rates.'],
+rUp:['Why borrowing costs rise','Money is scarcer, or dearer for banks to borrow, so they charge customers higher rates.'],
+cUp:['Why consumption (C) rises','Loans for cars and homes cost less, so people borrow more. Some mortgage payments fall, leaving more to spend. Saving also pays less.'],
+cDn:['Why consumption (C) falls','Loans cost more, so people borrow less. Some mortgage payments rise, leaving less to spend.'],
+iUp:['Why investment (I) rises','Firms can borrow more cheaply, so more projects earn more than the loan costs.'],
+iDn:['Why investment (I) falls','Borrowing costs firms more, so fewer projects are worth doing.'],
+eDn:['Why the currency falls','Lower interest rates give savers a smaller return here. Investors move money abroad and sell the currency, so its value falls.'],
+eUp:['Why the currency rises','Higher interest rates attract savers from abroad. They buy the currency, so its value rises.'],
+xUp:['Why net exports (X − M) rise','The weaker currency makes exports cheaper for foreigners, so X rises. Imports cost more at home, so people buy fewer. The gain may take time (J-curve).'],
+xDn:['Why net exports (X − M) fall','The stronger currency makes exports dearer for foreigners, so X falls. Imports become cheaper, so people buy more.'],
+adUp:['Why AD shifts right','C, I and X − M are parts of AD. When they rise, total spending is higher at every price level.'],
+adDn:['Why AD shifts left','C, I and X − M are parts of AD. When they fall, total spending is lower at every price level.'],
+yUp:['Why real GDP rises','Firms see higher demand and produce more, so output rises. This narrows a deflationary gap but widens an inflationary one.'],
+yDn:['Why real GDP falls','Firms sell less and cut production, so output falls. This narrows an inflationary gap but widens a deflationary one.'],
+uDn:['Why unemployment falls','Firms need more workers to produce more output.'],
+uUp:['Why unemployment rises','Firms produce less, so they need fewer workers.'],
+pUp:['Why prices rise faster','Higher demand pushes up wages and other costs as firms compete for resources. The effect is strongest near full capacity.'],
+pDn:['Why inflation slows','Weaker demand makes it harder for firms to raise prices and for workers to win large pay rises.']};
+const PH={'aggregate demand':'ad','interest rates':'rate','money supply':'ms','deflationary gap':'defl','inflationary gap':'infl','open market operations':'omo','minimum reserve requirement':'mrr','minimum lending rate':'mlr','quantitative easing':'qe','QE':'qe','government bonds':'bond','low confidence':'conf','liquidity trap':'trap','time lags':'lag','cost-push inflation':'cost','inflation expectations':'exp','real interest rate':'real','money multiplier':'mult','external balance':'ext','unemployment':'unemp','supply shock':'cost','real GDP':'gdp','output':'gdp','money demand':'dm','X − M':'xm','G':'g','inflation':'inf'};
+const RX=new RegExp('(?<![\\w-])('+Object.keys(PH).sort((a,b)=>b.length-a.length).join('|')+')(?![\\w-])','i');
+/* underline the first use of each term inside el */
+function wrap(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){if(n.parentElement.closest('[data-t],a,button,h1,h2,h3,svg,.eyebrow,.badge'))continue;
+  let from=0;while(n){const m=RX.exec(n.data.slice(from));if(!m)break;const at=from+m.index,x=m[0],k=PH[x]||PH[x.toLowerCase()];
+   if(!k||seen.has(k)){from=at+x.length;continue}
+   seen.add(k);const h=n.splitText(at),rest=h.splitText(x.length),q=document.createElement('span');q.className='t';q.tabIndex=0;q.dataset.t=k;h.replaceWith(q);q.append(h);n=rest;from=0}}}
+const SV={LRAS:'lras',SRAS:'sras','AD₁':'ad','AD₂':'ad','AD₁, AD₂':'ad',Dm:'dm','Sm₁':'ms','Sm₂':'ms',Yf:'yf'};
+const tagSvg=el=>el.querySelectorAll('svg text').forEach(x=>{const k=SV[x.textContent];if(k)x.dataset.t=k});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.append(tip);let tipEl=null,touch=false;
+function tipHide(){tip.hidden=true;if(tipEl)tipEl.removeAttribute('aria-describedby');tipEl=null}
+function tipShow(e){const d=TIP[e.dataset.t];if(!d)return;tipHide();tip.innerHTML=`<b>${d[0]}</b>${d[1]}`;tip.hidden=false;tipEl=e;e.setAttribute('aria-describedby','tip');
+ const r=e.getBoundingClientRect(),W=document.documentElement.clientWidth,h=tip.offsetHeight,w=tip.offsetWidth;
+ tip.style.left=Math.max(12,Math.min(W-w-12,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-h-10>4?r.top-h-10:r.bottom+10)+'px'}
+const at=e=>e.target.closest&&e.target.closest('[data-t]');
+addEventListener('pointerdown',e=>touch=e.pointerType==='touch',true);
+addEventListener('pointerover',e=>{if(e.pointerType!=='touch'){const t=at(e);if(t&&t!==tipEl)tipShow(t)}});
+addEventListener('pointerout',e=>{const t=at(e);if(e.pointerType!=='touch'&&t&&!t.contains(e.relatedTarget))tipHide()});
+addEventListener('focusin',e=>{const t=at(e);if(t&&t.matches(':focus-visible'))tipShow(t)});
+addEventListener('focusout',e=>{if(!touch&&at(e))tipHide()});
+addEventListener('click',e=>{if(!touch)return;const t=at(e);t&&t!==tipEl?tipShow(t):tipHide()});
+addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});addEventListener('scroll',()=>{if(tipEl)tipHide()},{passive:true});
 
 /* money market: same curve as the Chapter 24 lab, 5% at $40 bn */
 const S=18.88,K=4.8*Math.exp(40/S),Rm=q=>.2+K*Math.exp(-q/S),Qm=r=>-S*Math.log((r-.2)/K);
@@ -312,15 +403,16 @@ function draw(){
  /* AD-AS */
  const A=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:350}),lx=c=>Math.max(4,Math.min(90,(c-16)/.8)),big=Math.abs(o.c-sc.c)>5;
  A.seg(50,0,50,92,'s');A.text(50,94,'LRAS','ls','middle');A.fn(x=>.8*x+sc.s,'s');A.text(76,.8*76+sc.s+4,'SRAS','ls','end');
- A.fn(x=>sc.c-.8*x,mv?'ghost':'d',mv&&!big?'AD₁, AD₂':'AD₁',lx(sc.c));if(mv){const dn2=o.c<sc.c,x2=lx(o.c)-(dn2?6:0);A.fn(x=>o.c-.8*x,'d',big&&!dn2?'AD₂':'',x2);if(big&&dn2)A.text(x2-2,Math.max(2,o.c-.8*x2-5),'AD₂','ld','end')}
+ A.fn(x=>sc.c-.8*x,mv?'ghost':'d',mv&&!big?'AD₁, AD₂':mv&&o.c>sc.c?'':'AD₁',lx(sc.c));if(big&&o.c>sc.c){const x1=lx(sc.c)-8;A.text(x1-2,Math.max(2,sc.c-.8*x1-5),'AD₁','lg','end')}if(mv){const dn2=o.c<sc.c,x2=lx(o.c)-(dn2?6:0);A.fn(x=>o.c-.8*x,'d',big&&!dn2?'AD₂':'',x2);if(big&&dn2)A.text(x2-2,Math.max(2,o.c-.8*x2-5),'AD₂','ld','end')}
  A.xt(50,'Yf');A.guide(o.Y0,o.P0,Math.abs(o.Y0-50)>5?'Y₁':'','P₁');A.dot(o.Y0,o.P0,mv?'dot2':'dot');
  if(mv){A.guide(o.Y,o.P,Math.abs(o.Y-50)>5&&Math.abs(o.Y-o.Y0)>5?'Y₂':'',Math.abs(o.P-o.P0)>4?'P₂':'');A.dot(o.Y,o.P)}
  $('#figad').innerHTML=A.svg('AD-AS diagram showing the effect of the chosen instruments');
  const dn=o.dL<0,a=dn?'↑':'↓';
- $('#chain').innerHTML=(mv?[Math.abs(o.q-o.q0)>.05?'Money supply '+(up?'↑':'↓'):'Money supply unchanged','Borrowing costs '+(dn?'↓':'↑'),'C '+a+', I '+a,'Currency '+(dn?'↓':'↑')+', X − M '+a,'AD shifts '+(dn?'right':'left')]:['No net change','AD stays where it is']).map(x=>`<span>${x}</span>`).join('<i>→</i>');
+ const qm=Math.abs(o.q-o.q0)>.05,k=dn?'Up':'Dn';
+ $('#chain').innerHTML=(mv?[[qm?'Money supply '+(up?'↑':'↓'):'Money supply unchanged',qm?(up?'mUp':'mDn'):'ms'],['Borrowing costs '+(dn?'↓':'↑'),dn?'rDn':'rUp'],['C '+a,'c'+k],['I '+a,'i'+k],['Currency '+(dn?'↓':'↑'),dn?'eDn':'eUp'],['X − M '+a,'x'+k],['AD shifts '+(dn?'right':'left'),'ad'+k]]:[['No net change','none'],['AD stays where it is','ad']]).map(([x,t])=>`<span tabindex="0" data-t="${t}">${x}</span>`).join('<i>→</i>');
  const okG=Math.abs(o.b.gap)<=.5,okI=Math.abs(o.b.inf-2)<=.5;
- const M=(l,v,was,c)=>`<div class="${c}"><small>${l}</small><b>${v}</b><small>was ${was}</small></div>`;
- $('#meters').innerHTML=M('Interest rate',n1(o.r,2)+'%',n1(sc.r,2)+'%','')+M('Output gap, % of potential GDP',s1(o.b.gap)+'%',s1(o.a.gap)+'%',okG?'ok':'no')+M('Unemployment',n1(o.b.u)+'%',n1(o.a.u)+'%',okG?'ok':'no')+M('Inflation (target 2%)',n1(o.b.inf)+'%',n1(o.a.inf)+'%',okI?'ok':'no');
+ const M=(l,v,was,c,t)=>`<div class="${c}" tabindex="0" data-t="${t}"><small>${l}</small><b>${v}</b><small>was ${was}</small></div>`;
+ $('#meters').innerHTML=M('Interest rate',n1(o.r,2)+'%',n1(sc.r,2)+'%','',o.r<sc.r-.005?'rDn':o.r>sc.r+.005?'rUp':'rate')+M('Output gap, % of potential GDP',s1(o.b.gap)+'%',s1(o.a.gap)+'%',okG?'ok':'no',mv?'y'+k:'gap')+M('Unemployment',n1(o.b.u)+'%',n1(o.a.u)+'%',okG?'ok':'no',mv?(dn?'uDn':'uUp'):'unemp')+M('Inflation (target 2%)',n1(o.b.inf)+'%',n1(o.a.inf)+'%',okI?'ok':'no',mv?'p'+k:'inf');
  let x='';
  if(okG&&okI)x='<b>Both goals met.</b> Output is close to potential and inflation is close to target. ';
  else if(si===3)x=o.dL>.005?'<b>The trade-off:</b> tighter policy slows inflation but pushes output further below potential. Monetary policy cannot remove the supply shock itself. ':o.dL<-.005?'<b>The trade-off:</b> looser policy supports output and jobs but makes inflation worse. ':'Costs have risen, so SRAS has shifted left: inflation is high <b>and</b> output is low. Try to fix both. ';
@@ -330,16 +422,18 @@ function draw(){
  if(si===2)x+='With rates near zero there is little left to cut. QE helps by lowering long-term rates, but fiscal policy may be needed too. ';
  if(o.floor)x+='The rate has reached its lower limit in this model (0.25%). ';if(o.top)x+='The model stops at 10%. ';
  if(low&&mv)x+='Because confidence is low, borrowing responds weakly and AD shifts much less.';
- $('#exp').innerHTML=x}
+ $('#exp').innerHTML=x;wrap($('#exp'));tagSvg($('#sim'));if(tipEl&&!tipEl.isConnected)tipHide()}
 
-$('#scs').innerHTML=SC.map((s,i)=>`<button class="btn" data-i="${i}">${s.n}</button>`).join('');
+$('#scs').innerHTML=SC.map((s,i)=>`<button class="btn" data-t="sc${i}" data-i="${i}">${s.n}</button>`).join('');
 $('#scs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.i;Object.assign(T,Z);draw()});
 Object.keys(Z).forEach(k=>$('#'+k).addEventListener('input',e=>{T[k]=+e.target.value;draw()}));
 $('#conf').addEventListener('click',()=>{low=!low;draw()});$('#reset').addEventListener('click',()=>{Object.assign(T,Z);draw()});
 
-const R=[['No action',{}],['Buy $20 bn of bonds',{omo:20}],['Cut reserve requirement, 10% to 5%',{mrr:5}],['Cut minimum lending rate by 2 points',{mlr:-2}],['$40 bn of QE',{qe:40}]];
-$('#cmp').innerHTML='<thead><tr><th>Action</th><th>Interest rate</th><th>Output gap</th><th>Unemployment</th><th>Inflation</th></tr></thead><tbody>'+R.map(([l,t])=>{const o=solve(SC[0],{...Z,...t},false);return `<tr><td>${l}</td><td>${n1(o.r,2)}%</td><td>${s1(o.b.gap)}%</td><td>${n1(o.b.u)}%</td><td>${n1(o.b.inf)}%</td></tr>`}).join('')+'</tbody>';
-gapFig('#figexp',74,'Expansionary policy: AD shifts right and closes a deflationary gap');gapFig('#figcon',106,'Contractionary policy: AD shifts left and closes an inflationary gap');draw();
+const R=[['No action',{},'sc0'],['Buy $20 bn of bonds',{omo:20},'omo'],['Cut reserve requirement, 10% to 5%',{mrr:5},'mrr'],['Cut minimum lending rate by 2 points',{mlr:-2},'mlr'],['$40 bn of QE',{qe:40},'qe']];
+$('#cmp').innerHTML='<thead><tr><th>Action</th><th>Interest rate</th><th>Output gap</th><th>Unemployment</th><th>Inflation</th></tr></thead><tbody>'+R.map(([l,t,w])=>{const o=solve(SC[0],{...Z,...t},false);return `<tr><td><span class="t" tabindex="0" data-t="${w}">${l}</span></td><td>${n1(o.r,2)}%</td><td>${s1(o.b.gap)}%</td><td>${n1(o.b.u)}%</td><td>${n1(o.b.inf)}%</td></tr>`}).join('')+'</tbody>';
+gapFig('#figexp',74,'Expansionary policy: AD shifts right and closes a deflationary gap');gapFig('#figcon',106,'Contractionary policy: AD shifts left and closes an inflationary gap');
+$$('.hero,#types,#tools,#judge,#real,#exam').forEach(wrap);tagSvg(document);draw();
+$('#glb').innerHTML=[['What the terms mean',k=>!/(Up|Dn)$/.test(k)&&!['hint','none'].includes(k)],['Why each value changes',k=>/(Up|Dn)$/.test(k)]].map(([h,f])=>`<h3>${h}</h3><div class="gl">`+Object.keys(TIP).filter(f).map(k=>`<p><b>${TIP[k][0]}.</b> ${TIP[k][1]}</p>`).join('')+'</div>').join('');
 }
 </script>
 </body>
