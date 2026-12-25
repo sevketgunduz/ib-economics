@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply-Side Policies Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+
+</style>
+<style>
+section{padding-top:44px;scroll-margin-top:40px} h2{margin-bottom:8px} .intro{max-width:72ch;margin-bottom:16px}
+.topin a{font:600 14px var(--sans);color:var(--demand);text-decoration:none}
+a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--ground)}
+.hero{padding-top:36px}
+.keys{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 20px}
+.keys ul{margin:6px 0 0;padding-left:18px;font-size:15px} .keys li{margin:5px 0}
+.lab2,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.txt th,.txt td{text-align:left;vertical-align:top} .txt td:first-child{font-weight:700} .txt{min-width:620px}
+.chain{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:14px 0;font-size:14.5px;font-weight:600}
+.chain span{background:var(--tint);border-radius:8px;padding:5px 10px} .chain i{color:var(--muted);font-style:normal}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.meters div{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.meters small{display:block;color:var(--muted);font-size:13px;line-height:1.3} .meters b{display:block;font:600 21px var(--mono);margin:3px 0}
+.meters .ok b{color:var(--good)} .meters .no b{color:var(--bad)}
+.ctl{grid-template-columns:minmax(0,1fr) 88px} .ctl input{height:30px}
+.cap{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.lst{margin:6px 0 0;padding-left:18px} .lst li{margin:4px 0}
+.formula{font:600 15px var(--mono);background:var(--tint);border-radius:8px;padding:10px 12px;margin:8px 0}
+@media(max-width:860px){.lab2,.two,.hero{grid-template-columns:minmax(0,1fr)}.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:A4;margin:11mm}
+ html:root:root{color-scheme:light;--ground:#fff;--panel:#fff;--panel2:#f8f9f5;--ink:#1a2029;--muted:#5a636c;--rule:#d9ddd3;--grid:#e7eae2;--supply:#c0441f;--supply2:#e8876a;--demand:#2451c4;--good:#12795f;--bad:#b3261e;--hl:#6f3aa8;--hlbg:#efe6f8;--tint:#eaf0fc;--shade:rgba(192,68,31,.14);--shadeb:rgba(36,81,196,.14)}
+ body{zoom:.66;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wrap{max-width:none;padding:0} header.top,.noprint{display:none!important}
+ .hero{padding-top:0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important} .lab2,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .wrap{display:flex;flex-direction:column} #sim{order:2;break-before:page} #exam{order:3} #views{order:4;break-before:page} #hl{order:5} #real{order:6} footer{order:8}
+ section{padding-top:18px} h2{break-after:avoid} .lab,.keys,table,.explain,tr{break-inside:avoid} footer{margin-top:14px;padding-top:8px}
+ .print{display:block!important}
+}
+.print{display:none}
+.t{text-decoration:underline dotted var(--demand) 2px;text-underline-offset:3px;cursor:help} [data-t]{cursor:help} button[data-t]{cursor:pointer}
+.chain span,.meters div{text-decoration:none} .chain span:hover,.meters div:hover{box-shadow:inset 0 0 0 1.5px var(--demand)}
+[data-t]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#tip{position:fixed;z-index:50;width:max-content;max-width:min(360px,calc(100vw - 24px));background:var(--ink);color:var(--ground);border-radius:10px;padding:11px 14px;font-size:14.5px;line-height:1.45;pointer-events:none;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+#tip b{display:block;margin-bottom:3px} #tip[hidden]{display:none}
+@media print{.t{text-decoration:none} #tip{display:none} .gl{columns:2;column-gap:28px} .gl p{break-inside:avoid;margin:0 0 9px;font-size:14px;line-height:1.45}
+ #gloss{order:7} #gloss h3{margin:14px 0 8px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <div class="brand">Supply-Side Policies Summary <span>IB Economics 3.7 · Hoang Ch 26</span></div>
+ <a href="ch26-supply-side-lab.html">← Chapter 26 lab</a>
+ <a class="btn pri" href="ch26-supply-side-summary.pdf" download>Download PDF</a>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+ <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 26 summary</p>
+ <h1>Supply-side policies raise what the economy is able to produce</h1>
+ <p class="lead">They improve the <b>quantity</b> or <b>quality</b> of land, labour, capital and enterprise. Long-run aggregate supply (LRAS) shifts right, but it takes years.</p>
+ <p class="muted noprint" style="margin-top:10px;font-size:14.5px">Hover over (or tap) any <span class="t" tabindex="0" data-t="hint">dotted word</span>, result box or graph label to see what it means and why it changes.</p>
+ <p class="row noprint" style="margin-top:16px"><a class="btn pri" href="#sim">Try the simulator</a><a class="btn" href="ch26-supply-side-summary.pdf" download>Download PDF</a></p></div>
+ <div class="keys"><p class="eyebrow" style="color:var(--muted)">What they aim for: i-CLIP</p><ul>
+  <li><b>I</b>ncentives to work and invest</li><li><b>C</b>ompetition</li><li><b>L</b>abour market flexibility</li><li><b>I</b>nternational competitiveness, with low inflation</li><li><b>P</b>roductive capacity</li></ul></div>
+</section>
+
+<section id="types"><h2>How they change the economy</h2>
+ <div class="two">
+  <div class="lab"><p class="cap">Main effect: more capacity</p><div id="figls"></div>
+   <p style="margin-top:10px"><span class="t" tabindex="0" data-t="prUp">Productivity ↑</span> → <b><span class="t" tabindex="0" data-t="lrUp">LRAS shifts right</span></b>. <span class="t" tabindex="0" data-t="yUp">Real GDP ↑</span>, <span class="t" tabindex="0" data-t="pDn">price level ↓</span>, <span class="t" tabindex="0" data-t="unDn">natural unemployment ↓</span>.</p></div>
+  <div class="lab"><p class="cap">Spending policies: demand first, capacity later</p><div id="figboth"></div>
+   <p style="margin-top:10px">Building a railway: <b><span class="t" tabindex="0" data-t="adUp">AD shifts right now</span></b>, then <b><span class="t" tabindex="0" data-t="lrUp">LRAS shifts right later</span></b>. Output grows with little or no rise in prices.</p></div>
+ </div>
+</section>
+
+<section id="tools"><h2>Two families of policy</h2>
+ <div class="tblwrap"><table class="txt"><thead><tr><th>Policy</th><th>What the government does</th><th>Why output can rise</th><th>Watch out for</th></tr></thead><tbody>
+ <tr><td colspan="4" style="color:var(--demand)">Market-based: free up markets</td></tr>
+ <tr><td>Deregulation</td><td>Removes rules that keep new firms out</td><td>More rivals, so firms cut costs</td><td>Safety and environmental risks</td></tr>
+ <tr><td>Privatization</td><td>Sells state-owned firms</td><td>Profit motive improves efficiency</td><td>May create a private monopoly</td></tr>
+ <tr><td>Trade liberalization</td><td>Cuts tariffs and quotas</td><td>Foreign rivals and cheaper inputs</td><td>Job losses in protected industries</td></tr>
+ <tr><td>Anti-monopoly regulation</td><td>Blocks harmful mergers and practices</td><td>Keeps markets competitive</td><td>Large firms resist it</td></tr>
+ <tr><td>Labour market reform</td><td>Cuts benefits, the minimum wage or union power</td><td>More people seek work; hiring is cheaper</td><td>Low earners lose income</td></tr>
+ <tr><td>Tax cuts</td><td>Lowers income and business taxes</td><td>Stronger incentives to work and invest</td><td>Less revenue; high earners gain most</td></tr>
+ <tr><td colspan="4" style="color:var(--demand)">Interventionist: the government acts directly</td></tr>
+ <tr><td>Education and healthcare</td><td>Funds schools, training and hospitals</td><td>Skilled, healthy workers produce more</td><td>Takes many years</td></tr>
+ <tr><td>Research and development</td><td>Gives grants and tax credits</td><td>New products and methods</td><td>Results are uncertain</td></tr>
+ <tr><td>Infrastructure</td><td>Builds transport, power and broadband</td><td>Lower costs for all firms</td><td>High cost and delays</td></tr>
+ <tr><td>Industrial policy</td><td>Supports chosen industries</td><td>New high-value industries</td><td>Government may choose badly</td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="sim"><h2>Simulator: from policy to capacity</h2>
+ <p class="intro noprint">Pick a starting problem, switch on one or more policies, then move through the years. Watch when capacity grows, and whether demand uses it.</p>
+ <p class="intro print">Example run: an economy with slow growth, 10 years after education and training spending rises. The interactive version is on the web page.</p>
+ <div class="lab">
+  <div class="noprint">
+   <p class="cap">Starting problem</p><div class="row" id="scs" role="group" aria-label="Starting problem"></div>
+   <p class="cap" style="margin-top:14px">Policies (choose one or more)</p><div class="row" id="pols" role="group" aria-label="Policies"></div>
+   <div style="margin-top:14px"><label class="ctl" for="yr"><span><u class="t" tabindex="0" data-t="lag">Years since the policies started</u></span><input type="range" id="yr" min="0" max="15" step="1"><output id="yro"></output></label></div>
+   <div class="row"><button class="btn" id="dem" data-t="dem" aria-pressed="false">Demand grows with capacity</button><button class="btn" id="reset">Reset policies</button></div>
+  </div>
+  <div class="chain" id="chain"></div>
+  <div class="two"><div><p class="cap">1. Potential output over time</p><div id="figt"></div></div><div><p class="cap">2. AD–AS</p><div id="figad"></div></div></div>
+  <div class="meters" id="meters"></div>
+  <p class="explain" id="exp" aria-live="polite"></p>
+ </div>
+ <h3 style="margin:22px 0 8px">One policy at a time</h3>
+ <div class="tblwrap"><table id="cmp"></table></div>
+ <p class="note">Illustrative model, not a forecast. The sizes, lags and costs are chosen to compare the policies, and real results depend on how a policy is designed. GDP starts at about $1,000 bn. Tax revenue rises by $0.30 for each extra $1 of GDP.</p>
+</section>
+
+<section id="views"><h2>Minimum wage and the three objectives</h2>
+ <div class="two">
+  <div class="lab"><p class="cap">Why some economists would abolish a minimum wage</p><div id="figmw"></div>
+   <p style="margin-top:10px">At Wm, Ns workers want jobs but firms hire only Nd. The gap is <span class="t" tabindex="0" data-t="unemp">unemployment</span>. Without Wm, the wage falls to We and jobs rise to Ne, but low earners are paid less.</p></div>
+  <div class="lab"><h3>Judge a policy against three objectives</h3><ul class="lst"><li><b>Growth:</b> potential output rises, but AD must be high enough to use it</li><li><b>Low unemployment:</b> cuts structural and frictional unemployment, not cyclical unemployment</li><li><b>Low inflation:</b> output can grow without pushing up the price level</li></ul>
+   <h3 style="margin-top:16px">Intended effects: EPIC</h3><p><b>E</b>fficiency, <b>P</b>roductivity, <b>I</b>ncentives and <b>C</b>ompetitiveness</p></div>
+ </div>
+</section>
+
+<section id="hl"><h2>Demand-side or supply-side? <span class="badge b-hl">HL</span></h2>
+ <div class="tblwrap"><table class="txt"><thead><tr><th></th><th>Demand-side (monetary, fiscal)</th><th>Supply-side</th></tr></thead><tbody>
+ <tr><td>Works on</td><td>AD</td><td>LRAS</td></tr>
+ <tr><td>Speed</td><td>Months to about two years</td><td>Often many years</td></tr>
+ <tr><td>Best for</td><td>Closing output gaps, cyclical unemployment</td><td>Long-run growth, natural unemployment</td></tr>
+ <tr><td>Weakness</td><td>Can cause inflation near full employment</td><td>Does not cure a recession by itself</td></tr>
+ </tbody></table></div>
+ <p class="explain" style="margin-top:14px"><b>They need each other.</b> New capacity is wasted without enough demand. Extra demand without new capacity ends in inflation.</p>
+</section>
+
+<section id="judge"><h2>When do they work?</h2>
+ <div class="two">
+  <div class="lab"><h3>Market-based</h3><ul class="lst"><li><b>Strength:</b> resources are used more efficiently</li><li><b>Strength:</b> most need little government spending</li><li><b>Constraint:</b> equity, as low earners may lose</li><li><b>Constraint:</b> vested interests resist change</li><li><b>Constraint:</b> weaker rules can harm the environment</li></ul></div>
+  <div class="lab"><h3>Interventionist</h3><ul class="lst"><li><b>Strength:</b> supports sectors that matter for growth</li><li><b>Strength:</b> education and healthcare can reduce inequality</li><li><b>Constraint:</b> high cost to the government budget</li><li><b>Constraint:</b> long time lags, often beyond the next election</li></ul></div>
+ </div>
+</section>
+
+<section id="real"><h2>Real-world examples</h2>
+ <div class="tblwrap"><table class="txt"><thead><tr><th>Country</th><th>What happened</th><th>What it shows</th></tr></thead><tbody>
+ <tr><td>India, telecoms</td><td>Opened to private firms in the 1990s; a new rival arrived in 2016</td><td>Data prices fell more than 90%, but three firms held most of the market by 2023</td></tr>
+ <tr><td>UK, 1980s</td><td>Sold BT, British Gas, British Airways and British Steel, raising over £29 bn</td><td>Worked best where there was competition; privatized water is still criticized</td></tr>
+ <tr><td>Germany, 2015</td><td>Introduced a minimum wage of €8.50 an hour, raised to €12 in 2022</td><td>Little overall job loss, so the simple diagram does not always hold</td></tr>
+ <tr><td>USA, 2022</td><td>CHIPS Act: about $52 bn for semiconductors</td><td>Raises investment now; factories take years to add capacity</td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="exam"><h2>For the exam</h2>
+ <div class="two">
+  <div class="lab"><h3>Build a strong answer</h3><ul class="lst"><li>Name the policy and its family</li><li>Explain the link: policy → productivity or incentives → LRAS</li><li>Draw AD with LRAS₁ and LRAS₂; mark Yf₁, Yf₂, P₁ and P₂</li><li>Evaluate time lag, cost and equity, and check that AD is high enough</li></ul></div>
+  <div class="lab"><h3>Avoid these mistakes</h3><ul class="lst"><li>Calling industrial policy market-based. It is interventionist.</li><li>Saying supply-side policy ends a recession quickly. AD is the problem there.</li><li>Shifting only SRAS. The aim is to shift <b>LRAS</b>.</li><li>Thinking the government always pays. Firms also train workers and fund R&amp;D.</li></ul></div>
+ </div>
+</section>
+
+<section id="gloss" class="print"><h2>Terms and reasons</h2><div id="glb"></div></section>
+<footer>Based on the IB Economics guide (3.7 Supply-side policies) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 26. Real-world figures are rounded.</footer>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const f1=v=>(Math.round(v*10)/10).toLocaleString();
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+
+const n1=(v,d=1)=>{const r=+v.toFixed(d);return (r<0?'−':'')+Math.abs(r).toFixed(d)}, s1=(v,d=1)=>(+v.toFixed(d)>0?'+':'')+n1(v,d);
+
+/* hover explanations: key -> [title, text]; keys ending Up/Dn give the reason for a change */
+const TIP={
+hint:['Like this','Definitions and reasons appear here. Press Escape to close.'],
+none:['No policy yet','Switch on a policy to see its effects.'],
+wait:['Still waiting','The policy has started, but schools, factories and markets need time before they add capacity.'],
+ssp:['Supply-side policies','Government policies that aim to raise the economy’s productive capacity in the long run.'],
+lras:['Long-run aggregate supply (LRAS)','Output when all resources are fully employed. It is vertical at potential output (Yf).'],
+sras:['Short-run aggregate supply (SRAS)','Total output firms will supply at each price level while wages and other input costs are fixed. Lower costs shift it right.'],
+ad:['Aggregate demand (AD)','Total spending on a country’s output: C + I + G + (X − M).'],
+yf:['Potential output (Yf)','What the economy can produce at full employment. Supply-side policy tries to raise it.'],
+gdp:['Real GDP (output)','The value of all goods and services a country produces in a year, with the effect of price changes removed.'],
+gap:['Output gap','The difference between real GDP and potential output. It is negative when some capacity is unused.'],
+price:['Price level','The average level of prices, shown here as an index. The starting level in the slow growth case is 100.'],
+unemp:['Unemployment','People who are able and willing to work but have no job.'],
+nat:['Natural unemployment','Unemployment that remains at full employment: structural, frictional and seasonal.'],
+cyc:['Cyclical unemployment','Job losses caused by low AD in a recession. Supply-side policy does not cure it.'],
+struc:['Structural unemployment','Workers’ skills or location do not match the jobs available. Training helps.'],
+fric:['Frictional unemployment','People who are between jobs or searching for a first one.'],
+bud:['Effect on the budget','What the policies cost this year, minus the extra tax that higher GDP brings in.'],
+prod:['Productivity','Output per worker or per unit of input.'],
+eff:['Efficiency','Making more from the same resources, or the same with fewer.'],
+hum:['Human capital','The skills, knowledge, experience and health of workers.'],
+dem:['Demand grows with capacity','AD rises as fast as potential output, for example because incomes and exports grow. The new capacity is then used.'],
+equ:['Equity','Fairness in how income is shared. Some policies help low earners and others hurt them.'],
+vest:['Vested interests','Groups that gain from the present system, such as protected firms, and so resist reform.'],
+lag:['Time lags','The delay before a policy has its full effect. Training a new generation of workers can take over ten years.'],
+infra:['Infrastructure','Basic systems an economy needs, such as roads, ports, power and broadband.'],
+mw:['Minimum wage','The lowest hourly pay that is legal. If it is above the equilibrium wage, more people want work than firms will hire.'],
+tariff:['Tariffs','Taxes on imports. They protect local firms from foreign competition.'],
+comp:['Competition','Rival firms trying to win customers, which pushes them to cut costs and improve products.'],
+p0:['Deregulation','Removing rules that stop new firms from entering a market. More competition pushes firms to cut costs and innovate.'],
+p1:['Labour market reform','Lower benefits and no minimum wage. More people look for work and hiring costs less, but low earners lose income.'],
+p2:['Tax cuts','Lower income and business taxes. People keep more of what they earn, so they spend more now and may work and invest more later.'],
+p3:['Education and training','Better skills make workers more productive. The effect is large but slow, because students need years to finish.'],
+p4:['Infrastructure','Building raises AD at once. When the roads and networks open, firms’ costs fall and capacity grows.'],
+p5:['Industrial policy','Subsidies and tax breaks for chosen industries, such as semiconductors. They may fail if the government chooses badly.'],
+sc0:['Slow growth','The economy is at full employment, but potential output is hardly growing.'],
+sc1:['Recession','AD is too low, so output is below potential. There is already unused capacity.'],
+sc2:['Overheating boom','AD is too high for the economy’s capacity, so prices are pushed up.'],
+sc3:['Cost-push inflation','Higher costs, such as an oil price rise, have shifted SRAS left. Prices are high and output is low.'],
+coUp:['Why competition increases','New firms can enter the market. Existing firms must cut costs and improve to keep their customers.'],
+woUp:['Why more people seek work','The gap between benefits and wages is wider, and firms can offer more low-paid jobs.'],
+inUp:['Why incentives get stronger','Workers keep more of each extra dollar earned, and firms keep more profit from new investment.'],
+huUp:['Why human capital grows','Trained people enter the workforce each year with better skills.'],
+buDn:['Why business costs fall','Faster transport, reliable power and better networks save firms time and money.'],
+ivUp:['Why investment rises','Subsidies lower the cost of new factories and research, so firms build more.'],
+prUp:['Why productivity rises','Better skills, equipment, incentives or competition mean each worker can produce more.'],
+lrUp:['Why LRAS shifts right','The economy has more or better factors of production, so it can produce more at full employment.'],
+adUp:['Why AD shifts right','The government spends more on projects (G), or tax cuts leave people and firms with more to spend (C and I).'],
+adDn:['Why AD shifts left','People on benefits and low wages have less to spend, so consumption (C) falls.'],
+yUp:['Why real GDP rises','Lower costs let firms produce and sell more. Any extra spending from the policy adds to this.'],
+yDn:['Why real GDP falls','The policy has cut some people’s spending, and there is not enough new capacity yet to make up for it.'],
+pUp:['Why the price level rises','Spending has risen faster than capacity, so firms compete for workers and materials.'],
+pDn:['Why the price level falls','Firms’ costs are lower and supply has grown faster than demand. In practice, this usually means slower inflation.'],
+unDn:['Why natural unemployment falls','Better skills and stronger incentives help people match the jobs that exist.'],
+uDn:['Why unemployment falls','More people have the right skills or incentives, or higher spending has created jobs.'],
+uUp:['Why unemployment rises','Demand is too low for the economy’s capacity, so firms need fewer workers. This is cyclical unemployment.'],
+balUp:['Why the budget gains','The policy costs little or saves money, and higher GDP brings in more tax.'],
+balDn:['Why the budget loses','The policy costs more this year than the extra tax it brings in. The gap can shrink as GDP grows.']};
+const PH={'supply-side policy':'ssp','potential output':'yf','capacity':'yf','time lag':'lag','time lags':'lag','equity':'equ','inequality':'equ','vested interests':'vest','natural unemployment':'nat','cyclical unemployment':'cyc','structural':'struc','frictional':'fric','unemployment':'unemp','productivity':'prod','efficiency':'eff','efficiently':'eff','minimum wage':'mw','tariffs':'tariff','competition':'comp','competitive':'comp','industrial policy':'p5','infrastructure':'infra','deregulation':'p0','human capital':'hum','output gaps':'gap','output gap':'gap','real GDP':'gdp','price level':'price','recession':'sc1','incentives':'inUp','LRAS':'lras','AD':'ad','SRAS':'sras'};
+const RX=new RegExp('(?<![\\w-])('+Object.keys(PH).sort((a,b)=>b.length-a.length).join('|')+')(?![\\w-])','i');
+/* underline the first use of each term inside el */
+function wrap(el){const seen=new Set(),w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(let n of ns){if(n.parentElement.closest('[data-t],a,button,h1,h2,h3,svg,.eyebrow,.badge'))continue;
+  let from=0;while(n){const m=RX.exec(n.data.slice(from));if(!m)break;const at=from+m.index,x=m[0],k=PH[x]||PH[x.toLowerCase()];
+   if(!k||seen.has(k)){from=at+x.length;continue}
+   seen.add(k);const h=n.splitText(at),rest=h.splitText(x.length),q=document.createElement('span');q.className='t';q.tabIndex=0;q.dataset.t=k;h.replaceWith(q);q.append(h);n=rest;from=0}}}
+const SV={LRAS:'lras','LRAS₁':'lras','LRAS₂':'lras',SRAS:'sras','SRAS₁':'sras','SRAS₂':'sras','SRAS₁, SRAS₂':'sras','AD':'ad','AD₁':'ad','AD₂':'ad','AD₁, AD₂':'ad','Yf₁':'yf','Yf₂':'yf',Wm:'mw',Unemployment:'unemp'};
+const tagSvg=el=>el.querySelectorAll('svg text').forEach(x=>{const k=SV[x.textContent];if(k)x.dataset.t=k});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.append(tip);let tipEl=null,touch=false;
+function tipHide(){tip.hidden=true;if(tipEl)tipEl.removeAttribute('aria-describedby');tipEl=null}
+function tipShow(e){const d=TIP[e.dataset.t];if(!d)return;tipHide();tip.innerHTML=`<b>${d[0]}</b>${d[1]}`;tip.hidden=false;tipEl=e;e.setAttribute('aria-describedby','tip');
+ const r=e.getBoundingClientRect(),W=document.documentElement.clientWidth,h=tip.offsetHeight,w=tip.offsetWidth;
+ tip.style.left=Math.max(12,Math.min(W-w-12,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-h-10>4?r.top-h-10:r.bottom+10)+'px'}
+const at=e=>e.target.closest&&e.target.closest('[data-t]');
+addEventListener('pointerdown',e=>touch=e.pointerType==='touch',true);
+addEventListener('pointerover',e=>{if(e.pointerType!=='touch'){const t=at(e);if(t&&t!==tipEl)tipShow(t)}});
+addEventListener('pointerout',e=>{const t=at(e);if(e.pointerType!=='touch'&&t&&!t.contains(e.relatedTarget))tipHide()});
+addEventListener('focusin',e=>{const t=at(e);if(t&&t.matches(':focus-visible'))tipShow(t)});
+addEventListener('focusout',e=>{if(!touch&&at(e))tipHide()});
+addEventListener('click',e=>{if(!touch)return;const t=at(e);t&&t!==tipEl?tipShow(t):tipHide()});
+addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});addEventListener('scroll',()=>{if(tipEl)tipHide()},{passive:true});
+
+/* Model: Y = 50 is potential GDP of $1,000 bn today; one unit of Y = 0.4% of GDP = $4 bn.
+   L = extra potential output after 15+ years, d = years before it starts, tau = speed, ad = AD shift (units), adEnd = year spending stops,
+   cost = $ bn a year, un = fall in natural unemployment (points), eq = fairness */
+const PO=[{n:'Deregulation',L:4,d:1,tau:3,ad:0,cost:0,un:.2,eq:'Mixed',ch:['Competition ↑','coUp']},
+{n:'Labour market reform',L:4,d:1,tau:2,ad:-2,cost:-3,un:1,eq:'Low earners lose',ch:['People seeking work ↑','woUp']},
+{n:'Tax cuts',L:5,d:1,tau:4,ad:4,cost:12,un:.3,eq:'High earners gain most',ch:['Incentives ↑','inUp']},
+{n:'Education and training',L:9,d:5,tau:5,ad:3,cost:12,un:1.2,eq:'Fairer',ch:['Human capital ↑','huUp']},
+{n:'Infrastructure',L:8,d:4,tau:3,ad:6,adEnd:6,cost:15,after:2,un:.2,eq:'Fairer',ch:['Business costs ↓','buDn']},
+{n:'Industrial policy',L:5,d:3,tau:4,ad:3,cost:10,un:.3,eq:'Mixed',ch:['Investment ↑','ivUp']}];
+const SC=[{n:'Slow growth',c:90,s:10},{n:'Recession',c:74,s:10},{n:'Overheating boom',c:106,s:10},{n:'Cost-push inflation',c:90,s:26}];
+const share=(p,y)=>y<=p.d?0:1-Math.exp(-(y-p.d)/p.tau),cap=(ps,y)=>ps.reduce((a,p)=>a+p.L*share(p,y),0);
+function solve(sc,ps,y,dem){
+ const L=cap(ps,y),on=p=>p.adEnd==null||y<=p.adEnd,ad=ps.reduce((a,p)=>a+(on(p)?p.ad:0),0),cost=ps.reduce((a,p)=>a+(on(p)?p.cost:p.after),0),un=ps.reduce((a,p)=>a+p.un*share(p,y),0);
+ const c=sc.c+.8*ad+(dem?.8*L:0),s=sc.s-.8*L,eq=(c,s)=>{const Y=(c-s)/1.6;return[Y,.8*Y+s]},[Y0,P0]=eq(sc.c,sc.s),[Y,P]=eq(c,s);
+ const u=(Y,F,n)=>Math.max(1.5,n-.2*(Y-F)),tax=1.2*(Y-Y0);
+ return{L,ad,cost,c,s,Y0,P0,Y,P,dy:(Y-Y0)*.4,g0:(Y0-50)*.4,g:(Y-50-L)*.4,u0:u(Y0,50,6),u:u(Y,50+L,6-un),p0:100+(P0-50)*.5,p:100+(P-50)*.5,tax,bal:(tax-cost)/(1000+4*(Y-50))*100}}
+
+function staticFigs(){
+ let G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:330});
+ G.seg(45,0,45,90,'ghost');G.text(45,93,'LRAS₁','lg','middle');G.seg(65,0,65,90,'s');G.text(65,93,'LRAS₂','ls','middle');G.fn(x=>95-.8*x,'d','AD',86);
+ G.guide(45,59,'Yf₁','P₁');G.guide(65,43,'Yf₂','P₂');G.dot(45,59,'dot2');G.dot(65,43);G.arrow(48,78,62,78);$('#figls').innerHTML=G.svg('LRAS shifts right: real GDP rises from Yf1 to Yf2 and the price level falls');
+ G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:330});
+ G.seg(45,0,45,90,'ghost');G.text(45,93,'LRAS₁','lg','middle');G.seg(65,0,65,90,'s');G.text(65,93,'LRAS₂','ls','middle');G.fn(x=>86-.8*x,'ghost');G.text(82,13,'AD₁','lg','end');G.fn(x=>102-.8*x,'d','AD₂',86);
+ G.guide(45,50,'Yf₁','P₁');G.guide(65,50,'Yf₂','');G.dot(45,50,'dot2');G.dot(65,50);G.arrow(22,72,34,72);G.arrow(48,82,62,82);$('#figboth').innerHTML=G.svg('AD shifts right first and LRAS shifts right later, so output grows at the same price level');
+ G=Plot({xmax:100,ymax:16,xl:'Number of workers',yl:'Wage ($ an hour)',h:330});
+ G.fn(n=>2+.12*n,'s');G.text(94,14.1,'S','ls','end');G.fn(n=>14-.12*n,'d','D',88);G.seg(0,10.4,96,10.4,'sm');G.text(97,10.9,'Wm','lm','end');
+ G.guide(50,8,'Ne','We');G.seg(30,0,30,10.4,'guide');G.seg(70,0,70,10.4,'guide');G.xt(30,'Nd');G.xt(70,'Ns');G.gap(30,70,11.4);G.text(50,12,'Unemployment','ls','middle');G.dot(50,8);G.dot(30,10.4,'dot2');G.dot(70,10.4,'dot2');
+ $('#figmw').innerHTML=G.svg('Minimum wage above equilibrium: workers supplied Ns exceed workers demanded Nd')}
+
+let si=0,dem=false,yr=10,sel=new Set([3]);
+const bn=v=>'$'+n1(Math.abs(v),Math.abs(v)<10?1:0)+' bn';
+function draw(){
+ const sc=SC[si],ps=[...sel].sort().map(i=>PO[i]),o=solve(sc,ps,yr,dem),any=ps.length>0,late=o.L>.05,sup=o.L>.6,mvD=Math.abs(o.c-sc.c)>.05,mv=Math.abs(o.Y-o.Y0)>.02;
+ $$('#scs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===si));$$('#pols button').forEach((b,i)=>b.setAttribute('aria-pressed',sel.has(i)));$('#dem').setAttribute('aria-pressed',dem);$('#yr').value=yr;$('#yro').textContent=yr+(yr===1?' year':' years');
+ /* potential output over time */
+ const top=cap(ps,15)*.4,ym=top>5.5?14:6,F=Plot({xmax:15.5,ymax:ym,xl:'Years since the policies started',yl:'Extra potential output (%)',h:350});for(let y=ym>6?4:2;y<ym;y+=ym>6?4:2)F.yt(y,y);[5,10,15].forEach(x=>F.xt(x,x));
+ if(ps.length>1)ps.forEach(p=>F.fn(x=>x>15?NaN:.4*p.L*share(p,x),'ghost'));F.fn(x=>x>15?NaN:.4*cap(ps,x),'d');F.seg(yr,0,yr,.4*o.L,'guide');F.dot(yr,.4*o.L);
+ F.text(yr>11?yr-.4:yr+.3,.4*o.L+(yr>11?.09:-.07)*ym+(o.L<.6?.12*ym:0),'+'+n1(.4*o.L)+'%','ld',yr>11?'end':'start');
+ $('#figt').innerHTML=F.svg('Potential output is '+n1(.4*o.L)+'% higher after '+yr+' years');
+ /* AD-AS */
+ const A=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:350}),lx=c=>Math.max(4,Math.min(88,(c-16)/.8)),F2=50+o.L;
+ A.seg(50,0,50,92,sup?'ghost':'s');if(sup){A.seg(F2,0,F2,92,'s');A.text(49.5,94,'LRAS₁','lg','end');A.text(F2,94,'LRAS₂','ls','start')}else A.text(50,94,'LRAS₁','ls','middle');
+ A.fn(x=>.8*x+sc.s,sup?'ghost':'s');if(sup)A.fn(x=>.8*x+o.s,'s');
+ A.text(2,sc.s+12,'SRAS₁',sup?'lg':'ls','start');if(sup)A.text(o.s<0?34:88,Math.max(2,.8*(o.s<0?34:88)+o.s-8),'SRAS₂','ls','start');
+ const lab=(c,right,t,cls)=>{let x=lx(c)-(right?0:8);const w=t.length>4?15:9;if(!right&&F2>x-w&&F2<x+1)x=Math.min(96,F2+w+1);if(right&&F2>x-1&&F2<x+w)x=Math.min(91,F2+1);right?A.text(x+1,Math.min(96,c-.8*x+3),t,cls):A.text(x-2,Math.max(2,c-.8*x-5),t,cls,'end')},up=o.c>sc.c,big=Math.abs(o.c-sc.c)>4;
+ A.fn(x=>sc.c-.8*x,mvD?'ghost':'d');if(mvD)A.fn(x=>o.c-.8*x,'d');
+ if(!mvD)lab(sc.c,false,'AD₁','ld');else if(!big)lab(Math.min(sc.c,o.c),false,'AD₁, AD₂','ld');else{lab(sc.c,!up,'AD₁','lg');lab(o.c,up,'AD₂','ld')}
+ A.guide(o.Y0,o.P0,'Y₁','P₁');A.dot(o.Y0,o.P0,mv||sup?'dot2':'dot');if(mv||sup){A.guide(o.Y,o.P,Math.abs(o.Y-o.Y0)>4?'Y₂':'',Math.abs(o.P-o.P0)>4?'P₂':'');A.dot(o.Y,o.P)}
+ $('#figad').innerHTML=A.svg('AD-AS diagram showing the effect of the chosen policies after '+yr+' years');
+ /* chain */
+ const st=[];if(!any)st.push(['No policy yet','none']);else{
+  if(Math.abs(o.ad)>.05)st.push(['AD shifts '+(o.ad>0?'right':'left')+' now',o.ad>0?'adUp':'adDn']);
+  const act=ps.filter(p=>p.L*share(p,yr)>.05);if(!act.length)st.push(['Time lag','lag'],['No extra capacity yet','wait']);else{act.forEach(p=>st.push(p.ch));st.push(['Productivity ↑','prUp'],['LRAS shifts right','lrUp'])}}
+ $('#chain').innerHTML=st.map(([x,t])=>`<span tabindex="0" data-t="${t}">${x}</span>`).join('<i>→</i>');
+ /* meters */
+ const ch=(a,b,U,D,z,e=.02)=>b>a+e?U:b<a-e?D:z,M=(l,v,was,c,t)=>`<div class="${c}" tabindex="0" data-t="${t}"><small>${l}</small><b>${v}</b><small>${was}</small></div>`;
+ $('#meters').innerHTML=M('Real GDP, change',s1(o.dy)+'%','potential: +'+n1(.4*o.L)+'%',o.dy>.04?'ok':o.dy<-.04?'no':'',ch(0,o.dy,'yUp','yDn','gdp'))+M('Unemployment',n1(o.u)+'%','was '+n1(o.u0)+'%',o.u<o.u0-.04?'ok':o.u>o.u0+.04?'no':'',ch(o.u0,o.u,'uUp','uDn','unemp'))+M('Price level (index)',n1(o.p),'was '+n1(o.p0),'',ch(o.p0,o.p,'pUp','pDn','price'))+M('Effect on the budget, % of GDP',s1(o.bal)+'%','this year','',ch(0,o.bal,'balUp','balDn','bud'));
+ /* explanation */
+ let x='';const names=k=>ps.filter(p=>p.eq===k).map(p=>p.n.toLowerCase()).join(' and ');
+ if(!any)x=['Output is at potential, but the economy’s capacity is not growing. ','AD is too low, so capacity is already unused and unemployment is high. ','AD is above what the economy can produce, so prices are high. ','Costs have risen, so prices are high <b>and</b> output is low. '][si]+'Choose a policy. ';
+ else if(!late)x='<b>Time lag.</b> The policies have started, but they have not added capacity yet. '+(o.ad>0?'For now, the only effect is extra spending (AD). ':'')+'Move the year slider. ';
+ else if(si===1)x=o.g>-.5?'<b>The gap has closed,</b> because these policies also raised AD. ':dem?'<b>Capacity and demand have grown together,</b> but the gap from the recession is still there. ':`<b>Still in recession.</b> Real GDP is ${n1(-o.g)}% below potential (it was 4.0% below). New capacity does not help much when AD is too low. Demand-side policy is needed as well. `;
+ else if(si===2)x=Math.abs(o.g)<=.5?'<b>The boom has cooled without job losses from tight policy.</b> Capacity has caught up with demand. ':o.g>0?`<b>Demand is still ahead of capacity:</b> output is ${n1(o.g)}% above potential (it was 4.0% above). `:'Capacity has grown past demand, so some of it is unused. ';
+ else if(si===3)x=o.p<o.p0?'<b>A better fit for this problem.</b> Lower costs shift SRAS right, so prices fall while output rises. Demand-side policy cannot do both. ':'Output is rising, but the extra spending is keeping prices high. ';
+ else x=Math.abs(o.g)<=.5?'<b>Capacity is being used.</b> Real GDP has grown with potential output'+(Math.abs(o.p-o.p0)<1?', and prices have hardly changed. ':'. '):o.g<0?`<b>Some new capacity is unused.</b> Potential output is up ${n1(.4*o.L)}%, but real GDP is up only ${n1(o.dy)}%, because AD has not kept up. Try “Demand grows with capacity”. `:'Spending has risen faster than capacity, so prices are higher. ';
+ if(any){x+=o.cost>0?`This year the policies cost ${bn(o.cost)}${o.tax>.05?`, and higher GDP brings back ${bn(o.tax)} in tax`:''}. `:o.cost<0?`The policies save the government ${bn(o.cost)} this year. `:'These policies cost the government very little. ';
+  const f=names('Fairer'),l=names('Low earners lose'),h=names('High earners gain most');if(l||h||f)x+='<b>Equity:</b> '+[f&&f+' can help low earners',l&&l+' cuts the income of low earners',h&&h+' help high earners most'].filter(Boolean).join('; ')+'. '}
+ $('#exp').innerHTML=x;wrap($('#exp'));tagSvg($('#sim'));if(tipEl&&!tipEl.isConnected)tipHide()}
+
+$('#scs').innerHTML=SC.map((s,i)=>`<button class="btn" data-t="sc${i}" data-i="${i}">${s.n}</button>`).join('');$('#pols').innerHTML=PO.map((p,i)=>`<button class="btn" data-t="p${i}" data-i="${i}">${p.n}</button>`).join('');
+$('#scs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.i;draw()});
+$('#pols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()});
+$('#yr').addEventListener('input',e=>{yr=+e.target.value;draw()});$('#dem').addEventListener('click',()=>{dem=!dem;draw()});$('#reset').addEventListener('click',()=>{sel.clear();dem=false;yr=0;draw()});
+
+$('#cmp').innerHTML='<thead><tr><th>Policy</th><th>Extra potential output, year 5</th><th>Year 15</th><th>Cost a year</th><th>Equity</th></tr></thead><tbody>'+PO.map((p,i)=>`<tr><td><span class="t" tabindex="0" data-t="p${i}">${p.n}</span></td><td>${cap([p],5)?'+':''}${n1(.4*cap([p],5))}%</td><td>+${n1(.4*cap([p],15))}%</td><td>${p.cost<0?'Saves $'+-p.cost+' bn':p.cost?'$'+p.cost+' bn'+(p.after?`, then $${p.after} bn`:''):'Very low'}</td><td>${p.eq}</td></tr>`).join('')+'</tbody>';
+staticFigs();$$('.hero,#types,#tools,#judge,#real,#exam,#views,#hl').forEach(wrap);tagSvg(document);draw();
+$('#glb').innerHTML=[['What the terms mean',k=>!/(Up|Dn)$/.test(k)&&!['hint','none','wait'].includes(k)],['Why each value changes',k=>/(Up|Dn)$/.test(k)]].map(([h,f])=>`<h3>${h}</h3><div class="gl">`+Object.keys(TIP).filter(f).map(k=>`<p><b>${TIP[k][0]}.</b> ${TIP[k][1]}</p>`).join('')+'</div>').join('');
+}
+</script>
+</body>
+</html>
