@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monetary Policy Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#f4f5f1; --panel:#ffffff; --panel2:#f8f9f5; --ink:#1a2029; --muted:#5a636c; --rule:#d9ddd3; --grid:#e7eae2;
+  --supply:#c0441f; --supply2:#e8876a; --demand:#2451c4; --good:#12795f; --bad:#b3261e; --hl:#6f3aa8; --hlbg:#efe6f8; --slbg:#e2efe9; --sl:#0d6b5c;
+  --tint:#eaf0fc; --focus:#2451c4; --shade:rgba(192,68,31,.14); --shadeb:rgba(36,81,196,.14);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --ground:#12161b; --panel:#1a2027; --panel2:#1f262e; --ink:#e6eaee; --muted:#9ca7b1; --rule:#2e3842; --grid:#252f38;
+  --supply:#ff8d66; --supply2:#b8664b; --demand:#86a6ff; --good:#4fd1a8; --bad:#ff7b72; --hl:#c29af2; --hlbg:#2c2240; --slbg:#173029; --sl:#6fd6bf;
+  --tint:#1b2436; --focus:#86a6ff; --shade:rgba(255,141,102,.18); --shadeb:rgba(134,166,255,.18);}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--sans);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:0 80px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--ground);border-bottom:1px solid var(--rule)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:650 18px var(--serif);margin-right:auto}
+.brand span{font:600 12px var(--sans);color:var(--muted);margin-left:8px}
+nav.jump{display:flex;gap:2px;flex-wrap:wrap}
+nav.jump a{font:600 12.5px var(--sans);color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:6px}
+nav.jump a:hover{background:var(--panel);color:var(--ink)}
+.lvl{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lvl button{font:700 12px var(--sans);border:0;background:var(--panel);color:var(--muted);padding:6px 12px;cursor:pointer}
+.lvl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:40px;line-height:1.1} h2{font-size:27px;line-height:1.2} h3{font-size:19px}
+p{margin:0} .muted{color:var(--muted)}
+.eyebrow{font:700 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--demand)}
+.badge{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;vertical-align:3px}
+.b-hl{background:var(--hlbg);color:var(--hl)} .b-sl{background:var(--slbg);color:var(--sl)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section.step{padding-top:56px;scroll-margin-top:70px}
+.shead{display:grid;gap:8px;max-width:72ch;margin-bottom:20px}
+.shead .num{font:600 13px var(--mono);color:var(--muted)}
+.hero{padding-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.hero p.lead{font-size:18px;margin-top:14px;max-width:56ch}
+.goals{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.goals ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.goals li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:15px}
+.goals input{width:18px;height:18px;accent-color:var(--good);margin-top:3px}
+.lab{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+svg.g{width:100%;height:auto;display:block;border-radius:8px;background:var(--panel2);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+svg .axis{stroke:var(--ink);stroke-width:1.7;fill:none} svg .axl{fill:var(--ink);font:700 12.5px var(--sans)} svg .tick{fill:var(--muted);font:11.5px var(--mono)}
+svg .guide{stroke:var(--muted);stroke-dasharray:4 4;fill:none}
+svg .s{stroke:var(--supply);stroke-width:3;fill:none;stroke-linecap:round} svg .s2{stroke:var(--supply2);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+svg .sm{stroke:var(--ink);stroke-width:3;fill:none} svg .d{stroke:var(--demand);stroke-width:3;fill:none}
+svg .ghost{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:3 4;fill:none}
+svg text.ls{fill:var(--supply);font:700 13px var(--sans)} svg text.ld{fill:var(--demand);font:700 13px var(--sans)} svg text.lm{fill:var(--ink);font:700 13px var(--sans)} svg text.lg{fill:var(--muted);font:700 12px var(--sans)}
+svg .dot{fill:var(--ink)} svg .dot2{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+svg .arrow{stroke:var(--good);stroke-width:2.4;fill:none;marker-end:url(#ah)} svg .ahead{fill:var(--good)}
+svg .bar{fill:var(--demand);opacity:.7} svg .bar.dim{fill:var(--supply);opacity:.75}
+svg .note{fill:var(--muted);font:600 11.5px var(--sans)} svg .area{fill:var(--shade)}
+.ctl{display:grid;grid-template-columns:1fr 70px;gap:2px 10px;align-items:center;font-size:14px;margin-bottom:12px}
+.ctl span{grid-column:1/-1;font-weight:600;color:var(--muted)} .ctl input{width:100%;accent-color:var(--demand)} .ctl output{font:600 13px var(--mono);text-align:right}
+.read{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14.5px;margin:6px 0 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:600 13.5px var(--mono);text-align:right}
+.explain{margin-top:14px;padding:12px 14px;border-left:3px solid var(--demand);background:var(--tint);border-radius:0 8px 8px 0;font-size:14.5px}
+.btn{font:600 14px var(--sans);border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;text-align:left}
+.btn:hover{border-color:var(--demand)} .btn.pri{background:var(--ink);color:var(--ground);border-color:var(--ink)} .btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.flip{perspective:900px;height:170px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--rule);padding:16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:var(--panel);justify-content:space-between} .flip .f b{font:650 19px var(--serif)}
+.flip .b{background:var(--tint);transform:rotateY(180deg);font-size:14.5px;overflow:auto}
+.flip .hint{font-size:12px;color:var(--muted)}
+.events{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ev .l{font:700 14px var(--mono);color:var(--demand);background:var(--tint);border-radius:6px;text-align:center;padding:2px 0}
+.ev[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.predict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fb{font-weight:600} .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
+.sorter .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:10px}
+.sorter .card p{font-size:16.5px;font-family:var(--serif)}
+.score{font:600 14px var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left} tr.cur td{background:var(--tint);font-weight:700} tr.dmr td:nth-child(3){color:var(--supply)}
+.tblwrap{overflow-x:auto}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.case details{border-top:1px solid var(--grid);padding-top:10px}
+.case summary,.qa summary{cursor:pointer;font-weight:700;color:var(--demand)}
+.case ol{margin:8px 0 0;padding-left:20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.mcq{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;display:grid;gap:8px}
+.mcq .opts{display:grid;gap:6px}
+.mcq .opt{font:500 14.5px var(--sans)} .mcq .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))} .mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.mcq .why{font-size:14px;color:var(--muted)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.qa{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.qa details p{margin-top:6px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mist div{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:14.5px}
+.mist b{display:block;color:var(--bad);font-size:13px;letter-spacing:.03em;margin-bottom:4px} .mist i{display:block;color:var(--good);font-style:normal;font-weight:600;margin-top:6px}
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.dots{display:flex;gap:5px} .dots i{width:9px;height:9px;border-radius:50%;background:var(--rule)} .dots i.on{background:var(--demand)}
+.pill{font:600 12.5px var(--mono);padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--rule)}
+footer{margin-top:60px;padding-top:18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.hlonly[hidden]{display:none!important}
+@media (max-width:860px){.hero,.lab2{grid-template-columns:1fr} h1{font-size:32px} nav.jump{display:none}}
+@media (max-width:520px){.wrap,.topin{padding-inline:16px} .lab{padding:14px} h1{font-size:28px} h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+svg .d2{stroke:var(--demand);stroke-width:2.2;fill:none;stroke-dasharray:7 5} svg text.ld2{fill:var(--demand);font:700 12px var(--sans)} svg .spend{fill:var(--shadeb)}
+svg .dwl{fill:rgba(214,151,0,.38)} svg .gap{stroke:var(--supply);stroke-width:5;opacity:.45}
+.sorter .btn[aria-pressed="true"],.lab .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flip .f span:not(.hint){font-size:14.5px;color:var(--muted)}
+.ctl input[type=number]{font:15px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.formula{font:600 14.5px var(--mono);background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:4px 0 12px;line-height:1.7}
+.tall{max-height:310px;overflow:auto;margin-top:12px;border:1px solid var(--grid);border-radius:8px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-size:13.5px}
+.chain span{border:1px solid var(--rule);border-radius:6px;padding:3px 8px;background:var(--panel2);font-weight:600}
+.chain i{color:var(--muted);font-style:normal}
+.small{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+</style>
+<style>
+section{padding-top:44px;scroll-margin-top:40px} h2{margin-bottom:8px} .intro{max-width:72ch;margin-bottom:16px}
+.topin a{font:600 14px var(--sans);color:var(--demand);text-decoration:none}
+a.btn{display:inline-block;text-decoration:none} .topin a.btn.pri{color:var(--ground)}
+.hero{padding-top:36px}
+.keys{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px 20px}
+.keys ul{margin:6px 0 0;padding-left:18px;font-size:15px} .keys li{margin:5px 0}
+.lab2,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.txt th,.txt td{text-align:left;vertical-align:top} .txt td:first-child{font-weight:700} .txt{min-width:620px}
+.chain{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:14px 0;font-size:14.5px;font-weight:600}
+.chain span{background:var(--tint);border-radius:8px;padding:5px 10px} .chain i{color:var(--muted);font-style:normal}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.meters div{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.meters small{display:block;color:var(--muted);font-size:13px;line-height:1.3} .meters b{display:block;font:600 21px var(--mono);margin:3px 0}
+.meters .ok b{color:var(--good)} .meters .no b{color:var(--bad)}
+.ctl{grid-template-columns:minmax(0,1fr) 88px} .ctl input{height:30px}
+.cap{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.lst{margin:6px 0 0;padding-left:18px} .lst li{margin:4px 0}
+.formula{font:600 15px var(--mono);background:var(--tint);border-radius:8px;padding:10px 12px;margin:8px 0}
+@media(max-width:860px){.lab2,.two,.hero{grid-template-columns:minmax(0,1fr)}.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:A4;margin:11mm}
+ html:root:root{color-scheme:light;--ground:#fff;--panel:#fff;--panel2:#f8f9f5;--ink:#1a2029;--muted:#5a636c;--rule:#d9ddd3;--grid:#e7eae2;--supply:#c0441f;--supply2:#e8876a;--demand:#2451c4;--good:#12795f;--bad:#b3261e;--hl:#6f3aa8;--hlbg:#efe6f8;--tint:#eaf0fc;--shade:rgba(192,68,31,.14);--shadeb:rgba(36,81,196,.14)}
+ body{zoom:.66;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wrap{max-width:none;padding:0} header.top,.noprint{display:none!important}
+ .hero{padding-top:0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important} .lab2,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .wrap{display:flex;flex-direction:column} #sim{order:2;break-before:page} #exam{order:3} footer{order:4}
+ section{padding-top:18px} h2{break-after:avoid} .lab,.keys,table,.explain,tr{break-inside:avoid} footer{margin-top:14px;padding-top:8px}
+ .print{display:block!important}
+}
+.print{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <div class="brand">Monetary Policy Summary <span>IB Economics 3.5 · Hoang Ch 24</span></div>
+ <a href="ch24-monetary-lab.html">← Chapter 24 lab</a>
+ <a class="btn pri" href="ch24-monetary-summary.pdf" download>Download PDF</a>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+ <div><p class="eyebrow">Unit 3 · Macroeconomics · Chapter 24 summary</p>
+ <h1>Monetary policy moves the economy by changing the price of money</h1>
+ <p class="lead">The central bank changes <b>interest rates</b> and the <b>money supply</b>. That changes borrowing, spending and the exchange rate, so aggregate demand (AD) shifts.</p>
+ <p class="row noprint" style="margin-top:16px"><a class="btn pri" href="#sim">Try the simulator</a><a class="btn" href="ch24-monetary-summary.pdf" download>Download PDF</a></p></div>
+ <div class="keys"><p class="eyebrow" style="color:var(--muted)">What it aims for</p><ul>
+  <li>Low, stable inflation (often a 2% target)</li><li>Low unemployment</li><li>Smaller booms and recessions</li><li>A stable setting for long-term growth</li><li>External balance</li></ul></div>
+</section>
+
+<section id="types"><h2>Two directions of policy</h2>
+ <div class="two">
+  <div class="lab"><p class="cap">Expansionary (loose): closes a deflationary gap</p><div id="figexp"></div>
+   <p style="margin-top:10px">Interest rate ↓ → C, I and X − M ↑ → <b>AD shifts right</b>. Real GDP ↑, unemployment ↓, price level ↑.</p></div>
+  <div class="lab"><p class="cap">Contractionary (tight): closes an inflationary gap</p><div id="figcon"></div>
+   <p style="margin-top:10px">Interest rate ↑ → C, I and X − M ↓ → <b>AD shifts left</b>. Real GDP ↓, unemployment ↑, inflation slows.</p></div>
+ </div>
+</section>
+
+<section id="tools"><h2>The four instruments <span class="badge b-hl">HL</span></h2>
+ <div class="tblwrap"><table class="txt"><thead><tr><th>Instrument</th><th>What it is</th><th>To expand</th><th>To contract</th><th>Watch out for</th></tr></thead><tbody>
+ <tr><td>Open market operations</td><td>Buying or selling government bonds</td><td>Buy: money flows into banks</td><td>Sell: money leaves banks</td><td>Flexible and easy to reverse</td></tr>
+ <tr><td>Minimum reserve requirement</td><td>Share of deposits banks must hold</td><td>Lower it: banks can lend more</td><td>Raise it: banks can lend less</td><td>Blunt, so many countries rarely change it</td></tr>
+ <tr><td>Minimum lending rate</td><td>Rate the central bank charges commercial banks</td><td>Cut it: loans get cheaper</td><td>Raise it: loans get dearer</td><td>Banks may not pass on the full change</td></tr>
+ <tr><td>Quantitative easing (QE)</td><td>Large bond purchases with newly created money</td><td>Start it: long-term rates fall</td><td>Stop or reverse it</td><td>Can inflate share and house prices</td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="sim"><h2>Simulator: from instrument to economy</h2>
+ <p class="intro noprint">Pick a problem, then use the instruments to bring output back to potential <b>and</b> inflation close to 2%. The money market sets the interest rate, and the rate shifts AD.</p>
+ <p class="intro print">Example run: a recession, with the central bank buying $20 bn of bonds. The interactive version is on the web page.</p>
+ <div class="lab">
+  <div class="noprint">
+   <div class="row" id="scs" role="group" aria-label="Starting problem"></div>
+   <div class="two" style="margin-top:16px">
+    <div><label class="ctl" for="omo"><span>Open market operations: sell − / buy +</span><input type="range" id="omo" min="-8" max="20" step="1"><output id="omoo"></output></label>
+     <label class="ctl" for="mrr"><span>Minimum reserve requirement</span><input type="range" id="mrr" min="5" max="15" step="1"><output id="mrro"></output></label></div>
+    <div><label class="ctl" for="mlr"><span>Change in minimum lending rate</span><input type="range" id="mlr" min="-4" max="4" step="0.25"><output id="mlro"></output></label>
+     <label class="ctl" for="qe"><span>Quantitative easing</span><input type="range" id="qe" min="0" max="60" step="5"><output id="qeo"></output></label></div>
+   </div>
+   <div class="row"><button class="btn" id="conf" aria-pressed="false">Low confidence</button><button class="btn" id="reset">Reset instruments</button></div>
+  </div>
+  <div class="chain" id="chain"></div>
+  <div class="two"><div><p class="cap">1. Money market <span class="badge b-hl">HL</span></p><div id="figmm"></div></div><div><p class="cap">2. AD–AS</p><div id="figad"></div></div></div>
+  <div class="meters" id="meters"></div>
+  <p class="explain" id="exp" aria-live="polite"></p>
+ </div>
+ <h3 style="margin:22px 0 8px">Same recession, one instrument at a time</h3>
+ <div class="tblwrap"><table id="cmp"></table></div>
+ <p class="note">Illustrative model, not a forecast. Each 1-point fall in borrowing costs shifts AD by 4 units (1.5 with low confidence). QE also cuts long-term rates by 0.2 points per $10 bn. Table rows use different-sized actions, so compare directions, not strength.</p>
+</section>
+
+<section id="judge"><h2>When does it work?</h2>
+ <div class="two">
+  <div class="lab"><h3>Strengths</h3><ul class="lst"><li>Changes can be small, flexible and quickly reversed</li><li>An independent central bank can decide within days</li><li>A credible target steadies inflation expectations</li><li>No direct need for government borrowing</li></ul></div>
+  <div class="lab"><h3>Constraints</h3><ul class="lst"><li><b>Liquidity trap:</b> near 0% there is little left to cut</li><li><b>Low confidence:</b> people and firms will not borrow</li><li><b>Time lags:</b> the full effect can take one to two years</li><li><b>Cost-push inflation:</b> higher rates cut output further</li></ul></div>
+ </div>
+</section>
+
+<section id="real"><h2>Real-world examples</h2>
+ <div class="tblwrap"><table class="txt"><thead><tr><th>Country</th><th>What the central bank did</th><th>What it shows</th></tr></thead><tbody>
+ <tr><td>Brazil, 2021–22</td><td>Raised its policy rate from 2% to 13.75%</td><td>Inflation fell from above 10% to about 6%, but credit growth and investment weakened</td></tr>
+ <tr><td>UK, March 2020</td><td>Cut Bank Rate from 0.75% to 0.1% and restarted QE</td><td>Decisions are fast, but lockdown and low confidence limited the effect</td></tr>
+ <tr><td>Japan, since the 1990s</td><td>Held rates near zero for decades and used large-scale QE</td><td>The liquidity trap: inflation still stayed below 2% for most of the period</td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="exam"><h2>For the exam</h2>
+ <div class="two">
+  <div class="lab"><h3>Two formulas</h3><p class="formula">Real interest rate = nominal rate − inflation</p><p>4% − 6% = −2%: savers lose purchasing power.</p>
+   <p class="formula">Money multiplier = 1 ÷ reserve ratio</p><p><span class="badge b-hl">HL</span> 1 ÷ 0.10 = 10. A $1,000 deposit supports at most $10,000 of deposits, so $9,000 is new money.</p></div>
+  <div class="lab"><h3>Avoid these mistakes</h3><ul class="lst"><li>Jumping from the instrument straight to AD. Explain the interest rate, C, I and X − M first.</li><li>Saying government spending responds. G is fiscal policy.</li><li>Shifting money demand. The central bank shifts money <b>supply</b>.</li><li>Writing that prices fall. Usually prices rise more slowly.</li></ul></div>
+ </div>
+</section>
+<footer>Based on the IB Economics guide (3.5 Monetary policy) and Hoang, Wray &amp; Chakraborty, <i>Economics for the IB Diploma</i> (Hodder 2020), Chapter 24. Real-world figures are rounded.</footer>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const f1=v=>(Math.round(v*10)/10).toLocaleString();
+const LC={s:'ls',s2:'ls',d:'ld',d2:'ld2',sm:'lm'};
+/* Plot({xmax,ymax,xl,yl,w?,h?,L?}) : fn(f,cls,label,lx) pts(points,cls) poly(points,cls) seg(x0,y0,x1,y1,cls) rect(x,y,cls)
+   bar(xCentre,width,height,cls,label) dot(x,y,cls) guide(x,y,xLabel,yLabel) xt(x,t) yt(y,t) text(x,y,t,cls,anchor) arrow(...) gap(x0,x1,y) svg(aria)
+   classes: d d2 s s2 sm ghost guide arrow | areas: spend (blue) area (orange) dwl (gold) | bars: bar, bar dim */
+function Plot(o){const W=o.w||540,H=o.h||380,L=o.L||54,R=26,T=24,B=44;const sx=x=>L+x/o.xmax*(W-L-R),sy=y=>H-B-y/o.ymax*(H-T-B);const out=[];
+ return{sx,sy,
+  fn(f,cls,label,lx){let d='',pen=false;for(let i=0;i<=160;i++){const x=o.xmax*i/160,y=f(x);if(!isFinite(y)||y<0||y>o.ymax){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(y).toFixed(1)+' ';pen=true}if(d)out.push(`<path class="${cls}" d="${d}"/>`);if(label){const x=lx!=null?lx:o.xmax*.86,y=f(x);if(isFinite(y)&&y>=0&&y<=o.ymax)out.push(`<text class="${LC[cls]||'lg'}" x="${sx(x)+6}" y="${sy(y)-6}">${label}</text>`)}},
+  pts(p,cls){out.push(`<path class="${cls}" d="${p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  poly(p,cls){out.push(`<polygon class="${cls}" points="${p.map(q=>sx(q[0]).toFixed(1)+','+sy(q[1]).toFixed(1)).join(' ')}"/>`)},
+  rect(x,y,cls){out.push(`<rect class="${cls}" x="${sx(0)}" y="${sy(y)}" width="${sx(x)-sx(0)}" height="${sy(0)-sy(y)}"/>`)},
+  bar(x,w,h,cls,lab){out.push(`<rect class="bar ${cls||''}" x="${sx(x-w/2)}" y="${sy(h)}" width="${sx(w)-sx(0)}" height="${sy(0)-sy(h)}"/>`);if(lab!=null)out.push(`<text class="note" x="${sx(x)}" y="${sy(h)-6}" text-anchor="middle">${lab}</text>`)},
+  seg(x0,y0,x1,y1,cls){out.push(`<path class="${cls}" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  dot(x,y,c){out.push(`<circle class="${c||'dot'}" cx="${sx(x)}" cy="${sy(y)}" r="5"/>`)},
+  guide(x,y,xl,yl){out.push(`<path class="guide" d="M${sx(0)} ${sy(y)} L${sx(x)} ${sy(y)} L${sx(x)} ${sy(0)}"/>`);if(yl)out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${yl}</text>`);if(xl)out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${xl}</text>`)},
+  xt(x,t){out.push(`<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${t}</text>`)},
+  yt(y,t){out.push(`<text class="tick" x="${sx(0)-6}" y="${sy(y)+4}" text-anchor="end">${t}</text>`)},
+  text(x,y,t,c,a){out.push(`<text class="${c||'note'}" x="${sx(x)}" y="${sy(y)}" text-anchor="${a||'start'}">${t}</text>`)},
+  arrow(x0,y0,x1,y1){out.push(`<path class="arrow" d="M${sx(x0)} ${sy(y0)} L${sx(x1)} ${sy(y1)}"/>`)},
+  gap(x0,x1,y){out.push(`<path class="gap" d="M${sx(x0)} ${sy(y)} L${sx(x1)} ${sy(y)}"/>`)},
+  svg(aria){return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria||''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahead" d="M0 0 L10 5 L0 10z"/></marker></defs>${out.join('')}<path class="axis" d="M${sx(0)} ${sy(o.ymax)} L${sx(0)} ${sy(0)} L${sx(o.xmax)} ${sy(0)}"/><text class="axl" x="${sx(0)-8}" y="${T-8}">${o.yl}</text><text class="axl" x="${sx(o.xmax)}" y="${H-8}" text-anchor="end">${o.xl}</text><text class="tick" x="${sx(0)-6}" y="${sy(0)+17}" text-anchor="end">0</text></svg>`}}}
+
+const n1=(v,d=1)=>{const r=+v.toFixed(d);return (r<0?'−':'')+Math.abs(r).toFixed(d)}, s1=(v,d=1)=>(+v.toFixed(d)>0?'+':'')+n1(v,d);
+
+/* money market: same curve as the Chapter 24 lab, 5% at $40 bn */
+const S=18.88,K=4.8*Math.exp(40/S),Rm=q=>.2+K*Math.exp(-q/S),Qm=r=>-S*Math.log((r-.2)/K);
+/* c = AD intercept, s = SRAS intercept, r = starting interest rate */
+const SC=[{n:'Recession',c:74,s:10,r:5},{n:'Overheating boom',c:106,s:10,r:5},{n:'Recession, rates near zero',c:74,s:10,r:.5},{n:'Cost-push inflation',c:90,s:26,r:5}];
+const Z={omo:0,mrr:10,mlr:0,qe:0};
+function solve(sc,t,low){
+ const q0=Qm(sc.r),q1=q0+t.omo+(10-t.mrr)+t.qe,r1=Rm(q1);let r=r1+t.mlr,floor=false,top=false;
+ if(t.mlr<0&&r<.25){r=Math.min(r1,.25);floor=true} if(r>10){r=10;top=true}
+ const q=Qm(r),dr=r-sc.r,dL=dr-.02*t.qe,c=sc.c-(low?1.5:4)*dL;
+ const eq=c=>{const Y=(c-sc.s)/1.6;return[Y,.8*Y+sc.s]},[Y0,P0]=eq(sc.c),[Y,P]=eq(c);
+ const m=(Y,P)=>{const g=(Y-50)*.4;return{gap:g,u:Math.max(1.5,5-.5*g),inf:2+(P-50)*.25}};
+ return{q0,q,r,dr,dL,c,Y0,P0,Y,P,a:m(Y0,P0),b:m(Y,P),floor,top}}
+
+function gapFig(id,c1,aria){const c2=90,e=c1<c2,Y1=(c1-10)/1.6,P1=.8*Y1+10,G=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:330});
+ G.seg(50,0,50,92,'s');G.text(50,94,'LRAS','ls','middle');G.fn(x=>.8*x+10,'s');G.text(83,81,'SRAS','ls','end');
+ G.fn(x=>c1-.8*x,'ghost','AD₁',e?70:92);G.fn(x=>c2-.8*x,'d','AD₂',e?90:78);
+ e?G.arrow(19,60,36,60):G.arrow(31,80,14,80);
+ G.guide(Y1,P1,'Y₁','P₁');G.dot(Y1,P1,'dot2');G.guide(50,50,'Yf','P₂');G.dot(50,50);$(id).innerHTML=G.svg(aria)}
+
+let si=0,low=false;const T={...Z,omo:20};
+function draw(){
+ const sc=SC[si],o=solve(sc,T,low),mv=Math.abs(o.dL)>.005;
+ Object.keys(T).forEach(k=>$('#'+k).value=T[k]);
+ $('#omoo').textContent=T.omo?(T.omo>0?'+$':'−$')+Math.abs(T.omo)+' bn':'$0';$('#mrro').textContent=T.mrr+'%';$('#mlro').textContent=s1(T.mlr,2)+' pts';$('#qeo').textContent='$'+T.qe+' bn';
+ $$('#scs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===si));$('#conf').setAttribute('aria-pressed',low);
+ /* money market */
+ const G=Plot({xmax:si===2?200:150,ymax:12,xl:'Quantity of money ($ bn)',yl:'Interest rate (%)',h:350});[2,4,6,8,10].forEach(y=>G.yt(y,y));
+ G.fn(q=>q<Qm(10.6)?NaN:Rm(q),'d');G.text(si===2?194:145,1.1,'Dm','ld','end');
+ const mm=Math.abs(o.q-o.q0)>.05,up=o.q>=o.q0;
+ G.seg(o.q0,0,o.q0,10.8,mm?'ghost':'sm');G.text(o.q0,11.2,'Sm₁',mm?'lg':'lm',mm?(up?'end':'start'):'middle');G.guide(o.q0,sc.r,'','');G.dot(o.q0,sc.r,mm?'dot2':'dot');
+ if(mm){G.seg(o.q,0,o.q,10.8,'sm');G.text(o.q,11.2,'Sm₂','lm',up?'start':'end');G.guide(o.q,o.r,'','');G.dot(o.q,o.r)}
+ $('#figmm').innerHTML=G.svg('Money market: interest rate moves from '+n1(sc.r,2)+'% to '+n1(o.r,2)+'%');
+ /* AD-AS */
+ const A=Plot({xmax:100,ymax:100,xl:'Real GDP',yl:'Average price level',h:350}),lx=c=>Math.max(4,Math.min(90,(c-16)/.8)),big=Math.abs(o.c-sc.c)>5;
+ A.seg(50,0,50,92,'s');A.text(50,94,'LRAS','ls','middle');A.fn(x=>.8*x+sc.s,'s');A.text(76,.8*76+sc.s+4,'SRAS','ls','end');
+ A.fn(x=>sc.c-.8*x,mv?'ghost':'d',mv&&!big?'AD₁, AD₂':'AD₁',lx(sc.c));if(mv){const dn2=o.c<sc.c,x2=lx(o.c)-(dn2?6:0);A.fn(x=>o.c-.8*x,'d',big&&!dn2?'AD₂':'',x2);if(big&&dn2)A.text(x2-2,Math.max(2,o.c-.8*x2-5),'AD₂','ld','end')}
+ A.xt(50,'Yf');A.guide(o.Y0,o.P0,Math.abs(o.Y0-50)>5?'Y₁':'','P₁');A.dot(o.Y0,o.P0,mv?'dot2':'dot');
+ if(mv){A.guide(o.Y,o.P,Math.abs(o.Y-50)>5&&Math.abs(o.Y-o.Y0)>5?'Y₂':'',Math.abs(o.P-o.P0)>4?'P₂':'');A.dot(o.Y,o.P)}
+ $('#figad').innerHTML=A.svg('AD-AS diagram showing the effect of the chosen instruments');
+ const dn=o.dL<0,a=dn?'↑':'↓';
+ $('#chain').innerHTML=(mv?[Math.abs(o.q-o.q0)>.05?'Money supply '+(up?'↑':'↓'):'Money supply unchanged','Borrowing costs '+(dn?'↓':'↑'),'C '+a+', I '+a,'Currency '+(dn?'↓':'↑')+', X − M '+a,'AD shifts '+(dn?'right':'left')]:['No net change','AD stays where it is']).map(x=>`<span>${x}</span>`).join('<i>→</i>');
+ const okG=Math.abs(o.b.gap)<=.5,okI=Math.abs(o.b.inf-2)<=.5;
+ const M=(l,v,was,c)=>`<div class="${c}"><small>${l}</small><b>${v}</b><small>was ${was}</small></div>`;
+ $('#meters').innerHTML=M('Interest rate',n1(o.r,2)+'%',n1(sc.r,2)+'%','')+M('Output gap, % of potential GDP',s1(o.b.gap)+'%',s1(o.a.gap)+'%',okG?'ok':'no')+M('Unemployment',n1(o.b.u)+'%',n1(o.a.u)+'%',okG?'ok':'no')+M('Inflation (target 2%)',n1(o.b.inf)+'%',n1(o.a.inf)+'%',okI?'ok':'no');
+ let x='';
+ if(okG&&okI)x='<b>Both goals met.</b> Output is close to potential and inflation is close to target. ';
+ else if(si===3)x=o.dL>.005?'<b>The trade-off:</b> tighter policy slows inflation but pushes output further below potential. Monetary policy cannot remove the supply shock itself. ':o.dL<-.005?'<b>The trade-off:</b> looser policy supports output and jobs but makes inflation worse. ':'Costs have risen, so SRAS has shifted left: inflation is high <b>and</b> output is low. Try to fix both. ';
+ else if(!mv)x=(o.b.gap<0?'There is a deflationary gap: output is below potential and unemployment is high. ':'There is an inflationary gap: output is above potential and inflation is too high. ')+'Use an instrument. ';
+ else if(o.b.gap<-.5)x=o.a.gap>0?'<b>Too tight.</b> The boom has turned into a recession. ':dn?'<b>Moving the right way,</b> but output is still below potential. ':'<b>Wrong direction.</b> Tighter policy deepens the recession. ';
+ else x=o.a.gap<0?'<b>Too loose.</b> The recession has turned into an inflationary gap. ':dn?'<b>Wrong direction.</b> Looser policy overheats the economy further. ':'<b>Moving the right way,</b> but the economy is still overheating. ';
+ if(si===2)x+='With rates near zero there is little left to cut. QE helps by lowering long-term rates, but fiscal policy may be needed too. ';
+ if(o.floor)x+='The rate has reached its lower limit in this model (0.25%). ';if(o.top)x+='The model stops at 10%. ';
+ if(low&&mv)x+='Because confidence is low, borrowing responds weakly and AD shifts much less.';
+ $('#exp').innerHTML=x}
+
+$('#scs').innerHTML=SC.map((s,i)=>`<button class="btn" data-i="${i}">${s.n}</button>`).join('');
+$('#scs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.i;Object.assign(T,Z);draw()});
+Object.keys(Z).forEach(k=>$('#'+k).addEventListener('input',e=>{T[k]=+e.target.value;draw()}));
+$('#conf').addEventListener('click',()=>{low=!low;draw()});$('#reset').addEventListener('click',()=>{Object.assign(T,Z);draw()});
+
+const R=[['No action',{}],['Buy $20 bn of bonds',{omo:20}],['Cut reserve requirement, 10% to 5%',{mrr:5}],['Cut minimum lending rate by 2 points',{mlr:-2}],['$40 bn of QE',{qe:40}]];
+$('#cmp').innerHTML='<thead><tr><th>Action</th><th>Interest rate</th><th>Output gap</th><th>Unemployment</th><th>Inflation</th></tr></thead><tbody>'+R.map(([l,t])=>{const o=solve(SC[0],{...Z,...t},false);return `<tr><td>${l}</td><td>${n1(o.r,2)}%</td><td>${s1(o.b.gap)}%</td><td>${n1(o.b.u)}%</td><td>${n1(o.b.inf)}%</td></tr>`}).join('')+'</tbody>';
+gapFig('#figexp',74,'Expansionary policy: AD shifts right and closes a deflationary gap');gapFig('#figcon',106,'Contractionary policy: AD shifts left and closes an inflationary gap');draw();
+}
+</script>
+</body>
+</html>
